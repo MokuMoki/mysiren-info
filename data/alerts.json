@@ -54,7 +54,7 @@
           "carrier": "Digi",
           "header_as_displayed": "Informational – All clear alert",
           "location": null,
-          "evidence": "evidence/2026-12-01-sabah-all-clear-en.png"
+          "evidence": null
         },
         {
           "received_at": "2026-12-01T14:00:00+08:00",
@@ -62,7 +62,7 @@
           "carrier": null,
           "header_as_displayed": "Informasi - Amaran Tamat",
           "location": null,
-          "evidence": "evidence/2026-12-01-sabah-all-clear-ms.png"
+          "evidence": null
         }
       ],
       "sources": [
@@ -134,7 +134,7 @@
           "carrier": null,
           "header_as_displayed": "National alert",
           "location": null,
-          "evidence": "evidence/2026-11-29-national-android-a.png"
+          "evidence": null
         },
         {
           "received_at": "2026-11-29T10:11:00+08:00",
@@ -142,7 +142,7 @@
           "carrier": null,
           "header_as_displayed": "National Alert",
           "location": null,
-          "evidence": "evidence/2026-11-29-national-iphone.png"
+          "evidence": null
         },
         {
           "received_at": "2026-11-29T10:10:00+08:00",
@@ -150,7 +150,23 @@
           "carrier": null,
           "header_as_displayed": "Presidential alert",
           "location": null,
-          "evidence": "evidence/2026-11-29-national-android-b.png"
+          "evidence": null
+        },
+        {
+          "received_at": "2026-11-29T10:10:06+08:00",
+          "device": "Android (Xiaomi)",
+          "carrier": null,
+          "header_as_displayed": "National Alert",
+          "location": null,
+          "evidence": "evidence/2026-11-29-national-xiaomi.jpg"
+        },
+        {
+          "received_at": "2026-11-29T10:10:00+08:00",
+          "device": "iPhone",
+          "carrier": "Maxis",
+          "header_as_displayed": "National Alert",
+          "location": null,
+          "evidence": "evidence/2026-11-29-national-iphone.jpg"
         }
       ],
       "sources": [
@@ -225,7 +241,7 @@
           "carrier": "Maxis",
           "header_as_displayed": "Test Alert",
           "location": null,
-          "evidence": "evidence/2026-11-28-test.jpg"
+          "evidence": "evidence/2026-11-28-test-iphone.jpg"
         },
         {
           "received_at": "2026-11-28T17:14:00+08:00",
@@ -233,7 +249,15 @@
           "carrier": null,
           "header_as_displayed": "Test alert",
           "location": null,
-          "evidence": "evidence/2026-11-28-test-xiaomi.png"
+          "evidence": null
+        },
+        {
+          "received_at": "2026-11-28T16:46:49+08:00",
+          "device": "Android (Xiaomi)",
+          "carrier": null,
+          "header_as_displayed": "Test Alert",
+          "location": null,
+          "evidence": "evidence/2026-11-28-test-xiaomi.jpg"
         }
       ],
       "sources": [
@@ -314,7 +338,7 @@
           "carrier": null,
           "header_as_displayed": "Test alert",
           "location": null,
-          "evidence": "evidence/2026-11-26-test-xiaomi.png"
+          "evidence": null
         },
         {
           "received_at": "2026-11-26T18:37:00+08:00",
@@ -322,7 +346,7 @@
           "carrier": null,
           "header_as_displayed": "测试警报",
           "location": null,
-          "evidence": "evidence/2026-11-26-test.jpg"
+          "evidence": null
         },
         {
           "received_at": "2026-11-26T18:37:00+08:00",
@@ -330,7 +354,7 @@
           "carrier": null,
           "header_as_displayed": "Test Alert",
           "location": null,
-          "evidence": "evidence/2026-11-26-test.jpg"
+          "evidence": null
         },
         {
           "received_at": "2026-11-26T18:37:00+08:00",
@@ -338,7 +362,15 @@
           "carrier": null,
           "header_as_displayed": "Test Alert",
           "location": null,
-          "evidence": "evidence/2026-11-26-test.jpg"
+          "evidence": null
+        },
+        {
+          "received_at": "2026-11-26T18:35:36+08:00",
+          "device": "Android (Xiaomi)",
+          "carrier": null,
+          "header_as_displayed": "Test Alert",
+          "location": null,
+          "evidence": "evidence/2026-11-26-test-xiaomi.jpg"
         }
       ],
       "sources": [
@@ -403,7 +435,7 @@
           "carrier": "U Mobile / Digi (dual SIM)",
           "header_as_displayed": "Severe alert",
           "location": null,
-          "evidence": "evidence/2026-11-26-sabah-power-en.png"
+          "evidence": null
         },
         {
           "received_at": "2026-11-26T14:44:00+08:00",
@@ -411,7 +443,7 @@
           "carrier": null,
           "header_as_displayed": "Isyarat kecemasan: Teruk",
           "location": null,
-          "evidence": "evidence/2026-11-26-sabah-power-ms.png"
+          "evidence": null
         }
       ],
       "sources": [

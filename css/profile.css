@@ -1,0 +1,51 @@
+/* Flip profile card, same design as airquality.mokumoki.dev/about. */
+.profile {
+  --p-line: #d8dee9; --p-surface: #eceff4; --p-muted: #4c566a; --p-accent: #023e8a;
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem; margin: 1.5rem 0 0.5rem;
+}
+.profile-card { width: min(100%, 340px); perspective: 1200px; cursor: pointer; }
+.profile-card__inner { display: grid; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); will-change: transform; }
+.profile-card[data-flipped='true'] .profile-card__inner { transform: rotateY(180deg); }
+.profile-card__face {
+  grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  padding: 1.6rem 1.25rem 1.25rem; text-align: center;
+  border: 1px solid var(--p-line); border-radius: 16px; background: var(--p-surface);
+  box-shadow: 0 1px 2px rgb(3 4 94 / 8%);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.profile-card__face--front { transform: rotateY(0deg); background: linear-gradient(160deg, color-mix(in srgb, #f4a7c0 26%, var(--p-surface)) 0%, var(--p-surface) 55%); }
+.profile-card__face--back { transform: rotateY(180deg); background: linear-gradient(160deg, color-mix(in srgb, var(--p-accent) 18%, var(--p-surface)) 0%, var(--p-surface) 55%); }
+.profile-card__photo { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 3px solid var(--p-surface); box-shadow: 0 0 0 2px var(--p-line); }
+.profile-card__name { margin: 0.5rem 0 0; font-size: 1.3rem; font-weight: 700; line-height: 1.2; color: #03045e; }
+.profile-card__role { margin: 0 0 0.6rem; color: var(--p-muted); font-size: 0.92rem; line-height: 1.4; }
+.profile-card__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.profile-card__support { margin-top: 0.6rem; }
+.profile-link {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0.4rem 0.95rem;
+  border-radius: 999px; background: var(--profile-brand); color: #fff; font-weight: 600; font-size: 0.92rem; text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.profile-link:hover { filter: brightness(1.1); text-decoration: none; }
+.profile-link[data-brand='reddit'] { --profile-brand: #d93a00; }
+.profile-link[data-brand='github'] { --profile-brand: #24292f; }
+.profile-link[data-brand='facebook'] { --profile-brand: #0866ff; }
+.profile-link[data-brand='linkedin'] { --profile-brand: #0a66c2; }
+.profile-link[data-brand='email'] { margin-top: 0.4rem; padding: 0.3rem 0.6rem; background: none; color: var(--p-accent); font-weight: 500; }
+.profile-link[data-brand='email']:hover { text-decoration: underline; }
+.kofi-button {
+  --kofi-fill: #d63b38;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 44px; padding: 0 1.2rem 0 1rem;
+  border: 0; border-radius: 999px; background: var(--kofi-fill); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 15%); transition: background-color 300ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.kofi-button:hover { --kofi-fill: #a9231f; color: #fff; text-decoration: none; }
+.kofi-button__cup { flex: none; }
+@media (hover: hover) {
+  .profile-link:hover, .kofi-button:hover { transform: scale(1.04); box-shadow: 0 1px 2px rgb(3 4 94 / 8%); }
+}
+.profile-hint {
+  min-height: 44px; padding: 0 0.4rem; border: 0; border-radius: 999px; background: none; color: var(--p-accent);
+  font: inherit; font-size: 0.92rem; font-weight: 600; text-align: center; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 0.15em;
+}
+@media (prefers-reduced-motion: reduce) { .profile-card__inner { transition: none; } }

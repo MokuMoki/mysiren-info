@@ -8,7 +8,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font: 15px/1.5 var(--font); color: var(--text); background: #fff; }
+body { font: 15px/1.5 var(--font); color: var(--text); background: #fff; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+#main { flex: 1 0 auto; }
 a { color: #337ab7; text-decoration: none; }
 a:hover { text-decoration: underline; }
 .muted { color: var(--muted); }
@@ -37,7 +38,7 @@ code { font-family: var(--mono); font-size: 13px; background: #f5f5f5; padding: 
 .menu-btn { display: none; }
 
 /* Footer */
-.footer { border-top: 1px solid var(--line); margin-top: 60px; padding: 24px 0; font-size: 13px; color: var(--muted); }
+.footer { flex-shrink: 0; border-top: 1px solid var(--line); margin-top: 60px; padding: 24px 0; font-size: 13px; color: var(--muted); }
 .footer a { margin-left: 12px; }
 
 /* Shared pieces */
@@ -76,11 +77,27 @@ details.faq > div { padding-top: 8px; }
 .status-line { display: flex; align-items: center; gap: 12px; padding: 20px 0; flex-wrap: wrap; }
 .status-line strong { font-size: 17px; }
 
-/* Map */
-.map { height: 480px; border: 1px solid var(--line); background: #fff; }
+/* Map: two SVG panels, as on airquality.mokumoki.dev */
+.map { position: relative; }
+.map-panels { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 20px; align-items: start; margin: 12px 0 0; }
+.map-panel { position: relative; min-width: 0; }
+.map-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.map-region { cursor: pointer; outline: none; }
+.map-region path { fill: #e6e6e6; stroke: #fff; stroke-width: 1; transition: filter 150ms ease, stroke-width 150ms ease, stroke 150ms ease; }
+.map-region[data-alert="true"] path, .map-region[data-alert="unconfirmed"] path { stroke: #fff; }
+.map-region[data-active="true"] path, .map-region:focus-visible path { filter: brightness(1.07); stroke: #333; stroke-width: 2.5; }
+@media (hover: hover) { .map-region:hover path { filter: brightness(0.97); stroke: #333; stroke-width: 1.5; } }
+.map-hatch-bg { fill: #f6d5d4; }
+.map-hatch-line { stroke: #d9534f; stroke-width: 3; }
+.map-area { fill: rgba(217,83,79,.3); stroke: #d9534f; stroke-width: 2; pointer-events: none; }
+.map-area--unconfirmed { fill: rgba(217,83,79,.15); stroke-dasharray: 6 4; }
+.map-pin { fill: #999; stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.map-metoo { fill: rgba(85,85,85,.55); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.map-info { position: absolute; left: 0; top: 0; z-index: 5; background: #fff; border: 1px solid var(--line); padding: 10px 12px; min-width: 220px; max-width: 320px; font-size: 14px; }
+.map-info__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.map-info__close { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--muted); }
+.map-info__row { margin: 4px 0; }
 .map-legend { font-size: 12px; color: var(--muted); padding: 6px 0; }
-.leaflet-container { font: inherit; }
-.metoo-dot { background: rgba(85,85,85,.55); border: 1px solid #fff; border-radius: 50%; }
 
 /* History table */
 .filters { display: flex; justify-content: flex-end; gap: 8px; padding: 20px 0; flex-wrap: wrap; }
@@ -129,7 +146,8 @@ details.faq > div { padding-top: 8px; }
   .nav a { height: auto; padding: 12px 16px; border-bottom: 0; border-left: 4px solid transparent; }
   .nav a[aria-current="page"] { border-left-color: #ddd; }
   .updated { display: none; }
-  .map { height: 360px; }
+  .map-panels { grid-template-columns: 1fr; gap: 8px; }
+  .map-info { position: static; max-width: none; margin-top: 8px; }
   .filters { justify-content: stretch; }
   .filters input[type=search] { width: 100%; }
   .alist-head { display: none; }

@@ -1,103 +1,147 @@
-// Leaflet map of Malaysia. Leaflet (global L) is loaded from unpkg in index.html.
+// Malaysia map: two SVG panels (Peninsular, Borneo), the same design as airquality.mokumoki.dev.
+// Shapes come from assets/malaysia-states.json (geoBoundaries / OpenStreetMap, ODbL), pre-projected.
+// No map library and no tiles.
 import { h, tierBadge, fmtDateTime, alertHref, alertStates } from './util.js';
 
-let geoPromise;
-const loadGeo = () => (geoPromise ||= fetch('/assets/my-states.geojson').then((r) => r.json()));
+const SVG = 'http://www.w3.org/2000/svg';
+const s = (tag, attrs = {}) => {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v);
+  return el;
+};
 
-/** Rough label point per state: centre of the bbox of its largest polygon. */
-function centroids(geo) {
-  const out = {};
-  for (const f of geo.features) {
-    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-    let best = null, bestArea = -1;
-    for (const p of polys) {
-      let [x0, y0, x1, y1] = [180, 90, -180, -90];
-      for (const [x, y] of p[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      const a = (x1 - x0) * (y1 - y0);
-      if (a > bestArea) { bestArea = a; best = [(y0 + y1) / 2, (x0 + x1) / 2]; }
-    }
-    out[f.properties.shapeISO] = best;
-  }
-  return out;
+let assetPromise;
+const loadAsset = () => (assetPromise ||= fetch('/assets/malaysia-states.json').then((r) => r.json()));
+
+function project(lon, lat, p) {
+  const kx = Math.cos((p.lat0 * Math.PI) / 180) * p.units_per_degree;
+  return [(lon - p.lon_origin) * kx, (p.lat_origin - lat) * p.units_per_degree];
 }
+
+function geometryPath(geom, p) {
+  const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
+  return polys.map((rings) => rings.map((ring) => 'M' + ring.map(([x, y]) => project(x, y, p).map((n) => n.toFixed(1)).join(' ')).join('L') + 'Z').join('')).join('');
+}
+
+const PANELS = [['peninsular', 'Peninsular Malaysia'], ['borneo', 'Sabah, Sarawak and Labuan']];
+let uid = 0;
 
 /**
  * createMap(el, ctx) → { update({alerts, metoo}), destroy() }
- * alerts: alerts to paint as active (red fill). metoo: {byState} counts or null.
+ * alerts: alerts to paint (red fill). metoo: {byState} counts or null.
  */
 export function createMap(el, ctx) {
-  const L = window.L;
-  if (!L) { el.append(h('p', { class: 'muted', text: 'Map could not load.' })); return { update() {}, destroy() {} }; }
-  // No basemap tiles: CARTO's free tiles now need an API key, and the wireframe shows outlines only.
-  const map = L.map(el, { zoomSnap: 0.25, scrollWheelZoom: false, attributionControl: true, minZoom: 4, maxZoom: 11 });
-  map.attributionControl.setPrefix(false);
-  map.attributionControl.addAttribution('Boundaries: <a href="https://www.geoboundaries.org">geoBoundaries</a> (OSM, ODbL)');
-  const BOUNDS = [[0.85, 99.6], [7.4, 119.3]];
-  const overlay = L.layerGroup().addTo(map);
-  let statesLayer, centres, state = { alerts: [], metoo: null }, dead = false, fitted = false;
+  const id = 'm' + ++uid;
+  el.classList.add('map');
+  const panelsEl = h('div', { class: 'map-panels' });
+  const info = h('div', { class: 'map-info', hidden: true });
+  el.append(panelsEl, info);
+  let asset = null, state = { alerts: [], metoo: null }, dead = false, selected = null;
+  const regionEls = {}; // iso → {g, path, panel}
+  const layers = {}; // panel → overlay <g>
 
-  // The element may not be in the DOM yet; fit once it has a real size.
-  const ro = new ResizeObserver(() => {
-    if (!el.clientWidth || !el.clientHeight) return;
-    map.invalidateSize();
-    if (!fitted) { fitted = true; map.fitBounds(BOUNDS); }
-  });
-  ro.observe(el);
+  function showInfo(iso) {
+    selected = iso;
+    const name = ctx.config.states[iso] || iso;
+    const hits = state.alerts.filter((a) => alertStates(a, ctx.config).includes(iso));
+    const n = state.metoo?.byState?.[iso];
+    info.replaceChildren(
+      h('div', { class: 'map-info__head' }, h('strong', { text: name }),
+        h('button', { type: 'button', class: 'map-info__close', 'aria-label': 'Close', text: '×', on: { click: () => hideInfo() } })),
+      ...(hits.length
+        ? hits.map((a) => h('div', { class: 'map-info__row' }, tierBadge(a.tier, ctx.config), ' ',
+          h('span', { class: 'small muted', text: fmtDateTime(a.issued_at, a.time_precision) }), ' ',
+          h('a', { href: alertHref(a.id), text: 'View alert' })))
+        : [h('div', { class: 'small muted', text: 'No alert shown here.' })]),
+      ...(n ? [h('div', { class: 'small muted', text: `${n} self-reported “I got this too”` })] : []),
+    );
+    info.hidden = false;
+    for (const [k, r] of Object.entries(regionEls)) r.g.dataset.active = String(k === iso);
+  }
+  function hideInfo() {
+    selected = null; info.hidden = true;
+    for (const r of Object.values(regionEls)) r.g.dataset.active = 'false';
+  }
 
-  function popup(alerts) {
-    const box = h('div', { class: 'map-pop' });
-    for (const a of alerts) box.append(h('div', {}, tierBadge(a.tier, ctx.config), ' ',
-      h('span', { class: 'small', text: fmtDateTime(a.issued_at, a.time_precision) }), ' ',
-      h('a', { href: alertHref(a.id), text: 'View alert' })));
-    return box;
+  function build() {
+    const p = asset.projection;
+    for (const [panel, label] of PANELS) {
+      const [vx, vy, vw, vh] = asset.panels[panel].viewBox;
+      const svg = s('svg', { class: 'map-svg', viewBox: `${vx} ${vy} ${vw} ${vh}`, preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': label });
+      const defs = s('defs');
+      const pat = s('pattern', { id: `${id}-hatch`, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+      pat.append(s('rect', { width: 8, height: 8, class: 'map-hatch-bg' }), s('line', { x1: 0, y1: 0, x2: 0, y2: 8, class: 'map-hatch-line' }));
+      defs.append(pat);
+      svg.append(defs);
+      for (const shape of Object.values(asset.regions)) {
+        if (shape.panel !== panel) continue;
+        const g = s('g', { class: 'map-region', 'data-iso': shape.iso, 'data-active': 'false', tabindex: '0', role: 'button', 'aria-label': ctx.config.states[shape.iso] || shape.iso });
+        const path = s('path', { d: shape.path, 'fill-rule': 'evenodd', 'vector-effect': 'non-scaling-stroke' });
+        g.append(path);
+        const open = (e) => { e.stopPropagation(); selected === shape.iso ? hideInfo() : showInfo(shape.iso); };
+        g.addEventListener('click', open);
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } });
+        svg.append(g);
+        regionEls[shape.iso] = { g, path, shape };
+      }
+      layers[panel] = s('g', { class: 'map-overlay' });
+      svg.append(layers[panel]);
+      panelsEl.append(h('div', { class: 'map-panel', 'data-panel': panel }, svg));
+    }
+    el.addEventListener('click', hideInfo);
+    paint();
   }
 
   function paint() {
-    if (!statesLayer || dead) return;
-    const byState = {};
-    for (const a of state.alerts) for (const s of alertStates(a, ctx.config)) (byState[s] ||= []).push(a);
-    statesLayer.eachLayer((lyr) => {
-      const code = lyr.feature.properties.shapeISO;
-      const hit = byState[code];
+    if (!asset || dead) return;
+    const p = asset.projection;
+    const by = {};
+    for (const a of state.alerts) for (const st of alertStates(a, ctx.config)) (by[st] ||= []).push(a);
+    for (const [iso, r] of Object.entries(regionEls)) {
+      const hit = by[iso];
       const unconfirmed = hit && hit.every((a) => a.area.confidence === 'unconfirmed');
-      lyr.setStyle(hit
-        ? { color: '#d9534f', weight: 2, fillColor: '#d9534f', fillOpacity: unconfirmed ? 0.15 : 0.3, dashArray: unconfirmed ? '6 4' : null }
-        : { color: '#ccc', weight: 1, fillOpacity: 0, dashArray: null });
-      lyr.unbindPopup();
-      if (hit) lyr.bindPopup(() => popup(hit));
-    });
-    overlay.clearLayers();
-    for (const a of state.alerts) {
-      if (a.area.geometry) {
-        const unc = a.area.confidence === 'unconfirmed';
-        L.geoJSON(a.area.geometry, { style: { color: '#d9534f', weight: 2, fillColor: '#d9534f', fillOpacity: unc ? 0.15 : 0.3, dashArray: unc ? '6 4' : null } })
-          .bindPopup(() => popup([a])).addTo(overlay);
+      r.g.dataset.alert = hit ? (unconfirmed ? 'unconfirmed' : 'true') : 'false';
+      r.path.style.fill = hit ? (unconfirmed ? `url(#${id}-hatch)` : '#d9534f') : '';
+    }
+    for (const [panel, g] of Object.entries(layers)) {
+      g.replaceChildren();
+      const [vx, vy, vw, vh] = asset.panels[panel].viewBox;
+      const inPanel = ([x, y]) => x >= vx && x <= vx + vw && y >= vy && y <= vy + vh;
+      for (const a of state.alerts) {
+        if (a.area.geometry) {
+          g.append(s('path', { d: geometryPath(a.area.geometry, p), class: 'map-area' + (a.area.confidence === 'unconfirmed' ? ' map-area--unconfirmed' : ''), 'vector-effect': 'non-scaling-stroke', 'fill-rule': 'evenodd' }));
+        }
+        for (const rep of a.reports || []) {
+          if (!rep.location) continue;
+          const pt = project(rep.location.lng, rep.location.lat, p);
+          if (!inPanel(pt)) continue;
+          const c = s('circle', { cx: pt[0], cy: pt[1], r: vw / 120, class: 'map-pin' });
+          c.append(s('title'));
+          c.firstChild.textContent = rep.location.label || 'Report';
+          g.append(c);
+        }
       }
-      for (const r of a.reports || []) if (r.location) {
-        L.circleMarker([r.location.lat, r.location.lng], { radius: 4, color: '#777', weight: 1, fillColor: '#999', fillOpacity: 0.9 })
-          .bindTooltip(r.location.label || 'Report').addTo(overlay);
+      if (state.metoo) {
+        for (const [iso, n] of Object.entries(state.metoo.byState)) {
+          const shape = asset.regions[Object.keys(asset.regions).find((k) => asset.regions[k].iso === iso)];
+          if (!n || !shape || shape.panel !== panel) continue;
+          const r = Math.min(vw / 18, vw / 140 * (1.5 + Math.sqrt(n)));
+          const c = s('circle', { cx: shape.centroid[0], cy: shape.centroid[1], r, class: 'map-metoo' });
+          c.append(s('title'));
+          c.firstChild.textContent = `${n} self-reported`;
+          g.append(c);
+        }
       }
     }
-    if (state.metoo) {
-      for (const [code, n] of Object.entries(state.metoo.byState)) {
-        if (!n || !centres[code]) continue;
-        const r = Math.min(24, 5 + Math.sqrt(n) * 2.5);
-        L.circleMarker(centres[code], { radius: r, color: '#fff', weight: 1, fillColor: '#555', fillOpacity: 0.55, interactive: true })
-          .bindTooltip(`${n} self-reported`).addTo(overlay);
-      }
-    }
+    if (selected) showInfo(selected);
   }
 
-  loadGeo().then((geo) => {
-    if (dead) return;
-    centres = centroids(geo);
-    statesLayer = L.geoJSON(geo, { style: { color: '#ccc', weight: 1, fillOpacity: 0 } }).addTo(map);
-    statesLayer.bringToBack();
-    paint();
-  }).catch(() => {});
+  loadAsset().then((a) => { if (!dead) { asset = a; build(); } }).catch(() => {
+    el.append(h('p', { class: 'muted', text: 'Map could not load.' }));
+  });
 
   return {
     update(next) { state = { ...state, ...next }; paint(); },
-    destroy() { dead = true; ro.disconnect(); map.remove(); },
+    destroy() { dead = true; },
   };
 }

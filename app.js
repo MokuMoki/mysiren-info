@@ -127,14 +127,14 @@ function renderLive(root) {
       const last = ctx.alerts[0];
       status.append(h('span', { class: 'dot-ok', 'aria-hidden': 'true' }), h('strong', { text: 'No active alert' }));
       if (last) status.append(h('a', { class: 'muted', href: alertHref(last.id), text: `Last alert: ${last.tier} · ${fmtDateTime(last.issued_at, last.time_precision)}` }));
-      legend.textContent = 'All 16 states outlined. States with an active alert fill red.';
+      legend.textContent = 'States with an active alert turn red. Tap a state for details.';
     } else {
       const since = active.map((a) => a.issued_at).sort()[0];
       const sa = active.find((a) => a.issued_at === since);
       status.append(h('span', { class: 'dot-live', 'aria-hidden': 'true' }),
         h('strong', { text: active.length === 1 ? '1 active alert' : `${active.length} active alerts` }),
         h('span', { class: 'muted', text: 'since ' + (fmtTime(since, sa.time_precision) || fmtDate(since)) }));
-      legend.textContent = 'Red: states with an active alert. Dashed: area not confirmed. Grey dots: “I got this too” reports (self-reported, not verified).';
+      legend.textContent = 'Red: states with an active alert. Striped: area not confirmed. Grey dots: “I got this too” reports (self-reported, not verified).';
     }
     map.update({ alerts: active, metoo: null });
     list.replaceChildren();
@@ -256,7 +256,7 @@ function renderDetail(root, id) {
   ].filter(Boolean);
   const dl = h('dl', { class: 'kv' }, kv.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', {}, v)]));
 
-  const mapEl = h('div', { class: 'map', style: 'height:360px' });
+  const mapEl = h('div', { class: 'map' });
   const reports = a.reports?.length ? h('table', { class: 'reports' },
     h('thead', {}, h('tr', {}, ['Received', 'Device', 'Carrier', 'Header shown', 'Evidence'].map((t) => h('th', { text: t })))),
     h('tbody', {}, a.reports.map((r) => h('tr', {},

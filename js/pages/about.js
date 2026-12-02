@@ -1,5 +1,6 @@
 // About page (#/about): intro, FAQ, licence and footer. Text only, no external scripts.
 import { h, setTitle, tierBadge, fmtDateTime } from '../util.js';
+import { profileCard } from '../profile.js';
 
 const GITHUB_REPO = 'https://github.com/MokuMoki/mysiren-info';
 const GITHUB_ISSUES = GITHUB_REPO + '/issues';
@@ -69,9 +70,12 @@ export function render(root, ctx, params) {
         ' and the code and data are on ', link(GITHUB_REPO, 'GitHub'), '.'),
       h('div', { class: 'faq-list' }, buildFaq(ctx)),
       h('p', { class: 'muted small licence' }, 'Data CC BY 4.0 · Code MIT'),
+      h('h2', { text: 'About me' }),
+      h('p', { text: 'mySiren Info is built and run by one person in Malaysia.' }),
+      profileCard(),
       h('hr'),
       h('div', { class: 'muted small about-footer' },
-        'Contact: ', link(GITHUB_ISSUES, 'GitHub issues'),
+        'Contact: ', link('mailto:contact@mokumoki.dev', 'contact@mokumoki.dev'), ' or ', link(GITHUB_ISSUES, 'GitHub issues'),
         ' · ', link(GITHUB_REPO, 'GitHub'),
         ' · Last updated ', fmtDateTime(ctx.data.updated_at)),
     ));
