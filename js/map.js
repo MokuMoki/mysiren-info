@@ -43,9 +43,11 @@ export function createMap(el, ctx, { interactive = true } = {}) {
   const regionEls = {}; // iso → {g, path, panel}
   const layers = {}; // panel → overlay <g>
 
-  const row = (a) => h('div', { class: 'map-info__row' }, tierBadge(a.tier, ctx.config),
-    h('a', { href: alertHref(a.id), text: a.id }),
-    h('span', { class: 'small muted', text: timeAgo(a.issued_at) }));
+  const row = (a) => h('div', { class: 'map-info__row' },
+    h('div', {}, tierBadge(a.tier, ctx.config)),
+    h('div', { class: 'map-info__meta' },
+      h('a', { href: alertHref(a.id), text: a.id }),
+      h('span', { class: 'small muted', text: timeAgo(a.issued_at) })));
 
   function showInfo(iso) {
     selected = iso;
@@ -57,7 +59,7 @@ export function createMap(el, ctx, { interactive = true } = {}) {
       h('div', { class: 'map-info__head' }, h('strong', { text: name }),
         h('button', { type: 'button', class: 'map-info__close', 'aria-label': 'Close', text: '×', on: { click: (e) => { e.stopPropagation(); hideInfo(); } } })),
       ...hits.map(row),
-      ...(last ? [h('div', { class: 'small muted', text: 'No active alert. Last alert:' }), row(last)] : []),
+      ...(last ? [h('div', { class: 'small muted', text: 'No active alert.' }), h('div', { class: 'small muted', text: 'Last alert:' }), row(last)] : []),
       ...(!hits.length && !last ? [h('div', { class: 'small muted', text: 'No alerts recorded for this state yet.' })] : []),
       ...(n ? [h('div', { class: 'small muted', text: `${n} self-reported “I got this too”` })] : []),
     );

@@ -97,7 +97,6 @@ details.faq > div { padding-top: 8px; }
 .map-info { position: absolute; z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,.08); background: #fff; border: 1px solid var(--line); padding: 10px 12px; min-width: 220px; max-width: min(440px, 100%); font-size: 14px; }
 .map-info__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .map-info__close { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--muted); }
-.map-info__row { margin: 4px 0; }
 .map-legend { font-size: 12px; color: var(--muted); padding: 6px 0; }
 
 /* History table */
@@ -169,5 +168,7 @@ details.faq > div { padding-top: 8px; }
 .map-attrib { text-align: right; font-size: 12px; color: var(--muted); padding-top: 6px; }
 .map[data-static="true"] .map-region { cursor: default; }
 .map[data-static="true"] .map-region path { transition: none; }
-.map-info__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; } @media (min-width: 768px) { .map-info__row { flex-wrap: nowrap; white-space: nowrap; } }
-.map-info__row a { font-family: var(--mono); font-size: 13px; }
+.map-info__row { margin: 6px 0; }
+.map-info__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: 4px; }
+.map-info__meta a { overflow-wrap: anywhere; }
+.map-info__meta a { font-family: var(--mono); font-size: 13px; }
