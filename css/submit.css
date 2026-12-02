@@ -67,3 +67,11 @@
   .tally-embed { min-height: 480px; }
   .check-table .preview { max-width: 32ch; }
 }
+
+/* Choice page: two large outlined buttons (no fill, no shadow) */
+.submit-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+.submit-choice { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; border: 1px solid #ccc; border-radius: 4px; color: inherit; text-decoration: none; }
+.submit-choice strong { font-size: 18px; color: var(--link, #2a6496); }
+.submit-choice span { color: var(--muted); font-size: 14px; }
+.submit-choice:hover, .submit-choice:focus-visible { border-color: #888; text-decoration: none; }
+@media (max-width: 640px) { .submit-choices { grid-template-columns: 1fr; } }

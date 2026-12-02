@@ -58,12 +58,24 @@ Send this after their screenshot is on the site. Replace:
 - A contributor keeps the same number across all alerts.
 - The number-to-person mapping lives only in `evidence/raw/CONSENT.md`, which is gitignored.
 
+## Sources line format
+
+Every entry in an alert's `sources` uses one of these titles:
+
+| Format | Use for | Example |
+| --- | --- | --- |
+| `<evidence type> by <user>` or `<evidence type> by anonymous` | Submissions through the site's forms | `Screenshot by anonymous` |
+| `<evidence type> by <user> on <platform>` | Screenshots found on social media | `Screenshot by u/AoiSekai01 on Reddit` |
+| `<evidence type> by MokuMoki (site owner)` | The site owner's own phones and logs | `Broadcast dump (adb) by MokuMoki (site owner)` |
+
+`<evidence type>` is only `Screenshot`, `Screenshots` or `Broadcast dump (adb)`, with no extra detail. Social media sources link to the post in `url`.
+
 ## Pipeline for each screenshot
 
 1. **Original:** save it as `evidence/raw/<name>.png`.
 2. **Tracker:** add a row to `evidence/raw/CONSENT.md` with the contributor number, username, platform, post link, the date found and the date notified, and the status.
 3. **Crop:** crop to the alert only, removing other notifications, names, wallpaper and anything personal. Save as `evidence/<name>.jpg`.
-4. **Data:** in `data/alerts.json`, add a report with `evidence: "evidence/<name>.jpg"`, the device, carrier, header as displayed and time if shown. Add the credit to the alert's `sources`, e.g. "Screenshot by @user on Facebook", with the post link as `url`.
+4. **Data:** in `data/alerts.json`, add a report with `evidence: "evidence/<name>.jpg"`, the device, carrier, header as displayed and time if shown. Add the credit to the alert's `sources` in the format above, e.g. "Screenshot by u/user on Reddit", with the post link as `url`.
 5. **Evidence README:** add the file to the table in `evidence/README.md` with its credit.
 6. **Check and publish:** run `python3 scripts/validate.py`, then commit and push.
 7. **Notify:** send the message above, then update the status in `CONSENT.md`.

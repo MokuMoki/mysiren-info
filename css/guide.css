@@ -1,7 +1,6 @@
-/* Help page only. Shared classes (.wrap, .chip, .btn, .faq, .path base) come from style.css. */
+/* Guide page only. Shared classes (.wrap, .chip, .btn, .faq, .path base) come from style.css. */
 
-.help-page { max-width: 820px; padding: 8px 0 40px; }
-.help-page h1 { margin-top: 24px; }
+.help-page { padding: 0 0 40px; }
 .help-lead { margin: 4px 0 0; }
 .detect { margin: 16px 0 0; font-size: 15px; }
 .detect .btn { margin-left: 4px; vertical-align: baseline; }
@@ -63,3 +62,8 @@
   .step-shot { width: 100%; }
   .shot-box, .shot-placeholder { width: 100%; max-width: 280px; }
 }
+
+/* Step with the interactive phone: text above, phone centred below */
+.step--mockup { display: block; }
+.step--mockup .gm-holder { display: flex; justify-content: center; margin: 12px 0 4px; }
+.picker-q { margin: 12px 0 6px; font-weight: 600; }

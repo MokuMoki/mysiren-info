@@ -1,6 +1,7 @@
-// #/submit: screenshot form (Tally A) and the adb raw-data guide (Tally B).
+// #/submit: a choice of two buttons. #/submit/screenshot shows only Tally form A;
+// #/submit/raw shows only the adb raw-data guide and Tally form B. ?alert=<id> carries through.
 // Exports the MySiren commands so tests/cblog.test.mjs can check them against CLAUDE.md.
-import { h, setTitle, alertHref, copyText, fmtDateTime } from '../util.js';
+import { h, setTitle, pageHead, alertHref, copyText, fmtDateTime } from '../util.js';
 import { parse, markKnown } from '../cblog.js';
 
 // Byte-for-byte copies of the two blocks under "## The MySiren command" in CLAUDE.md.
@@ -215,9 +216,26 @@ export function render(root, ctx, params) {
   const prefill = alertId
     ? h('p', {}, 'Submitting evidence for ', h('a', { href: alertHref(alertId), text: alertId }))
     : null;
+  const view = params?.[0] || '';
+  const withAlert = (path) => path + (alertId ? '?alert=' + encodeURIComponent(alertId) : '');
+  const back = h('p', { class: 'back-link' }, h('a', { href: withAlert('#/submit'), text: '‹ Submit evidence' }));
+
+  // Choice page: two large buttons, no form loaded.
+  if (view !== 'screenshot' && view !== 'raw') {
+    const choice = (path, title, sub) => h('a', { class: 'submit-choice', href: withAlert(path) },
+      h('strong', { text: title }), h('span', { text: sub }));
+    root.replaceChildren(h('div', { class: 'wrap' },
+      h('div', { class: 'narrow submit-page' },
+        pageHead('Submit evidence', 'Help confirm an alert with a screenshot or your phone’s broadcast data.'),
+        prefill,
+        h('div', { class: 'submit-choices' },
+          choice('#/submit/screenshot', 'Submit a screenshot', 'Any phone. Takes a minute.'),
+          choice('#/submit/raw', 'Submit broadcast data', 'Android and a computer. Records the exact channel and time.')))));
+    return;
+  }
 
   const section1 = h('section', { id: 'screenshot' },
-    h('h2', { text: 'Submit a screenshot' }),
+    pageHead('Submit a screenshot', 'Any phone. Takes a minute.'),
     prefill,
     h('p', {}, 'Have a screenshot of an alert? Send it with the form below, and include the alert title and text as shown. On Android, press and hold the alert to copy its text.'),
     tallyEmbed(config.tally, config.tally.screenshot_form_id, 'Screenshot submission form', alertId),
@@ -285,7 +303,8 @@ export function render(root, ctx, params) {
     tallyEmbed(config.tally, config.tally.adb_form_id, 'Raw data submission form', alertId));
 
   const section2 = h('section', { id: 'raw' },
-    h('h2', { text: 'Provide raw data (advanced)' }),
+    pageHead('Submit broadcast data', 'Android and a computer. Records the exact channel and time.'),
+    prefill,
     h('p', {}, 'Android phones keep a log of every alert received since the last restart. With a computer and a USB cable you can copy it. It shows the exact channel and time, which helps confirm where and how an alert was sent. Android only: iPhones don\'t expose this.'),
     h('h3', { text: 'Before you start' }),
     h('ul', { class: 'explain' },
@@ -300,14 +319,9 @@ export function render(root, ctx, params) {
     step5);
 
   root.replaceChildren(h('div', { class: 'wrap' },
-    h('div', { class: 'narrow submit-page' },
-      section1,
-      h('hr', {}),
-      section2)));
+    h('div', { class: 'narrow submit-page' }, back, view === 'raw' ? section2 : section1)));
 
   // Select the detected OS in every tab group now that all of them exist.
-  selectOs(osChoice);
+  if (view === 'raw') selectOs(osChoice);
   loadTallyEmbeds(root);
-  // ?section=raw (from an alert page link) jumps to the raw-data section.
-  if (query?.get('section') === 'raw') requestAnimationFrame(() => section2.scrollIntoView());
 }

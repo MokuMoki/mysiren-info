@@ -23,15 +23,16 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 | `#/live` (default) | Live | Leaflet map of Malaysia, **always shown**. Status line: green "No active alert" + last alert link, or red pulsing "N active alerts". Active = `status: active` and now < `expires_at`. Unconfirmed areas get a dashed outline and 15% fill. Re-fetch every 60 s. |
 | `#/history` | History | Rows newest first, 20 per page (‹ Newer · Page x of y · Older ›). Columns: icon, tier badge, message (mono, 2 lines, expand on click, Copy), date/time, area chips, ••• menu. Filters: text search, state, tier, all kept in the URL. A nationwide alert matches every state. |
 | `#/alert/<id>` | Detail | Full text with EN / BM tabs from `message.parts`, map, reports, channel / serial / message code, related alerts, Me too, Submit evidence, **Preview**. |
-| `#/help` | Help | Phone brand detection (UA + `userAgentData.getHighEntropyValues(['model'])`) with a manual picker always visible. Per-brand setup guide with screenshots in `assets/help/<brand>/step-<n>.webp`. MCMC minimums: iPhone 11+ on iOS 27.2+, Android 12+, Huawei EMUI 16+. Includes "My phone reads alerts aloud". |
-| `#/submit` | Submit | Section 1: Tally form A embed (screenshots). Section 2: "Provide raw data (advanced)": adb guide with Windows / macOS / Linux tabs, the MySiren command, a "Check my output" box (client-side parser, port of `scripts/parse_cblog.py`), then Tally form B embed. |
-| `#/about` | About | Intro + FAQ (expandable rows). Licence line: data CC BY 4.0, code MIT. |
+| `#/guide` | Guide | Phone brand detection (UA + `userAgentData.getHighEntropyValues(['model'])`) with a manual picker always visible. Per-brand setup guide with screenshots in `assets/guide/<brand>/step-<n>.webp`. MCMC minimums: iPhone 11+ on iOS 27.2+, Android 12+, Huawei EMUI 16+. Includes "My phone reads alerts aloud". |
+| `#/submit` | Submit | A choice of two large buttons. `#/submit/screenshot`: Tally form A embed only. `#/submit/raw` ("Submit broadcast data"): adb guide with Windows / macOS / Linux tabs, the MySiren command, a "Check my output" box (client-side parser, port of `scripts/parse_cblog.py`), then Tally form B embed. |
+| `#/faq` | FAQ | MySiren explainer, myths, iPhone vs Android, other countries, common problems, site FAQ. One row open at a time, animated. Sources in `docs/MYSIREN-FAQ.md`. |
+| `#/about` | About | Intro, factuality, privacy, disclaimers. Licence line: data CC BY 4.0, code MIT. |
 
-Nav order: **LIVE · HISTORY · HELP · SUBMIT · ABOUT**. Wordmark: **MySiren Info**.
+Nav order: **Live · History · Guide · Submit · FAQ · About** (sentence case, FAQ stays capitalised). Every page starts with a title and one grey line under it (`pageHead()` in `js/util.js`). Wordmark: **MySiren Info**.
 
 ## Visual style (Healthchecks.io-like)
 
-White page, 70 px top bar with a bottom border `#e5e5e5`, uppercase grey nav items, and a 4 px underline on the current page. System UI font at 15 px, monospace at 13 px. Text `#333` / `#777`. Tag chips `#eee` background, `#555` text. OK green `#5cb85c`, alert red `#d9534f`. Max width 1170 px. No cards, shadows or gradients. Tier badges are outlined pills in the tier colour from `site.config.json`, and the words always carry the meaning, not the colour alone.
+White page, 70 px top bar with a bottom border `#e5e5e5`, grey sentence-case nav items, and a 4 px underline on the current page. System UI font at 15 px, monospace at 13 px. Text `#333` / `#777`. Tag chips `#eee` background, `#555` text. OK green `#5cb85c`, alert red `#d9534f`. Max width 1170 px. No cards, shadows or gradients. Tier badges are outlined pills in the tier colour from `site.config.json`, and the words always carry the meaning, not the colour alone.
 
 ## Features with traps
 
@@ -68,7 +69,7 @@ site.config.json                       ← constants (domain, Tally IDs, Abacus,
 data/alerts.json                       ← the only file edited per alert
 schema/alerts.schema.json
 assets/my-states.geojson               ← to fetch: geoBoundaries MYS ADM1 (simplified, <500 KB), credit it in the footer
-assets/help/<brand>/step-<n>.webp      ← to add when Nicholas supplies screenshots (iPhone, Xiaomi, Samsung)
+assets/guide/<brand>/step-<n>.webp     ← to add when Nicholas supplies screenshots (iPhone, Xiaomi, Samsung)
 evidence/                              ← cropped screenshots + logs (raw/ is gitignored)
 scripts/validate.py  scripts/parse_cblog.py
 tests/fixtures/

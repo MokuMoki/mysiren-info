@@ -1,6 +1,6 @@
-// Help page (#/help): phone brand guess, brand picker, per-brand setup guide.
+// Guide page (#/guide, old #/help redirects here): phone brand guess, brand picker, per-brand setup guide.
 // No innerHTML, no storage, no external hosts. Detection runs in the browser only.
-import { h, setTitle } from '../util.js';
+import { h, setTitle, pageHead } from '../util.js';
 
 export const BRANDS = [
   { key: 'iphone', label: 'iPhone' },
@@ -17,6 +17,8 @@ export const BRANDS = [
 
 const LABEL = Object.fromEntries(BRANDS.map((b) => [b.key, b.label]));
 const SHOT_BRANDS = new Set(['iphone', 'xiaomi', 'samsung']);
+// Brands with an interactive step-through phone (js/guide-mockup.js). Xiaomi and Samsung to follow.
+const MOCKUP_BRANDS = new Set(['iphone', 'xiaomi']);
 
 // Model prefix table, checked in order. Model strings come from
 // navigator.userAgentData.getHighEntropyValues(['model']) or the old UA string.
@@ -100,7 +102,7 @@ function placeholder() {
 
 export function render(root, ctx, params) { // eslint-disable-line no-unused-vars
   ensureCss();
-  setTitle('Help');
+  setTitle('Guide');
 
   let alive = true;
   let overlay = null;
@@ -110,14 +112,16 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
   let detected = { brand: null, source: 'pending', platform: 'desktop' };
 
   const detectLine = h('p', { class: 'detect', 'aria-live': 'polite', text: 'Checking your phone…' });
-  const picker = h('div', { class: 'picker', role: 'group', 'aria-labelledby': 'help-picker-title' });
+  // The phone questions use the same look as the walkthrough questions (css/guide-mockup.css).
+  const pickPanel = h('div', { class: 'gm-panel' });
+  const picker = h('div', { class: 'gm gm--question gm-pick' }, pickPanel);
   const guideBox = h('div', { class: 'guide-box' });
+  // Two levels: Apple or Android, then the Android maker.
+  let family = current ? (current === 'iphone' ? 'apple' : 'android') : null;
 
   const page = h('div', { class: 'help-page' },
-    h('h1', { text: 'Set up cell broadcast alerts' }),
-    h('p', { class: 'help-lead muted', text: 'Alerts only reach a phone with the right setting turned on. Pick your phone brand to see its guide. Detection is a guess that runs in your browser only, and nothing you see here is stored or sent.' }),
+    pageHead('Set up emergency alerts', 'How to turn on MySiren alerts on your phone, by brand.'),
     detectLine,
-    h('h2', { id: 'help-picker-title', text: 'Your phone brand' }),
     picker,
     guideBox,
   );
@@ -139,58 +143,68 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
 
   function renderDetect() {
     detectLine.replaceChildren();
+    detectLine.hidden = false;
     if (detected.brand) {
       detectLine.append(
         "Looks like you're on a ",
         h('strong', { text: LABEL[detected.brand] }),
         ' phone. Not right? ',
-        h('button', { type: 'button', class: 'btn btn-sm', text: 'Change', on: { click: focusPicker } }),
+        h('button', { type: 'button', class: 'btn btn-sm', text: 'Change', on: { click: restart } }),
       );
-    } else if (detected.platform === 'android') {
-      detectLine.append('Android phone. Pick your brand below.');
-    } else if (detected.platform === 'desktop') {
-      detectLine.append('Open this page on your phone to get a guess. You can still pick your brand below.');
     } else {
-      detectLine.append('Pick your brand below.');
+      detectLine.hidden = true;
     }
   }
 
-  function focusPicker() {
-    try { picker.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* old browser */ }
-    const target = picker.querySelector('[aria-pressed="true"]') || picker.querySelector('button');
-    if (target) target.focus({ preventScroll: true });
+  /** Back to the first question: Apple or Android. */
+  function restart() {
+    current = null; family = null; chosen = true;
+    try { history.replaceState(null, '', '#/guide'); } catch { /* ignore */ }
+    renderPicker();
+    renderGuide();
+    try { picker.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { /* old browser */ }
   }
 
   function setBrand(key) {
     current = key;
     chosen = true;
     // replaceState does not fire hashchange, so the router won't re-render the page.
-    try { history.replaceState(null, '', '#/help?brand=' + encodeURIComponent(key)); } catch { /* ignore */ }
+    try { history.replaceState(null, '', '#/guide?brand=' + encodeURIComponent(key)); } catch { /* ignore */ }
     renderPicker();
     renderGuide();
   }
 
   function renderPicker() {
-    picker.replaceChildren(...BRANDS.map((b) => h('button', {
-      type: 'button',
-      class: 'chip',
-      'aria-pressed': b.key === current ? 'true' : 'false',
-      text: b.label,
-      on: { click: () => setBrand(b.key) },
-    })));
+    picker.hidden = !!current;
+    if (current) return;
+    const option = (label, onClick) => h('button', { type: 'button', class: 'gm-option', text: label, on: { click: onClick } });
+    if (family === 'android') {
+      pickPanel.replaceChildren(
+        h('h3', { class: 'gm-q', text: 'Specifically, which manufacturer?' }),
+        h('div', { class: 'gm-options' }, BRANDS.filter((b) => b.key !== 'iphone').map((b) => option(b.label, () => setBrand(b.key)))),
+        h('button', { class: 'gm-restart', type: 'button', on: { click: restart } }, '↺ Start over'));
+    } else {
+      pickPanel.replaceChildren(
+        h('h3', { class: 'gm-q', text: 'Which phone do you have?' }),
+        h('div', { class: 'gm-options' },
+          option('Apple (iPhone)', () => { family = 'apple'; setBrand('iphone'); }),
+          option('Android', () => { family = 'android'; renderPicker(); })));
+    }
   }
 
   function renderGuide() {
     if (!current) {
-      guideBox.replaceChildren(h('p', { class: 'muted', text: 'Pick your phone brand above to see its setup guide.' }));
+      guideBox.replaceChildren();
+      return;
+    }
+    if (MOCKUP_BRANDS.has(current)) {
+      guideBox.replaceChildren(...steps(current));
       return;
     }
     guideBox.replaceChildren(
       h('h2', { text: `Setup guide: ${LABEL[current]}` }),
-      h('p', { class: 'muted small', text: `Minimum software, per MCMC's preliminary guidance: ${minOsFor(current)}.` }),
+      h('button', { class: 'gm-restart gm-restart--top', type: 'button', on: { click: restart } }, `Not ${LABEL[current]}?`),
       ...steps(current),
-      h('h2', { text: 'Common problems' }),
-      ...trouble(current),
     );
   }
 
@@ -227,6 +241,17 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       'Turn on the alert types',
       'Confirm it worked',
     ];
+
+    // Brands with an interactive mockup: steps 2 and 3 become one step-through phone.
+    if (MOCKUP_BRANDS.has(key)) {
+      const holder = h('div', { class: 'gm-holder' });
+      import('../guide-mockup.js').then((m) => {
+        const el = m.phoneWalkthrough(key, { restart, label: LABEL[key] });
+        if (el) holder.replaceChildren(el);
+      }).catch(() => holder.replaceChildren(placeholder()));
+      return [h('section', { class: 'step step--mockup' }, holder)];
+    }
+
     const bodies = [s1, s2, s3, s4];
     return bodies.map((body, i) => h('section', { class: 'step' },
       h('div', { class: 'step-text' },
@@ -237,28 +262,10 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     ));
   }
 
-  function trouble(key) {
-    const items = [
-      ['No alert while others got one', 'The alert may be aimed at certain areas, or your phone may be on a different cell. Check History to see which states it reached.'],
-      ['Airplane mode, or no Malaysian SIM signal', "Wi-Fi alone doesn't receive cell broadcast. Turn off Airplane mode and make sure a Malaysian network shows."],
-      ['Dual SIM', 'Some Android phones only listen for alerts on the primary SIM. Check which SIM is set as primary in your phone settings.'],
-      ['The OS is too old', 'Update to the latest software, then restart the phone.'],
-      ['Test alerts are off', 'Some phones keep test alerts off by default. Turn on Test Alert and Exercise in the alert settings to receive them.'],
-    ];
-    const list = items.map(([q, a]) => h('details', { class: 'faq' },
-      h('summary', { text: q }),
-      h('div', { class: 'muted', text: a }),
-    ));
-    if (key !== 'iphone') {
-      list.push(h('details', { class: 'faq' },
-        h('summary', { text: 'My phone reads alerts aloud' }),
-        h('div', { class: 'muted' },
-          h('p', { text: 'On some Android phones the alert is also read aloud. If your phone shows the option, turn it off at Settings → Safety & emergency → Wireless emergency alerts → Speak alert message.' }),
-          h('p', { text: "If that setting is missing, the phone maker has hidden it. This is the phone maker's behaviour, not MySiren's, so MySiren can't change it." }),
-        ),
-      ));
-    }
-    return list;
+  function stepSection(n, title, body, shot) {
+    return h('section', { class: 'step' },
+      h('div', { class: 'step-text' }, h('h3', { text: `${n}. ${title}` }), ...body),
+      h('div', { class: 'step-shot' }, shot));
   }
 
   // Screenshots: iPhone, Xiaomi and Samsung try the image; a missing or failed image shows a placeholder.
@@ -268,7 +275,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       box.append(placeholder());
       return box;
     }
-    const src = `assets/help/${key}/step-${n}.webp`;
+    const src = `assets/guide/${key}/step-${n}.webp`;
     const img = h('img', { src, alt, width: 280, loading: 'lazy', decoding: 'async' });
     img.addEventListener('error', () => {
       box.replaceChildren(placeholder());
@@ -314,7 +321,11 @@ function validKey(k) {
 
 /** Adds the page stylesheet once, relative to this module, so index.html needs no change. */
 function ensureCss() {
-  if (document.querySelector('link[data-help-css]')) return;
-  const href = new URL('../../css/help.css', import.meta.url).href;
-  document.head.append(h('link', { rel: 'stylesheet', href, 'data-help-css': true }));
+  if (document.querySelector('link[data-guide-css]')) return;
+  const href = new URL('../../css/guide.css', import.meta.url).href;
+  document.head.append(h('link', { rel: 'stylesheet', href, 'data-guide-css': true }));
+  // Question styles, shared with the walkthrough (which checks the same attribute).
+  if (!document.querySelector('link[data-gm-css]')) {
+    document.head.append(h('link', { rel: 'stylesheet', href: new URL('../../css/guide-mockup.css', import.meta.url).href, 'data-gm-css': true }));
+  }
 }

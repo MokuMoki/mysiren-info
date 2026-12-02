@@ -124,3 +124,8 @@ export function timeAgo(iso, now = nowMs()) {
   if (s < 86400) return unit(Math.floor(s / 3600), 'hour');
   return unit(Math.floor(s / 86400), 'day');
 }
+
+/** Page title with one short grey line under it, used on every page. */
+export function pageHead(title, sub) {
+  return h('header', { class: 'page-head' }, h('h1', { text: title }), sub ? h('p', { class: 'page-sub', text: sub }) : null);
+}

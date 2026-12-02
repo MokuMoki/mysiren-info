@@ -67,10 +67,6 @@
       ],
       "sources": [
         {
-          "type": "device",
-          "title": "Screenshots from two Android phones"
-        },
-        {
           "type": "social",
           "url": "https://www.facebook.com/groups/officialsabahan/posts/2345057649623139",
           "title": "Screenshot by Lai Kok Fook on Facebook"
@@ -81,7 +77,7 @@
           "title": "Screenshot by Nurul Aina Abbas on Facebook"
         }
       ],
-      "notes": "Message doesn't list districts; area copied from the 26 Nov alert it clears. Underscore separator count (19) and the dash in the header are transcribed from screenshots; verify on a device. Second phone's receipt time not confirmed."
+      "notes": "Reason: Sabah Electricity said supply to the east coast was fully restored at 9.02 pm on 29 Nov, via the East-West Link, ahead of target (Free Malaysia Today, 29 Nov 2026: https://www.freemalaysiatoday.com/category/nation/2026/11/29/tower-work-complete-power-restoration-under-way-in-sabah).\nThe message doesn't list districts; the area is copied from the 26 Nov alert it clears.\nThe underscore count (19) and the dash in the header are transcribed from screenshots; verify on a device.\nThe second phone's receipt time is not confirmed."
     },
     {
       "id": "2026-11-29-national-test",
@@ -139,30 +135,6 @@
           "evidence": "evidence/2026-12-02-android-dumpsys.txt"
         },
         {
-          "received_at": "2026-11-29T10:10:00+08:00",
-          "device": "Android",
-          "carrier": null,
-          "header_as_displayed": "National alert",
-          "location": null,
-          "evidence": null
-        },
-        {
-          "received_at": "2026-11-29T10:11:00+08:00",
-          "device": "iPhone",
-          "carrier": null,
-          "header_as_displayed": "National Alert",
-          "location": null,
-          "evidence": null
-        },
-        {
-          "received_at": "2026-11-29T10:10:00+08:00",
-          "device": "Android",
-          "carrier": null,
-          "header_as_displayed": "Presidential alert",
-          "location": null,
-          "evidence": null
-        },
-        {
           "received_at": "2026-11-29T10:10:06+08:00",
           "device": "Android (Xiaomi)",
           "carrier": null,
@@ -182,18 +154,14 @@
       "sources": [
         {
           "type": "device",
-          "title": "Screenshots from two Android phones and one iPhone"
+          "title": "Screenshots by MokuMoki (site owner)"
         },
         {
           "type": "device",
-          "title": "Copied from Android emergency alert history (exact text)"
-        },
-        {
-          "type": "device",
-          "title": "adb dumpsys of the Android cell broadcast service (channel, serial, exact time)"
+          "title": "Broadcast dump (adb) by MokuMoki (site owner)"
         }
       ],
-      "notes": "Received 10:10:06 on channel 4370 (Presidential/National level, CMAS message class 0), sent network-wide as one bilingual message. Same text under three headers: 'National alert', 'National Alert' and 'Presidential alert'. Text verified: 33-underscore separator, then a space before 'MySiren TEST'. The '?' in 'MySiren?s' is in the stored text."
+      "notes": "Reason: MCMC announced a nationwide MySiren test for Sunday 29 Nov, 10.10–10.30 am (The Star, 23 Nov 2026: https://www.thestar.com.my/tech/tech-news/2026/11/23/malaysia039s-early-warning-system-now-called-mysiren-nationwide-test-on-nov-29).\nReceived 10:10:06 on channel 4370 (Presidential/National level, CMAS message class 0), sent network-wide as one bilingual message.\nText verified: a 33-underscore separator, then a space before 'MySiren TEST'.\nThe '?' in 'MySiren?s' is in the stored text."
     },
     {
       "id": "2026-11-28-test",
@@ -254,14 +222,6 @@
           "evidence": "evidence/2026-11-28-test-iphone.jpg"
         },
         {
-          "received_at": "2026-11-28T17:14:00+08:00",
-          "device": "Android (Xiaomi)",
-          "carrier": null,
-          "header_as_displayed": "Test alert",
-          "location": null,
-          "evidence": null
-        },
-        {
           "received_at": "2026-11-28T16:46:49+08:00",
           "device": "Android (Xiaomi)",
           "carrier": null,
@@ -273,18 +233,14 @@
       "sources": [
         {
           "type": "device",
-          "title": "Nicholas's iPhone screenshot"
+          "title": "Screenshots by MokuMoki (site owner)"
         },
         {
           "type": "device",
-          "title": "Copied from Android emergency alert history (exact text)"
-        },
-        {
-          "type": "device",
-          "title": "adb dumpsys of the Android cell broadcast service (channel, serial, exact time)"
+          "title": "Broadcast dump (adb) by MokuMoki (site owner)"
         }
       ],
-      "notes": "Received 16:46:49 on channel 4380 (Required Monthly Test), sent network-wide as one bilingual message. Text verified from Android alert history: a space, then a 21-underscore separator; the '?' characters are in the stored text. A Xiaomi phone showed it as 'Test alert' with 'OK (1/2)' at 17:14, when the screenshot was taken. Area: nationwide. The serial's scope bits say network-wide (PLMN), and reactions on social media from across the country confirm it."
+      "notes": "Received 16:46:49 on channel 4380 (Required Monthly Test), sent network-wide as one bilingual message.\nThe message itself announces the 29 Nov nationwide test, and only reaches phones with Test Alerts turned on.\nText verified from Android alert history: a space, then a 21-underscore separator; the '?' characters are in the stored text.\nArea: nationwide. The serial's scope bits say network-wide (PLMN), and reactions on social media from across the country confirm it."
     },
     {
       "id": "2026-11-26-test",
@@ -343,38 +299,6 @@
           "evidence": "evidence/2026-12-02-android-dumpsys.txt"
         },
         {
-          "received_at": "2026-11-26T18:37:00+08:00",
-          "device": "Android (Xiaomi)",
-          "carrier": null,
-          "header_as_displayed": "Test alert",
-          "location": null,
-          "evidence": null
-        },
-        {
-          "received_at": "2026-11-26T18:37:00+08:00",
-          "device": "Android",
-          "carrier": null,
-          "header_as_displayed": "测试警报",
-          "location": null,
-          "evidence": null
-        },
-        {
-          "received_at": "2026-11-26T18:37:00+08:00",
-          "device": "iPhone",
-          "carrier": null,
-          "header_as_displayed": "Test Alert",
-          "location": null,
-          "evidence": null
-        },
-        {
-          "received_at": "2026-11-26T18:37:00+08:00",
-          "device": "iPhone",
-          "carrier": null,
-          "header_as_displayed": "Test Alert",
-          "location": null,
-          "evidence": null
-        },
-        {
           "received_at": "2026-11-26T18:35:36+08:00",
           "device": "Android (Xiaomi)",
           "carrier": null,
@@ -386,18 +310,14 @@
       "sources": [
         {
           "type": "device",
-          "title": "Three phones, one photo"
+          "title": "Screenshot by MokuMoki (site owner)"
         },
         {
           "type": "device",
-          "title": "Copied from Android emergency alert history (exact text)"
-        },
-        {
-          "type": "device",
-          "title": "adb dumpsys of the Android cell broadcast service (channel, serial, exact time)"
+          "title": "Broadcast dump (adb) by MokuMoki (site owner)"
         }
       ],
-      "notes": "Received 18:35:36. Sent as two broadcasts with the same serial: English on channel 4380 (Required Monthly Test) and Malay on 4393, its additional-language channel, one second later. That pair is why phones showed 'OK (1/2)'. The serial's scope bits say network-wide (PLMN), which fits it being received nationwide despite the 'specific area' wording. Area: nationwide, as observed. The message itself says 'a specific area', but it was sent network-wide."
+      "notes": "Received 18:35:36, sent as two broadcasts with the same serial: English on channel 4380 (Required Monthly Test) and Malay on 4393, its additional-language channel, one second later.\nThat pair is why phones showed 'OK (1/2)'.\nArea: nationwide. The message says 'a specific area', but the serial's scope bits say network-wide (PLMN), which fits it being received across the country.\nNo news coverage found for this test."
     },
     {
       "id": "2026-11-26-sabah-power",
@@ -460,14 +380,6 @@
         },
         {
           "received_at": "2026-11-26T14:44:00+08:00",
-          "device": "Android (Malay UI)",
-          "carrier": null,
-          "header_as_displayed": "Isyarat kecemasan: Teruk",
-          "location": null,
-          "evidence": null
-        },
-        {
-          "received_at": "2026-11-26T14:44:00+08:00",
           "device": "iPhone",
           "carrier": null,
           "header_as_displayed": "Severe Alert",
@@ -485,10 +397,6 @@
       ],
       "sources": [
         {
-          "type": "device",
-          "title": "Screenshots from two Android phones"
-        },
-        {
           "type": "social",
           "url": "https://www.reddit.com/r/Sabah/comments/1y5ug2g/idk_what_to_put/",
           "title": "Screenshot by u/AoiSekai01 on Reddit"
@@ -501,10 +409,10 @@
         {
           "type": "social",
           "url": "https://www.reddit.com/r/malaysia/comments/1y5uqyz/comment/19t7j04d4a8h0/",
-          "title": "Screenshot by u/Ninjaking312 on Reddit (Malay message)"
+          "title": "Screenshot by u/Ninjaking312 on Reddit"
         }
       ],
-      "notes": "Hyphens like 'telecommunic-ation' in the screenshot are line-wrap hyphenation, not part of the text. The Malay-UI phone showed 'OK (1/2)', matching a separate Malay message, which a screenshot of it confirms. Second phone's receipt time not confirmed. Malay text transcribed from a screenshot (line breaks are wraps); verify on a device. That phone showed the Malay message under an English header, 'Emergency alert: Severe'."
+      "notes": "Reason: transmission tower T313 in Ranau collapsed at 6.04 am on 26 Nov, cutting the two circuits that supply Sabah's east coast (Daily Express: https://www.dailyexpress.com.my/news/292200/power-outage-hits-east-coast-following-transmission-system-incident/; Malay Mail, 26 Nov 2026: https://www.malaymail.com/news/malaysia/2026/11/26/morning-power-disruption-hits-eight-east-coast-sabah-districts/244810).\nHyphens like 'telecommunic-ation' in the screenshot are line-wrap hyphenation, not part of the text.\nA separate Malay message was broadcast, as a screenshot of it confirms. That phone showed it under an English header, 'Emergency alert: Severe'.\nThe Malay text is transcribed from a screenshot (line breaks are wraps); verify on a device."
     }
   ]
 }

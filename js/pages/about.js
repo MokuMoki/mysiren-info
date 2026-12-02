@@ -1,84 +1,96 @@
-// About page (#/about): intro, FAQ, licence and footer. Text only, no external scripts.
-import { h, setTitle, tierBadge, fmtDateTime } from '../util.js';
+// About page (#/about): About me, Factuality, Privacy, Disclaimers, AI declaration, Attributions.
+// Text only, no external scripts. The FAQ has its own page (js/pages/faq.js).
+import { h, setTitle, pageHead } from '../util.js';
 import { profileCard } from '../profile.js';
 
 const GITHUB_REPO = 'https://github.com/MokuMoki/mysiren-info';
-const GITHUB_ISSUES = GITHUB_REPO + '/issues';
-
-// Tier names are never retyped here: each description is matched against the
-// keys of site.config.json → tiers, so the official names (including the en dash
-// in "Informational – All clear alert") always come from config.
-const TIER_NOTES = [
-  [/^National/, 'The highest level. Sent nationwide. On iPhone it cannot be turned off.'],
-  [/^Severe/, 'A serious threat to life or property in a named area.'],
-  [/All clear/, 'The danger from an earlier alert is over.'],
-  [/^Test/, 'A system test. No action needed.'],
-  [/^Exercise/, 'A drill or exercise. No action needed.'],
-  [/^AMBER/, 'A child abduction alert.'],
-];
-
-const tierNote = (tier) => (TIER_NOTES.find(([re]) => re.test(tier)) || [null, ''])[1];
 
 function link(href, text) {
   return h('a', { href, text });
 }
 
-function faqRow(question, ...answer) {
-  return h('details', { class: 'faq' },
-    h('summary', { text: question }),
-    h('div', {}, ...answer));
+const ul = (...items) => h('ul', { class: 'about-list' }, items.map((i) => h('li', null, ...[].concat(i))));
+const section = (title, ...body) => h('section', { class: 'about-sec' }, h('h2', { text: title }), ...body);
+
+function factuality() {
+  return section('Factuality',
+    h('p', { text: 'I have tried my best to make sure every alert on this site is factual, and that it is always clear where each detail comes from and how far it can be trusted. This is how:' }),
+    ul(
+      'Every alert is backed by evidence: at least one screenshot or a broadcast dump (adb) from a real phone. An alert without evidence is not published.',
+      'Alert text is copied exactly as the phone showed it, including odd characters such as "?", underscores and spacing. It is never corrected, translated or tidied up.',
+      'Each alert shows how it was checked: Verified · Broadcast dump, Verified · Device check, Unverified · Multiple screenshots or Unverified · Single screenshot.',
+      'Tiers use only the official English names. Headers in other languages are shown as the phone displayed them, but never used as the tier.',
+      'Phones do not receive the target area. Areas come from the message wording, official statements or where the alert was received, and each says which. Areas that are only a guess are drawn with a dashed outline. When nothing names an area, the page says "Not stated".',
+      'Times are shown in Malaysia time, only as precisely as they are known: to the second, to the minute, approximate (~) or the date only.',
+      'Reasons given for an alert are linked to the news report or official statement they come from.',
+      '"I got this too" counts are self-reported and not verified, and are labelled as such on the map.',
+      'Every change to the alert log is checked by a script before it is published, and the full history is public on GitHub.',
+    ));
 }
 
-function buildFaq(ctx) {
-  const { config } = ctx;
-  const tierRows = Object.keys(config.tiers).map((tier) =>
-    h('div', { class: 'tier-row' }, tierBadge(tier, config), ' ', tierNote(tier)));
+function privacy(ctx) {
+  return section('Privacy',
+    h('p', { text: 'MySiren Info collects as little as possible about you.' }),
+    ul(
+      'There are no accounts, cookies, analytics, trackers or ads.',
+      'The Guide guesses your phone brand from information your browser already shares. The guess stays in your browser and is never sent anywhere.',
+      ['"I got this too" asks for your state, then adds one to a public counter for that alert and state at ', link(ctx.config.abacus?.base_url || 'https://abacus.jasoncameron.dev', 'Abacus'), '. Nothing else about you is sent. Your browser also saves a small note that you reported it, so you are not asked again for 7 days. It stays on your device, and clearing this site\'s data removes it.'],
+      ['The Submit forms are run by ', link('https://tally.so', 'Tally'), '. They collect only what you upload and type, including an optional email so I can follow up. Uploads and emails are deleted within 30 days, and screenshots are cropped to the alert before anything is published.'],
+      'Previewing an alert plays the sound and voice inside your browser. Nothing is sent.',
+      'Cloudflare, which delivers this site, sees your connection as any web host does. MySiren Info does not store it.',
+      'Links to other sites, such as news articles, Reddit or GitHub, take you to those sites, and their own privacy policies apply there.',
+    ));
+}
 
-  return [
-    faqRow('Is this an official government site?',
-      'No. MySiren is run by MCMC with NADMA. This site only records what phones received.'),
-    faqRow('How do you know where an alert was sent?',
-      'The phone does not receive the target area. Areas come from the message wording, official statements and where the alert was received. When none of these name an area, the page says "Not stated".'),
-    faqRow('How fast is it updated?',
-      'By hand, usually within an hour. It is not a warning service, so rely on your phone\'s alert.'),
-    faqRow('Why didn\'t my phone get the alert?',
-      'Check the setup guide for your phone on the ', link('#/help', 'Help'), ' page.'),
-    faqRow('What do the alert types mean?', ...tierRows),
-    faqRow('Is the message text exact?',
-      'Yes. It is copied as displayed, including odd characters such as "?". Rows marked unverified have not yet been checked character by character.'),
-    faqRow('Can I send in an alert I received?',
-      'Yes. Use the ', link('#/submit', 'Submit page'), ' with a screenshot and your rough location, or open a ',
-      link(GITHUB_ISSUES, 'GitHub issue'), '.'),
-    faqRow('Can I use the data?',
-      'Yes. Use the ', link(config.data_url, 'JSON file'), ' and the licence: the alert log is CC BY 4.0 and the site code is MIT. ',
-      'Alert texts are reproduced from official MySiren broadcasts, and their wording belongs to the issuing agency.'),
-    faqRow('Does this site track me?',
-      'No cookies or analytics. Phone detection on Help happens only in your browser. "I got this too" saves one flag in your browser\'s localStorage and adds one to a public counter (Abacus), with no personal data. The Submit forms (Tally) collect what you upload plus an optional email. Uploads and emails are deleted within 30 days.'),
-  ];
+function disclaimers() {
+  return section('Disclaimers',
+    ul(
+      'MySiren Info is an unofficial log, for reference and learning only. It is not a warning service: always rely on the alert on your phone and on official sources.',
+      'For official information and instructions during an emergency, follow MCMC, NADMA, the police, the fire and rescue department and other authorities.',
+      'MySiren Info is updated by hand and can be late, incomplete or wrong. An alert may have reached more places, or fewer, than shown here.',
+      'Setup guides and phone mockups are drawn to look like each phone, but menus differ between models and software versions. If your phone looks different, search its settings for "emergency alerts".',
+      'MySiren Info takes reasonable care with what it publishes, but accepts no liability for any loss, injury or damage arising directly or indirectly from using this site or its data.',
+      'MySiren Info is an independent, non-commercial project. It is not affiliated with or endorsed by MCMC, NADMA, any mobile network, any phone maker or any other organisation named on this site.',
+      'The site is provided as it is, with no guarantee that it is accurate, complete or available at all times. Other sites linked from here are outside MySiren Info\'s control.',
+    ));
+}
+
+function aiDeclaration() {
+  return section('AI declaration',
+    h('p', { text: 'MySiren Info was built with Claude, an AI model made by Anthropic. Most of the code and first drafts were written with it, then refined deliberately and repeatedly so that what you see is useful, easy to understand and easy to use.' }),
+    h('p', { text: 'No alert on this site is made up. Every alert comes from a real phone, its text is copied exactly, and every reason is tied to a source.' }),
+    h('p', { text: 'I have a basic background in programming and software engineering, but my career is in IT administration and IT infrastructure. AI let me build a site of this size; deciding what it should say, and checking that it is right, is still my job.' }));
+}
+
+function attributions(ctx) {
+  return section('Attributions',
+    h('h3', { text: 'Alert texts' }),
+    h('p', { text: 'Alert texts are reproduced from official MySiren cell broadcasts, sent by MCMC with NADMA. Their wording belongs to the issuing agency.' }),
+    h('h3', { text: 'Screenshots' }),
+    h('p', null, 'Some screenshots were shared publicly by other people, and are used with credit. Each one is credited under Sources on its alert\'s page. If one of them is yours and you would like it credited differently or removed, email ', link('mailto:contact@mokumoki.dev', 'contact@mokumoki.dev'), '.'),
+    h('h3', { text: 'Map data' }),
+    h('p', null, 'State boundaries from ', link('https://www.geoboundaries.org', 'geoBoundaries'), ' (OpenStreetMap), under the Open Database License 1.0. © OpenStreetMap contributors.'),
+    h('h3', { text: 'Licence' }),
+    h('p', null, 'The alert log (', link(ctx.config.data_url, 'alerts.json'), ') is CC BY 4.0, and the site code is MIT. If you reuse the data, credit MySiren Info.'));
 }
 
 export function render(root, ctx, params) {
   setTitle('About');
 
-  const page = h('div', { class: 'wrap' },
-    h('div', { class: 'narrow' },
-      h('h1', { text: 'About' }),
-      h('p', {},
-        'MySiren Info is an unofficial log of every MySiren cell broadcast alert seen in Malaysia: when each one arrived, its exact words, its tier and where it reached. ',
-        'It is run by one person from alerts received on real phones, and it is not affiliated with MCMC or NADMA. ',
-        'The data is open: every alert is in ', link(ctx.config.data_url, 'alerts.json'),
-        ' and the code and data are on ', link(GITHUB_REPO, 'GitHub'), '.'),
-      h('div', { class: 'faq-list' }, buildFaq(ctx)),
-      h('p', { class: 'muted small licence' }, 'Data CC BY 4.0 · Code MIT'),
-      h('h2', { text: 'About me' }),
+  const page = h('div', { class: 'wrap about-page' },
+    pageHead('About MySiren Info', 'What this site is, where the data comes from, and who runs it.'),
+    h('p', {},
+      'MySiren Info is an unofficial log of every MySiren cell broadcast alert seen in Malaysia: when each one arrived, its exact words, its tier and where it reached. ',
+      'The data is open: every alert is in ', link(ctx.config.data_url, 'alerts.json'),
+      ' and the code and data are on ', link(GITHUB_REPO, 'GitHub'), '.'),
+    section('About me',
       h('p', { text: 'MySiren Info is built and run by one person in Malaysia.' }),
-      profileCard(),
-      h('hr'),
-      h('div', { class: 'muted small about-footer' },
-        'Contact: ', link('mailto:contact@mokumoki.dev', 'contact@mokumoki.dev'), ' or ', link(GITHUB_ISSUES, 'GitHub issues'),
-        ' · ', link(GITHUB_REPO, 'GitHub'),
-        ' · Last updated ', fmtDateTime(ctx.data.updated_at)),
-    ));
+      profileCard()),
+    factuality(),
+    privacy(ctx),
+    disclaimers(),
+    aiDeclaration(),
+    attributions(ctx));
 
   root.replaceChildren(page);
 }

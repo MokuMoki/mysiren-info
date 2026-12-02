@@ -19,9 +19,9 @@ The design follows the Healthchecks.io dashboard: a white page, one thin top bar
 **Navigation bar** (on every page, 70 px tall, bottom border `#e5e5e5`)
 
 - Left: the wordmark **MySiren Info** in bold, 18 px.
-- Next to it: **LIVE · HISTORY · HELP · SUBMIT · ABOUT** in uppercase grey, 14 px. The current page gets dark text and a 4 px grey bar under it, like "CHECKS" in the reference.
+- Next to it: **LIVE · HISTORY · GUIDE · SUBMIT · ABOUT** in uppercase grey, 14 px. The current page gets dark text and a 4 px grey bar under it, like "CHECKS" in the reference.
 - Right: a small grey "Updated 28 Nov, 20:30" taken from `updated_at`. On mobile below 768 px, the four items collapse into a hamburger menu.
-- Routing: hash routes `#/live` (default), `#/history`, `#/help`, `#/submit, #/about`, plus `#/alert/<id>` for the detail view. Everything is in one `index.html`.
+- Routing: hash routes `#/live` (default), `#/history`, `#/guide`, `#/submit` (with `#/submit/screenshot` and `#/submit/raw`), `#/about`, plus `#/alert/<id>` for the detail view. Everything is in one `index.html`.
 
 **Tokens**
 
@@ -79,7 +79,7 @@ Rows are 70 px with a hairline between them, as in the reference. On mobile, eac
 
 **Pagination:** 20 rows per page, cut from the already-loaded JSON in the browser. Below the list: **‹ Newer · Page 1 of 1 · Older ›**, with a button greyed out when there is no page in that direction. An empty filter result shows "No alerts match these filters" and a Clear filters link. One JSON file is fine up to a few thousand alerts. After that, split it into `alerts-2026.json`, `alerts-2027.json` and so on, with a small index file.
 
-## Help page (`#/help`)
+## Guide page (`#/guide`)
 
 The Help page guesses the visitor's phone brand and opens the matching setup guide, with a step-by-step screenshot for each step. Detection is a convenience only: the brand picker is always visible, so a wrong guess costs one tap.
 
@@ -116,11 +116,11 @@ The result shows as "Looks like you're on a **Samsung** phone. Not right? \[Chan
 - The OS is too old, so update it.
 - Test alerts are off by default on some phones.
 
-**Screenshots** go in `assets/help/<brand>/step-<n>.webp`: 1080 px wide, WebP, under 150 KB each, with personal details cropped out. Show them at 280 px wide beside the step text, stacked on mobile, and tap one to enlarge it.
+**Screenshots** go in `assets/guide/<brand>/step-<n>.webp`: 1080 px wide, WebP, under 150 KB each, with personal details cropped out. Show them at 280 px wide beside the step text, stacked on mobile, and tap one to enlarge it.
 
 ## Submit page (`#/submit`)
 
-One page, two forms. The screenshot form is for everyone. The raw data form is for people who can run a command on a computer, and gives the exact channel, serial number and timestamp that screenshots can't. The Submit evidence buttons on alerts link here as `#/submit?alert=<id>`, which pre-fills the alert in both forms.
+A choice of two large buttons, each opening its own view so only one form loads: `#/submit/screenshot` and `#/submit/raw`. The screenshot form is for everyone. The raw data form is for people who can run a command on a computer, and gives the exact channel, serial number and timestamp that screenshots can't. The Submit evidence buttons on alerts link here as `#/submit?alert=<id>`, which carries through to both views and pre-fills the alert in the form.
 
 The page is a single 720 px column with two sections divided by a hairline, in the same style as About.
 
@@ -466,7 +466,7 @@ mysiren-info/
 ├─ style.css
 ├─ data/alerts.json      # the only file edited per alert
 ├─ schema/alerts.schema.json
-├─ assets/my-states.geojson   # 16 state boundaries; assets/help/<brand>/ holds guide screenshots
+├─ assets/my-states.geojson   # 16 state boundaries; assets/guide/<brand>/ holds guide screenshots
 ├─ evidence/             # redacted screenshots
 └─ .github/workflows/validate.yml
 ```

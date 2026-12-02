@@ -1,6 +1,6 @@
 // MySiren Info: data loading, hash routing, Live / History / Detail pages.
 import {
-  h, fmtDate, fmtDateShort, fmtTime, fmtDateTime, tierBadge, verbatimBlock, areaChips,
+  h, pageHead, fmtDate, fmtDateShort, fmtTime, fmtDateTime, tierBadge, verbatimBlock, areaChips,
   isActive, alertHref, copyText, setTitle, stateName,
 } from './js/util.js';
 import { createMap } from './js/map.js';
@@ -137,7 +137,7 @@ function renderLive(root) {
   const mapEl = h('div', { class: 'map', role: 'region', 'aria-label': 'Map of Malaysia' });
   const legend = h('div', { class: 'map-legend' });
   const list = h('div', { class: 'alist' });
-  root.append(h('div', { class: 'wrap' }, status, mapEl, legend, list));
+  root.append(h('div', { class: 'wrap' }, pageHead('Live alerts', 'Alerts active in Malaysia right now. Updates every minute.'), status, mapEl, legend, list));
   const map = createMap(mapEl, ctx);
 
   function paint() {
@@ -220,6 +220,7 @@ function renderHistory(root) {
   const pager = h('div', { class: 'pager' }, link('‹ Newer', pg - 1, pg > 1), ' · ', `Page ${pg} of ${pages}`, ' · ', link('Older ›', pg + 1, pg < pages));
 
   root.append(h('div', { class: 'wrap' },
+    pageHead('Alert history', 'Every MySiren alert seen in Malaysia, newest first.'),
     h('div', { class: 'filters' },
       h('a', { class: 'btn', href: '#/submit', text: 'Report a new alert', style: 'margin-right:auto' }),
       search, stateSel, tierSel),
@@ -238,6 +239,13 @@ function linkIcon() {
     svg.append(p);
   }
   return svg;
+}
+
+// Notes: one point per line; bare https:// links become clickable (text stays text).
+function linkify(text) {
+  return text.split(/(https:\/\/[^\s);,]+)/).map((part, i) => (i % 2
+    ? h('a', { href: part, target: '_blank', rel: 'noopener', text: part.replace(/^https:\/\/(www\.)?/, '').split('/')[0] })
+    : part));
 }
 
 function renderDetail(root, id) {
@@ -269,7 +277,7 @@ function renderDetail(root, id) {
 
   const ch = a.channel || {};
   const NA = 'N/A'; // every field is always shown, so entries look the same
-  const submitHref = (section) => '#/submit?alert=' + encodeURIComponent(a.id) + (section ? '&section=' + section : '');
+  const submitHref = (view) => '#/submit/' + view + '?alert=' + encodeURIComponent(a.id);
   const PRECISION = { second: 'Exact to the second', minute: 'To the minute', approx: 'Approximate', date_only: 'Date only' };
   const CONFIDENCE = { stated: 'Stated in the message', official: 'Official source', observed: 'Observed', unconfirmed: 'Unconfirmed' };
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -295,7 +303,7 @@ function renderDetail(root, id) {
     ]],
     ['Location', [
       ['Area', h('span', {}, areaChips(a, ctx.config))],
-      ['Districts', a.area.districts?.length ? a.area.districts.join(', ') : NA],
+      ['Districts', a.area.scope === 'nationwide' ? 'Nationwide' : a.area.districts?.length ? a.area.districts.join(', ') : NA],
     ]],
     ['Broadcast', [
       ['Channel', ch.cbs_message_id != null ? String(ch.cbs_message_id) : NA],
@@ -306,7 +314,7 @@ function renderDetail(root, id) {
     ['Verification', [
       ['Verified', logs ? status
         : h('span', {}, status, h('br'),
-          h('a', { href: submitHref(), text: 'Submit screenshots' }), ' or ', h('a', { href: submitHref('raw'), text: 'broadcast dump' }))],
+          h('a', { href: submitHref('screenshot'), text: 'Submit screenshots' }), ' or ', h('a', { href: submitHref('raw'), text: 'broadcast dump' }))],
       ['Time', PRECISION[a.time_precision] || NA],
       ['Area', CONFIDENCE[a.area.confidence] || NA],
       ['Evidence', evidence],
@@ -326,12 +334,13 @@ function renderDetail(root, id) {
       h('td', { text: r.header_as_displayed || '—' }),
       h('td', {}, r.evidence ? h('a', { href: '/' + r.evidence, target: '_blank', rel: 'noopener', text: r.evidence.endsWith('.txt') ? 'Log' : 'Screenshot' }) : '—'))))) : h('p', { class: 'muted', text: 'No reports yet.' });
 
+  // Shown only when the map has "I got this too" dots.
+  const dotsNote = h('span', { class: 'small muted', hidden: true, text: 'Grey dots: self-reported, not verified' });
   const rel = relatedOf(a);
   const pageUrl = location.origin + '/' + alertHref(a.id);
 
-  const mapLegend = h('div', { class: 'map-legend', text: 'Red: area of this alert.' });
   root.append(h('div', { class: 'wrap' },
-    h('p', { class: 'small' }, h('a', { href: '#/history', text: '‹ History' })),
+    h('p', { class: 'back-link' }, h('a', { href: '#/history', text: '‹ History' })),
     h('div', { class: 'detail-head' },
       h('div', { class: 'detail-title' },
         active ? h('span', { class: 'dot-live' }) : h('span', { class: 'ended-label', text: 'ENDED' }),
@@ -345,16 +354,15 @@ function renderDetail(root, id) {
         h('button', { type: 'button', class: 'btn', text: 'Preview alert', on: { click: () => openPreview(a) } }))),
     dl,
     h('h2', { text: 'Where it was received' }),
-    h('div', { class: 'metoo-slot' }, metooButton(a, ctx.config, { onCounts: (c) => { map.update({ metoo: c }); if (c.total) mapLegend.textContent = 'Red: area of this alert. Grey dots: “I got this too” reports (self-reported, not verified).'; } })),
+    h('div', { class: 'metoo-slot' }, metooButton(a, ctx.config, { onCounts: (c) => { map.update({ metoo: c }); dotsNote.hidden = !c.total; } }), dotsNote),
     mapEl,
-    mapLegend,
     h('h2', { text: 'Reports' }), reports,
     h('div', { class: 'actions actions--end' }, h('a', { class: 'btn', href: '#/submit?alert=' + encodeURIComponent(a.id), text: 'Submit evidence' })),
-    rel.length ? [h('h2', { text: 'Related alerts' }), h('ul', {}, rel.map(({ alert: o, label }) =>
-      h('li', {}, label + ': ', h('a', { href: alertHref(o.id), text: `${o.tier}, ${fmtDateTime(o.issued_at, o.time_precision)}` }))))] : null,
     a.sources?.length ? [h('h2', { text: 'Sources' }), h('ul', {}, a.sources.map((s) =>
       h('li', {}, s.url ? h('a', { href: s.url, rel: 'noopener', target: '_blank', text: s.title || s.url }) : (s.title || s.type))))] : null,
-    a.notes ? [h('h2', { text: 'Notes' }), h('p', { class: 'muted', text: a.notes })] : null,
+    rel.length ? [h('h2', { text: 'Related alerts' }), h('ul', {}, rel.map(({ alert: o, label }) =>
+      h('li', {}, label + ': ', h('a', { href: alertHref(o.id), text: `${o.tier}, ${fmtDateTime(o.issued_at, o.time_precision)}` }))))] : null,
+    a.notes ? [h('h2', { text: 'Notes' }), h('ul', { class: 'notes muted' }, a.notes.split(/\n/).filter(Boolean).map((n) => h('li', {}, linkify(n))))] : null,
   ));
   // Detail map always shows this alert's area (ended or not), so readers see where it reached.
   const map = createMap(mapEl, ctx, { interactive: false });
@@ -364,8 +372,9 @@ function renderDetail(root, id) {
 
 // ---------- router ----------
 const PAGES = {
-  help: () => import('./js/pages/help.js'),
+  guide: () => import('./js/pages/guide.js'),
   submit: () => import('./js/pages/submit.js'),
+  faq: () => import('./js/pages/faq.js'),
   about: () => import('./js/pages/about.js'),
 };
 
