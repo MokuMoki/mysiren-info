@@ -59,12 +59,32 @@ function statusBar(platform) {
     : h('div', { class: 'pv-sb pv-sb--android' }, h('span', { text: time }), icons);
 }
 
-const ribbon = () => h('span', { class: 'pv-notreal', text: 'NOT REAL' });
+const notReal = () => h('span', { class: 'pv-notreal', text: 'NOT REAL' });
+
+// Simple generic glyphs (24×24, white strokes). No brand logos. Static markup, parsed with DOMParser.
+const GLYPHS = {
+  torch: '<path d="M8 2h8v4l-2 3v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9L8 6z" fill="currentColor"/><circle cx="12" cy="13" r="1.3" fill="#555"/>',
+  camera: '<path d="M4 7h3.2l1.6-2h6.4l1.6 2H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="currentColor"/><circle cx="12" cy="13" r="3.6" fill="#555"/><circle cx="12" cy="13" r="2.2" fill="currentColor"/>',
+  phone: '<path d="M6.6 3.5 9 3l1.6 4-2 1.4a11 11 0 0 0 7 7l1.4-2 4 1.6-.5 2.4a2 2 0 0 1-2 1.6C10.6 19 5 13.4 5 5.5a2 2 0 0 1 1.6-2z" fill="currentColor"/>',
+  messages: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="currentColor"/>',
+  browser: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  gallery: '<rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m6 17 4-5 3 3.5 2-2.5 3 4z" fill="currentColor"/><circle cx="15.5" cy="9" r="1.5" fill="currentColor"/>',
+  clock: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5.5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8 3.5v4M16 3.5v4" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="13" width="3" height="3" fill="currentColor"/>',
+  settings: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  maps: '<path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5c0 4.8 6.5 12.5 6.5 12.5s6.5-7.7 6.5-12.5A6.5 6.5 0 0 0 12 2.5z" fill="currentColor"/><circle cx="12" cy="9" r="2.4" fill="#555"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+};
+function glyph(name, size = 22) {
+  const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${GLYPHS[name]}</svg>`, 'image/svg+xml');
+  const svg = document.importNode(doc.documentElement, true);
+  svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('aria-hidden', 'true');
+  return svg;
+}
 
 function iosScreen(alert, config) {
   const now = new Date();
   const banner = h('div', { class: 'pv-ios-banner', role: 'group', 'aria-label': 'Mock iPhone alert' },
-    ribbon(),
     h('span', { class: 'pv-ios-icon', 'aria-hidden': 'true' }),
     h('div', { class: 'pv-ios-main' },
       h('div', { class: 'pv-ios-top' }, h('strong', { text: config.tiers[alert.tier]?.ios_title || alert.tier }), h('span', { text: 'now' })),
@@ -76,7 +96,8 @@ function iosScreen(alert, config) {
       h('div', { class: 'pv-ios-date', text: mytDateIos.format(now) }),
       h('div', { class: 'pv-ios-clock', text: myt.format(now) }),
       banner,
-      h('div', { class: 'pv-ios-bottom' }, h('span', { class: 'pv-ios-btn pv-ios-btn--torch' }), h('span', { class: 'pv-ios-btn pv-ios-btn--cam' })),
+      h('div', { class: 'pv-ios-bottom' }, h('span', { class: 'pv-ios-btn' }, glyph('torch')), h('span', { class: 'pv-ios-btn' }, glyph('camera'))),
+      notReal(),
       h('div', { class: 'pv-homebar' })),
     popup: banner,
   };
@@ -85,19 +106,19 @@ function iosScreen(alert, config) {
 function androidScreen(alert, config) {
   const now = new Date();
   const dialog = h('div', { class: 'pv-and-dialog', role: 'group', 'aria-label': 'Mock Android alert' },
-    ribbon(),
     h('div', { class: 'pv-and-head' }, h('span', { class: 'pv-and-icon', 'aria-hidden': 'true' }), h('strong', { text: androidTitle(alert, config) })),
     h('div', { class: 'pv-and-body', text: alert.message.verbatim }),
     h('div', { class: 'pv-and-ok', text: 'OK' }));
-  const app = (c) => h('span', { class: 'pv-app', style: `--c:${c}` });
+  const app = ([g, c]) => h('span', { class: 'pv-app', style: `--c:${c}` }, glyph(g, 22));
   return {
     screen: h('div', { class: 'pv-screen pv-screen--android' },
       h('div', { class: 'pv-punch' }),
       statusBar('android'),
       h('div', { class: 'pv-and-glance' }, h('span', { text: mytDate.format(now) }), h('span', { class: 'pv-and-weather', text: '☁ 31°C' })),
-      h('div', { class: 'pv-and-grid' }, ['#7cb6a8', '#e9a77c', '#8fa8de', '#d7c07a'].map(app)),
-      h('div', { class: 'pv-and-search' }, h('span', { class: 'pv-and-g' }), h('span', { class: 'pv-and-mic' })),
-      h('div', { class: 'pv-and-dock' }, ['#5f9ea0', '#c98a6b', '#7d8fc9', '#9fb36a'].map(app)),
+      h('div', { class: 'pv-and-grid' }, [['clock', '#5b7fd1'], ['calendar', '#2f9e8f'], ['gallery', '#e0884e'], ['settings', '#6f7782']].map(app)),
+      h('div', { class: 'pv-and-search' }, h('span', { class: 'pv-and-g', text: 'G' }), h('span', { class: 'pv-and-mic' }, glyph('mic', 18))),
+      h('div', { class: 'pv-and-dock' }, [['phone', '#3fa66b'], ['messages', '#3b82f6'], ['browser', '#e2574c'], ['camera', '#4b5563']].map(app)),
+      notReal(),
       h('div', { class: 'pv-homebar pv-homebar--android' }),
       h('div', { class: 'pv-scrim' }),
       dialog),
@@ -139,8 +160,22 @@ export function openPreview(alert, ctx) {
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.k === platform)));
     describe();
     caption.textContent = 'Title on your phone may differ by OS version.';
+    requestAnimationFrame(() => fitPopup());
   }
   chips.forEach((c) => c.addEventListener('click', () => { if (!run) { platform = c.dataset.k; renderPhone(); } }));
+
+  // Grow the pop-up to show the whole message; if it would overflow the screen, shrink the text until it fits.
+  function fitPopup() {
+    const screen = phone.querySelector('.pv-screen');
+    const body = popup.querySelector('.pv-ios-body, .pv-and-body');
+    const room = screen.clientHeight - (platform === 'ios' ? popup.offsetTop + 92 : 24);
+    for (let px = platform === 'ios' ? 11.5 : 12.5; px >= 7; px -= 0.5) {
+      body.style.fontSize = px + 'px';
+      if (popup.offsetHeight <= room) break;
+    }
+  }
+  const onResize = () => fitPopup();
+  window.addEventListener('resize', onResize);
 
   // ---- Warning dialog (shown on every Play; the tick is never remembered) ----
   const tick = h('input', { type: 'checkbox', id: 'pv-tick' });
@@ -315,6 +350,7 @@ export function openPreview(alert, ctx) {
     window.removeEventListener('hashchange', onRoute);
     window.removeEventListener('popstate', onRoute);
     window.removeEventListener('pagehide', onRoute);
+    window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onHide);
     document.body.style.overflow = '';
     current = null;

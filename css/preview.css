@@ -61,17 +61,16 @@
 .pv-island { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 30%; height: 22px; background: #000; border-radius: 12px; z-index: 4; }
 .pv-ios-date { margin-top: 15%; text-align: center; font-size: 14px; font-weight: 600; opacity: .92; }
 .pv-ios-clock { text-align: center; font-size: 66px; font-weight: 700; line-height: 1; letter-spacing: -1px; text-shadow: 0 1px 6px rgba(0,0,0,.15); }
-.pv-ios-banner { position: relative; margin: 14px 8px 0; display: flex; gap: 9px; padding: 11px 12px; border-radius: 20px; background: rgba(245,245,247,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #111; max-height: 52%; overflow: hidden; }
+.pv-ios-banner { position: relative; margin: 14px 8px 0; display: flex; gap: 9px; padding: 11px 12px; border-radius: 20px; background: rgba(245,245,247,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #111; }
 .pv-ios-icon { flex: none; width: 28px; height: 25px; margin-top: 8px; background: #ffcc00; clip-path: polygon(50% 0, 100% 100%, 0 100%); position: relative; }
 .pv-ios-icon::after { content: "!"; position: absolute; left: 0; right: 0; top: 6px; text-align: center; font-weight: 800; font-size: 15px; color: #111; }
 .pv-ios-main { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .pv-ios-top { display: flex; justify-content: space-between; font-size: 12.5px; }
 .pv-ios-top span { color: #555; font-size: 11.5px; }
-.pv-ios-body { font-size: 11.5px; line-height: 1.32; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; }
+.pv-ios-body { font-size: 11.5px; line-height: 1.32; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pv-ios-bottom { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: space-between; padding: 0 34px; }
-.pv-ios-btn { width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); position: relative; }
-.pv-ios-btn--torch::after { content: ""; position: absolute; left: 18px; top: 12px; width: 8px; height: 20px; background: #fff; border-radius: 2px 2px 3px 3px; }
-.pv-ios-btn--cam::after { content: ""; position: absolute; left: 12px; top: 15px; width: 20px; height: 14px; background: #fff; border-radius: 3px; }
+.pv-ios-btn { width: 46px; height: 46px; border-radius: 50%; background: rgba(40,40,50,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; color: #fff; }
+.pv-ios-btn svg { color: #fff; }
 .pv-homebar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 38%; height: 5px; border-radius: 3px; background: #fff; opacity: .9; z-index: 6; }
 .pv-homebar--android { width: 30%; height: 4px; background: #1c2b26; opacity: .55; }
 
@@ -82,23 +81,24 @@
 .pv-and-grid, .pv-and-dock { position: absolute; left: 20px; right: 20px; display: flex; justify-content: space-between; }
 .pv-and-grid { bottom: 132px; }
 .pv-and-dock { bottom: 30px; }
-.pv-app { width: 44px; height: 44px; border-radius: 50%; background: var(--c); box-shadow: inset 0 -3px 0 rgba(0,0,0,.08); }
-.pv-and-search { position: absolute; left: 18px; right: 18px; bottom: 86px; height: 36px; border-radius: 18px; background: rgba(255,255,255,.75); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
-.pv-and-g { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #5f8f80; }
-.pv-and-mic { width: 7px; height: 13px; border-radius: 4px; background: #5f8f80; }
+.pv-app { width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.pv-and-search { position: absolute; left: 18px; right: 18px; bottom: 86px; height: 40px; border-radius: 20px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.pv-and-g { font: 700 20px/1 Arial, "Helvetica Neue", sans-serif; color: #4285f4; }
+.pv-and-mic { display: flex; color: #4285f4; }
 .pv-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.42); z-index: 5; }
-.pv-and-dialog { position: absolute; z-index: 7; left: 7%; right: 7%; top: 50%; transform: translateY(-50%); max-height: 58%; display: flex; flex-direction: column; background: #26272b; color: #e8eaed; border-radius: 24px; padding: 16px 18px 6px; }
+.pv-and-dialog { position: absolute; z-index: 7; left: 7%; right: 7%; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; background: #26272b; color: #e8eaed; border-radius: 24px; padding: 16px 18px 6px; }
 .pv-and-head { display: flex; align-items: center; gap: 10px; font-size: 15px; margin-bottom: 10px; }
 .pv-and-icon { flex: none; width: 24px; height: 21px; background: #ea4335; clip-path: polygon(50% 0, 100% 100%, 0 100%); position: relative; }
 .pv-and-icon::after { content: "!"; position: absolute; left: 0; right: 0; top: 5px; text-align: center; font-weight: 800; font-size: 12px; color: #fff; }
 .pv-and-head strong { font-weight: 500; }
-.pv-and-body { font-size: 12px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; min-height: 0; }
+.pv-and-body { font-size: 12.5px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pv-and-ok { text-align: center; font-size: 13px; font-weight: 500; color: #a8c7fa; padding: 10px 0; }
 
 /* NOT REAL marker on every pop-up */
-.pv-notreal { position: absolute; top: 9px; right: 10px; z-index: 2; background: #d9534f; color: #fff; font: 700 9px/1 -apple-system, "Segoe UI", sans-serif; letter-spacing: .8px; padding: 3px 6px; border-radius: 3px; pointer-events: none; }
-.pv-ios-top { padding-right: 58px; }
-.pv-and-head { padding-right: 56px; }
+.pv-notreal { position: absolute; top: 46px; right: 12px; z-index: 30; background: #d9534f; color: #fff; font: 800 11px/1 -apple-system, "Segoe UI", sans-serif; letter-spacing: 1px; padding: 4px 7px; border-radius: 4px; pointer-events: none; animation: pv-flash 1s steps(1, end) infinite; }
+.pv-screen--android .pv-notreal { top: 30px; }
+@keyframes pv-flash { 0% { opacity: 1; } 50% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .pv-notreal { animation: none; } }
 
 /* Pop-up entrance */
 .pv-ios-banner.pv-in { animation: pv-drop .35s cubic-bezier(.2,.8,.3,1); }
