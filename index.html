@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mySiren Info</title>
+<meta name="description" content="An unofficial log of every MySiren cell broadcast alert seen in Malaysia: when it arrived, its exact text, its tier and where it reached.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/css/submit.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="wordmark" href="#/live">mySiren Info</a>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">&#9776;</button>
+    <nav aria-label="Main"><ul class="nav" id="nav">
+      <li><a href="#/live" data-route="live">Live</a></li>
+      <li><a href="#/history" data-route="history">History</a></li>
+      <li><a href="#/help" data-route="help">Help</a></li>
+      <li><a href="#/submit" data-route="submit">Submit</a></li>
+      <li><a href="#/about" data-route="about">About</a></li>
+    </ul></nav>
+    <span class="updated" id="updated"></span>
+  </div>
+</header>
+<main id="main"><div class="wrap"><p class="muted">Loading…</p></div></main>
+<footer class="footer">
+  <div class="wrap">
+    Unofficial. Not affiliated with MCMC or NADMA.
+    <a href="https://github.com/MokuMoki/mysiren-info">GitHub</a>
+    <a href="/data/alerts.json">JSON data</a>
+    <a href="#/about">About</a>
+    <div class="small">Map boundaries: <a href="https://www.geoboundaries.org" style="margin:0">geoBoundaries</a> (OpenStreetMap, Wambacher; ODbL 1.0).</div>
+  </div>
+</footer>
+<noscript><p class="wrap">This site needs JavaScript. The raw data is at <a href="/data/alerts.json">/data/alerts.json</a>.</p></noscript>
+</body>
+</html>

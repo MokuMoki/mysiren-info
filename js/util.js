@@ -1,0 +1,102 @@
+// Shared helpers. No framework. Every page module imports from here.
+// Rules: verbatim alert text is only ever set via textContent (never trimmed or changed);
+// all dates are formatted in Asia/Kuala_Lumpur, never with local Date getters.
+
+export const TZ = 'Asia/Kuala_Lumpur';
+
+/** Create an element. attrs: {class, text, html? (never for alert text), on: {click: fn}, ...attributes} */
+export function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+    else if (k === 'dataset') Object.assign(el.dataset, v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of children.flat()) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+const fmt = (opts) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, ...opts });
+const fDate = fmt({ day: 'numeric', month: 'short', year: 'numeric' });
+const fDateShort = fmt({ day: 'numeric', month: 'short' });
+const fHM = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const fHMS = fmt({ hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+
+/** "28 Nov 2026" */
+export const fmtDate = (iso) => fDate.format(new Date(iso));
+/** "28 Nov" */
+export const fmtDateShort = (iso) => fDateShort.format(new Date(iso));
+/** Time respecting precision: second/exact → 10:10:06, minute → 10:10, approx → ~18:00, date_only → '' */
+export function fmtTime(iso, precision = 'minute') {
+  const d = new Date(iso);
+  if (precision === 'date_only') return '';
+  if (precision === 'second' || precision === 'exact') return fHMS.format(d);
+  if (precision === 'approx') return '~' + fHM.format(d);
+  return fHM.format(d);
+}
+/** "28 Nov 2026, 16:47" (time omitted for date_only) */
+export function fmtDateTime(iso, precision = 'minute') {
+  const t = fmtTime(iso, precision);
+  return t ? `${fmtDate(iso)}, ${t}` : fmtDate(iso);
+}
+
+/** Outlined pill in the tier colour. The words carry the meaning. */
+export function tierBadge(tier, config) {
+  const color = config.tiers[tier]?.color || '#999';
+  const el = h('span', { class: 'badge', text: tier });
+  el.style.color = color === '#999999' ? '#777' : color;
+  el.style.borderColor = color;
+  return el;
+}
+
+/** Monospace verbatim block (white-space: pre-wrap). Text is never altered. */
+export function verbatimBlock(text, extraClass = '') {
+  return h('pre', { class: 'verbatim ' + extraClass, text });
+}
+
+export const stateName = (code, config) => config.states[code] || code;
+
+/** Area chips: "Nationwide", state names, or grey "Not stated". */
+export function areaChips(alert, config) {
+  const a = alert.area;
+  if (a.scope === 'nationwide') return h('span', { class: 'chips' }, h('span', { class: 'chip', text: 'Nationwide' }));
+  if (!a.states.length) return h('span', { class: 'chips' }, h('span', { class: 'muted small', text: 'Not stated' }));
+  return h('span', { class: 'chips' }, a.states.map((s) => h('span', { class: 'chip', text: stateName(s, config) })));
+}
+
+/** States an alert covers. Nationwide → all 16. */
+export function alertStates(alert, config) {
+  return alert.area.scope === 'nationwide' ? Object.keys(config.states) : alert.area.states;
+}
+
+/** Active = status active and now < expires_at. */
+export function isActive(alert, now = Date.now()) {
+  return alert.status === 'active' && !!alert.expires_at && now < Date.parse(alert.expires_at);
+}
+
+export const alertHref = (id) => '#/alert/' + encodeURIComponent(id);
+
+export async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = o), 1500); }
+  } catch { /* clipboard blocked: ignore */ }
+}
+
+export function setTitle(t) { document.title = t ? `${t} · mySiren Info` : 'mySiren Info'; }
+
+/** Detect a phone brand key from the UA (sync guess). Help page does the full async detection. */
+export function guessBrandSync() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) return 'iphone';
+  if (/SM-|Samsung/i.test(ua)) return 'samsung';
+  if (/Redmi|POCO|Xiaomi|\bMi \d/i.test(ua)) return 'xiaomi';
+  if (/Android/.test(ua)) return 'android';
+  return null;
+}
