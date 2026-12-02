@@ -4,7 +4,7 @@ Open this folder in Claude Code on Desktop, then paste:
 
 ---
 
-Build the mySiren Info site in this repo. Read CLAUDE.md first, then docs/SPEC.md in full, and look at docs/wireframes.png and docs/reference-healthchecks.png.
+Build the MySiren Info site in this repo. Read CLAUDE.md first, then docs/SPEC.md in full, and look at docs/wireframes.png and docs/reference-healthchecks.png.
 
 Work in this order, and commit after each step with `python3 scripts/validate.py` passing:
 

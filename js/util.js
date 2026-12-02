@@ -89,7 +89,7 @@ export async function copyText(text, btn) {
   } catch { /* clipboard blocked: ignore */ }
 }
 
-export function setTitle(t) { document.title = t ? `${t} · mySiren Info` : 'mySiren Info'; }
+export function setTitle(t) { document.title = t ? `${t} · MySiren Info` : 'MySiren Info'; }
 
 /** Detect a phone brand key from the UA (sync guess). Help page does the full async detection. */
 export function guessBrandSync() {

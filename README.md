@@ -1,4 +1,4 @@
-# mySiren Info
+# MySiren Info
 
 An unofficial log of MySiren cell broadcast alerts in Malaysia: when each alert arrived, its exact wording, its tier, and where it reached.
 

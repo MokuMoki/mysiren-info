@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mysiren.mokumoki.dev/schema/alerts.schema.json",
-  "title": "mySiren Info alert log",
+  "title": "MySiren Info alert log",
   "type": "object",
   "required": [
     "schema_version",

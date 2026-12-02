@@ -50,7 +50,7 @@ function face(side) {
       alt: front ? 'MokuMoki\'s avatar: a drawing of Hitori "Bocchi" Gotoh from Bocchi the Rock!' : 'Photo of Cheng Wei Lun',
     }),
     h('p', { class: 'profile-card__name', text: front ? 'MokuMoki' : 'Cheng Wei Lun' }),
-    h('p', { class: 'profile-card__role', text: front ? 'Creator of mySiren Info' : 'IT Administrator' }),
+    h('p', { class: 'profile-card__role', text: front ? 'Creator of MySiren Info' : 'IT Administrator' }),
     h('div', { class: 'profile-card__links' }, front
       ? [link('reddit', 'https://www.reddit.com/user/NicholasCWL/', 'Reddit'), link('github', 'https://github.com/MokuMoki', 'GitHub')]
       : [link('facebook', 'https://www.facebook.com/nicholascwl25/', 'Facebook'), link('linkedin', 'https://www.linkedin.com/in/nicholascwl25/', 'LinkedIn')]),

@@ -1,4 +1,4 @@
-// mySiren Info: data loading, hash routing, Live / History / Detail pages.
+// MySiren Info: data loading, hash routing, Live / History / Detail pages.
 import {
   h, fmtDate, fmtDateShort, fmtTime, fmtDateTime, tierBadge, verbatimBlock, areaChips,
   isActive, alertHref, copyText, setTitle, stateName,

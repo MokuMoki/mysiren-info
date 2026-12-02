@@ -1,4 +1,4 @@
-# mySiren Info — Website Spec
+# MySiren Info — Website Spec
 
 Nov 28, 2026 · @Cheng Wei Lun
 
@@ -18,7 +18,7 @@ The design follows the Healthchecks.io dashboard: a white page, one thin top bar
 
 **Navigation bar** (on every page, 70 px tall, bottom border `#e5e5e5`)
 
-- Left: the wordmark **mySiren Info** in bold, 18 px.
+- Left: the wordmark **MySiren Info** in bold, 18 px.
 - Next to it: **LIVE · HISTORY · HELP · SUBMIT · ABOUT** in uppercase grey, 14 px. The current page gets dark text and a 4 px grey bar under it, like "CHECKS" in the reference.
 - Right: a small grey "Updated 28 Nov, 20:30" taken from `updated_at`. On mobile below 768 px, the four items collapse into a hamburger menu.
 - Routing: hash routes `#/live` (default), `#/history`, `#/help`, `#/submit, #/about`, plus `#/alert/<id>` for the detail view. Everything is in one `index.html`.

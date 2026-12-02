@@ -1,4 +1,4 @@
-# mySiren Info: project instructions for Claude Code
+# MySiren Info: project instructions for Claude Code
 
 An unofficial static site that logs every MySiren cell broadcast alert seen in Malaysia: when it arrived, its exact text, its tier, and where it reached. It's deployed on **Cloudflare Pages** (project `mysiren-info`) at **https://mysiren.mokumoki.dev**, and auto-deployed on every push to `main`.
 
@@ -27,7 +27,7 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 | `#/submit` | Submit | Section 1: Tally form A embed (screenshots). Section 2: "Provide raw data (advanced)": adb guide with Windows / macOS / Linux tabs, the MySiren command, a "Check my output" box (client-side parser, port of `scripts/parse_cblog.py`), then Tally form B embed. |
 | `#/about` | About | Intro + FAQ (expandable rows). Licence line: data CC BY 4.0, code MIT. |
 
-Nav order: **LIVE · HISTORY · HELP · SUBMIT · ABOUT**. Wordmark: **mySiren Info**.
+Nav order: **LIVE · HISTORY · HELP · SUBMIT · ABOUT**. Wordmark: **MySiren Info**.
 
 ## Visual style (Healthchecks.io-like)
 
