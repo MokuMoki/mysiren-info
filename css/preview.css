@@ -1,0 +1,139 @@
+/* Preview alert overlay (js/preview.js). The mock phone is CSS only. */
+
+.pv-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px; background: #fff; color: #333;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  outline: none;
+}
+.pv-overlay *, .pv-overlay *::before, .pv-overlay *::after { box-sizing: border-box; }
+.pv-overlay [hidden] { display: none !important; }
+.pv-overlay button:focus-visible, .pv-overlay input:focus-visible {
+  outline: 3px solid #337ab7; outline-offset: 2px;
+}
+
+.pv-inner { max-width: 720px; margin: 0 auto; padding-bottom: 32px; }
+
+.pv-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  border-bottom: 1px solid #e5e5e5; padding-bottom: 12px;
+}
+.pv-title { font-size: 22px; font-weight: 600; margin: 8px 0 0; }
+.pv-sub { margin: 0; color: #777; font-size: 13px; }
+.pv-close {
+  font: inherit; font-size: 28px; line-height: 1; min-width: 44px; min-height: 44px;
+  background: none; border: 0; color: #555; cursor: pointer; padding: 4px 10px;
+}
+
+.pv-controls { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.pv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pv-chip {
+  font-family: inherit; font-size: 13px; min-height: 36px; padding: 6px 12px;
+  background: #eee; color: #555; border: 1px solid transparent; border-radius: 3px; cursor: pointer;
+}
+.pv-chip.is-on { background: #555; color: #fff; }
+.pv-chip:disabled, .pv-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.pv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pv-btn {
+  font: inherit; min-height: 40px; padding: 8px 16px;
+  background: #fff; color: #333; border: 1px solid #ccc; border-radius: 3px; cursor: pointer;
+}
+.pv-btn-primary { background: #337ab7; border-color: #2e6da4; color: #fff; }
+.pv-btn-danger { background: #d9534f; border-color: #d43f3a; color: #fff; }
+
+/* Stage and mock phone */
+.pv-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 20px; }
+.pv-phone-box { position: relative; width: min(300px, 80vw); }
+.pv-phone {
+  position: relative; width: 100%; aspect-ratio: 9 / 18.5;
+  padding: 10px; background: #1b1b1b; border: 2px solid #444; border-radius: 34px;
+}
+.pv-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 26px; }
+.pv-screen-iphone { background: #3b4a5a; padding: 36px 8px 8px; }
+.pv-screen-android {
+  background: #111; display: flex; align-items: center; justify-content: center; padding: 12px;
+}
+
+.pv-pop { position: relative; overflow: hidden; animation: pv-pop .3s ease-out; }
+.pv-banner {
+  background: #f2f2f7; color: #111; border-radius: 14px; padding: 12px 14px;
+  font-size: 13px; animation: pv-slide .35s ease-out;
+}
+.pv-banner-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; padding-right: 48px; }
+.pv-warn-icon { color: #d9534f; font-size: 15px; }
+.pv-banner-title { font-size: 14px; }
+.pv-banner .pv-body { font-size: 12px; }
+.pv-dialog {
+  width: 100%; max-width: 260px; background: #2b2b2b; color: #f2f2f2;
+  border-radius: 6px; padding: 24px 18px 10px; font-size: 13px;
+}
+.pv-dialog-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; padding-right: 30px; }
+.pv-dialog-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.pv-ok { color: #8ab4f8; font-weight: 600; padding: 6px 4px; }
+
+/* Verbatim text: never altered, kept in a readable block. */
+.pv-body, .pv-cap-text {
+  margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit;
+}
+
+/* Corner ribbon on every mock pop-up. */
+.pv-ribbon {
+  position: absolute; top: 18px; left: -46px; z-index: 2;
+  transform: rotate(-45deg); padding: 2px 52px;
+  background: #d9534f; color: #fff;
+  font: 700 9px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  letter-spacing: .04em; white-space: nowrap; pointer-events: none;
+}
+
+.pv-stop {
+  position: absolute; left: 50%; bottom: 16px; z-index: 5;
+  transform: translateX(-50%); min-width: 160px; min-height: 56px;
+  padding: 8px 24px; background: #d9534f; color: #fff;
+  font-family: inherit; font-size: 20px; font-weight: 700; line-height: 1; border: 0; border-radius: 28px; cursor: pointer;
+}
+
+/* Caption and note under the phone */
+.pv-caption { width: 100%; max-width: 460px; text-align: center; }
+.pv-cap-status { margin: 0; font-weight: 600; }
+.pv-cap-text {
+  margin-top: 6px; padding: 8px 10px; min-height: 1em; text-align: left;
+  background: #f5f5f5; border-radius: 3px; font-size: 14px;
+}
+.pv-note { margin: 0; font-size: 13px; color: #777; text-align: center; }
+
+/* Warning dialog */
+.pv-warn-wrap {
+  position: fixed; inset: 0; z-index: 1010; display: flex;
+  align-items: center; justify-content: center; padding: 16px;
+  background: rgba(0, 0, 0, .45);
+}
+.pv-warn {
+  width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto;
+  padding: 20px; background: #fff; color: #333;
+  border: 2px solid #d9534f; border-radius: 4px;
+}
+.pv-warn p { margin: 0 0 12px; }
+.pv-tick { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 16px; cursor: pointer; }
+.pv-tick-input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; }
+.pv-warn-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+/* Motion. The shake is the iPhone stand-in for vibration. */
+@keyframes pv-pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes pv-slide { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
+@keyframes pv-shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 50%, 90% { transform: translateX(-6px); }
+  30%, 70% { transform: translateX(6px); }
+}
+.pv-phone.pv-shake { animation: pv-shake .5s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-pop, .pv-banner, .pv-phone.pv-shake { animation: none; }
+}
+
+@media (max-width: 420px) {
+  .pv-overlay { padding: 12px; }
+  .pv-title { font-size: 18px; }
+}
