@@ -1,7 +1,7 @@
 // Malaysia map: two SVG panels (Peninsular, Borneo), the same design as airquality.mokumoki.dev.
 // Shapes come from assets/malaysia-states.json (geoBoundaries / OpenStreetMap, ODbL), pre-projected.
 // No map library and no tiles.
-import { h, tierBadge, fmtDateTime, alertHref, alertStates } from './util.js';
+import { h, tierBadge, alertHref, alertStates, timeAgo } from './util.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs = {}) => {
@@ -30,33 +30,52 @@ let uid = 0;
  * createMap(el, ctx) → { update({alerts, metoo}), destroy() }
  * alerts: alerts to paint (red fill). metoo: {byState} counts or null.
  */
-export function createMap(el, ctx) {
+export function createMap(el, ctx, { interactive = true } = {}) {
   const id = 'm' + ++uid;
   el.classList.add('map');
   const panelsEl = h('div', { class: 'map-panels' });
   const info = h('div', { class: 'map-info', hidden: true });
-  el.append(panelsEl, info);
+  const attrib = h('div', { class: 'map-attrib' }, 'Map boundaries: ', h('a', { href: 'https://www.geoboundaries.org', target: '_blank', rel: 'noopener', text: 'geoBoundaries' }), ' (OpenStreetMap, Wambacher; ODbL 1.0)');
+  el.append(panelsEl, info, attrib);
+  if (!interactive) el.dataset.static = 'true';
+  info.addEventListener('click', (e) => e.stopPropagation());
   let asset = null, state = { alerts: [], metoo: null }, dead = false, selected = null;
   const regionEls = {}; // iso → {g, path, panel}
   const layers = {}; // panel → overlay <g>
+
+  const row = (a) => h('div', { class: 'map-info__row' }, tierBadge(a.tier, ctx.config),
+    h('a', { href: alertHref(a.id), text: a.id }),
+    h('span', { class: 'small muted', text: timeAgo(a.issued_at) }));
 
   function showInfo(iso) {
     selected = iso;
     const name = ctx.config.states[iso] || iso;
     const hits = state.alerts.filter((a) => alertStates(a, ctx.config).includes(iso));
+    const last = hits.length ? null : ctx.alerts.find((a) => alertStates(a, ctx.config).includes(iso));
     const n = state.metoo?.byState?.[iso];
     info.replaceChildren(
       h('div', { class: 'map-info__head' }, h('strong', { text: name }),
-        h('button', { type: 'button', class: 'map-info__close', 'aria-label': 'Close', text: '×', on: { click: () => hideInfo() } })),
-      ...(hits.length
-        ? hits.map((a) => h('div', { class: 'map-info__row' }, tierBadge(a.tier, ctx.config), ' ',
-          h('span', { class: 'small muted', text: fmtDateTime(a.issued_at, a.time_precision) }), ' ',
-          h('a', { href: alertHref(a.id), text: 'View alert' })))
-        : [h('div', { class: 'small muted', text: 'No alert shown here.' })]),
+        h('button', { type: 'button', class: 'map-info__close', 'aria-label': 'Close', text: '×', on: { click: (e) => { e.stopPropagation(); hideInfo(); } } })),
+      ...hits.map(row),
+      ...(last ? [h('div', { class: 'small muted', text: 'No active alert. Last alert:' }), row(last)] : []),
+      ...(!hits.length && !last ? [h('div', { class: 'small muted', text: 'No alerts recorded for this state yet.' })] : []),
       ...(n ? [h('div', { class: 'small muted', text: `${n} self-reported “I got this too”` })] : []),
     );
     info.hidden = false;
     for (const [k, r] of Object.entries(regionEls)) r.g.dataset.active = String(k === iso);
+    place(regionEls[iso].g);
+  }
+
+  // Put the pop-up over the state: centred on it, kept inside the map box.
+  function place(g) {
+    const box = el.getBoundingClientRect(), r = g.getBoundingClientRect();
+    const w = info.offsetWidth, ht = info.offsetHeight;
+    let x = r.left + r.width / 2 - box.left - w / 2;
+    let y = r.top + r.height / 2 - box.top - ht / 2;
+    x = Math.max(0, Math.min(x, box.width - w));
+    y = Math.max(0, Math.min(y, box.height - ht));
+    info.style.left = x + 'px';
+    info.style.top = y + 'px';
   }
   function hideInfo() {
     selected = null; info.hidden = true;
@@ -75,12 +94,14 @@ export function createMap(el, ctx) {
       svg.append(defs);
       for (const shape of Object.values(asset.regions)) {
         if (shape.panel !== panel) continue;
-        const g = s('g', { class: 'map-region', 'data-iso': shape.iso, 'data-active': 'false', tabindex: '0', role: 'button', 'aria-label': ctx.config.states[shape.iso] || shape.iso });
+        const g = s('g', interactive
+          ? { class: 'map-region', 'data-iso': shape.iso, 'data-active': 'false', tabindex: '0', role: 'button', 'aria-label': ctx.config.states[shape.iso] || shape.iso }
+          : { class: 'map-region', 'data-iso': shape.iso, 'data-active': 'false' });
         const path = s('path', { d: shape.path, 'fill-rule': 'evenodd', 'vector-effect': 'non-scaling-stroke' });
         g.append(path);
         const open = (e) => { e.stopPropagation(); selected === shape.iso ? hideInfo() : showInfo(shape.iso); };
-        g.addEventListener('click', open);
-        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } });
+        if (interactive) g.addEventListener('click', open);
+        if (interactive) g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } });
         svg.append(g);
         regionEls[shape.iso] = { g, path, shape };
       }
@@ -88,7 +109,7 @@ export function createMap(el, ctx) {
       svg.append(layers[panel]);
       panelsEl.append(h('div', { class: 'map-panel', 'data-panel': panel }, svg));
     }
-    el.addEventListener('click', hideInfo);
+    if (interactive) el.addEventListener('click', hideInfo);
     paint();
   }
 

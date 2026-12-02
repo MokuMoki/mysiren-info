@@ -100,3 +100,13 @@ export function guessBrandSync() {
   if (/Android/.test(ua)) return 'android';
   return null;
 }
+
+/** "5 minutes ago", "3 hours ago", "4 days ago". */
+export function timeAgo(iso, now = Date.now()) {
+  const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
+  const unit = (n, u) => `${n} ${u}${n === 1 ? '' : 's'} ago`;
+  if (s < 60) return 'just now';
+  if (s < 3600) return unit(Math.floor(s / 60), 'minute');
+  if (s < 86400) return unit(Math.floor(s / 3600), 'hour');
+  return unit(Math.floor(s / 86400), 'day');
+}

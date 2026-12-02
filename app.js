@@ -127,7 +127,7 @@ function renderLive(root) {
       const last = ctx.alerts[0];
       status.append(h('span', { class: 'dot-ok', 'aria-hidden': 'true' }), h('strong', { text: 'No active alert' }));
       if (last) status.append(h('a', { class: 'muted', href: alertHref(last.id), text: `Last alert: ${last.tier} · ${fmtDateTime(last.issued_at, last.time_precision)}` }));
-      legend.textContent = 'States with an active alert turn red. Tap a state for details.';
+      legend.textContent = 'Click on a state for more info.';
     } else {
       const since = active.map((a) => a.issued_at).sort()[0];
       const sa = active.find((a) => a.issued_at === since);
@@ -291,7 +291,7 @@ function renderDetail(root, id) {
     a.notes ? [h('h2', { text: 'Notes' }), h('p', { class: 'muted', text: a.notes })] : null,
   ));
   // Detail map always shows this alert's area (ended or not), so readers see where it reached.
-  const map = createMap(mapEl, ctx);
+  const map = createMap(mapEl, ctx, { interactive: false });
   map.update({ alerts: [a] });
   return () => map.destroy();
 }
