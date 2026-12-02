@@ -124,9 +124,9 @@ function renderLive(root) {
     const active = ctx.alerts.filter((a) => isActive(a));
     status.replaceChildren();
     if (!active.length) {
-      const last = ctx.alerts[0];
+      const last = ctx.alerts.find((a) => a.area.scope === 'nationwide');
       status.append(h('span', { class: 'dot-ok', 'aria-hidden': 'true' }), h('strong', { text: 'No active alert' }));
-      if (last) status.append(h('a', { class: 'muted', href: alertHref(last.id), text: `Last alert: ${last.tier} · ${fmtDateTime(last.issued_at, last.time_precision)}` }));
+      if (last) status.append(h('a', { class: 'muted status-sub', href: alertHref(last.id), text: `Last nationwide alert: ${fmtDateTime(last.issued_at, last.time_precision)}` }));
       legend.textContent = 'Click on a state for more info.';
     } else {
       const since = active.map((a) => a.issued_at).sort()[0];

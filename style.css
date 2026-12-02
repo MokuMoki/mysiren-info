@@ -77,6 +77,7 @@ details.faq > div { padding-top: 8px; }
 /* Status line (Live) */
 .status-line { display: flex; align-items: center; gap: 12px; padding: 20px 0; flex-wrap: wrap; }
 .status-line strong { font-size: 17px; }
+.status-line .status-sub { flex-basis: 100%; padding-left: 30px; margin-top: -8px; }
 
 /* Map: two SVG panels, as on airquality.mokumoki.dev */
 .map { position: relative; }
