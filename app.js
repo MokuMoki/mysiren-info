@@ -74,40 +74,36 @@ function showJson(alert) {
   dlg.showModal();
 }
 
-function alertRow(alert, { open = false } = {}) {
+// History rows: tier pill | alert id | date | area | menu. Clicking a row opens the alert.
+// Live passes withMessage so active alerts also show their full verbatim text under the row.
+function alertRow(alert, { withMessage = false } = {}) {
   const active = isActive(alert);
   const t = fmtTime(alert.issued_at, alert.time_precision);
-  const msg = h('div', { class: 'msg' }, verbatimBlock(alert.message.verbatim));
-  const row = h('div', { class: 'arow' + (open ? ' open' : ''), role: 'row' },
+  const row = h('div', { class: 'arow', role: 'row' },
     h('div', { class: 'icon' }, active ? h('span', { class: 'dot-live', title: 'Active' }) : h('span', { class: 'dot-check', title: 'Ended' })),
-    h('div', { class: 'tier' }, tierBadge(alert.tier, ctx.config), h('a', { class: 'id', href: alertHref(alert.id), text: alert.id, on: { click: (e) => e.stopPropagation() } })),
-    msg,
+    h('div', { class: 'tier' }, tierBadge(alert.tier, ctx.config)),
+    h('div', { class: 'aid' }, h('a', { href: alertHref(alert.id), text: alert.id })),
     h('div', { class: 'when' }, fmtDate(alert.issued_at), t ? h('small', { text: t + ' MYT' }) : null),
     h('div', { class: 'area' }, areaChips(alert, ctx.config)),
     menu(alert),
   );
-  let built = false;
-  const buildActions = () => {
-    if (built) return; built = true;
-    const actions = h('div', { class: 'row-actions' },
-      h('button', { type: 'button', class: 'btn btn-sm', text: 'Copy', on: { click: (e) => { e.stopPropagation(); copyText(alert.message.verbatim, e.target); } } }),
-      h('a', { class: 'btn btn-sm', href: alertHref(alert.id), text: 'Details', on: { click: (e) => e.stopPropagation() } }),
-      metooWidget(alert, ctx.config));
-    msg.append(actions);
-  };
-  if (open) buildActions();
+  if (withMessage) {
+    row.append(h('div', { class: 'msg' }, verbatimBlock(alert.message.verbatim),
+      h('div', { class: 'row-actions' },
+        h('button', { type: 'button', class: 'btn btn-sm', text: 'Copy', on: { click: (e) => { e.stopPropagation(); copyText(alert.message.verbatim, e.target); } } }),
+        metooWidget(alert, ctx.config))));
+  }
   row.addEventListener('click', (e) => {
     if (getSelection()?.toString()) return; // let people select text
-    if (e.target.closest('button, a, .metoo')) return;
-    row.classList.toggle('open');
-    buildActions();
+    if (e.target.closest('button, a, .metoo, .msg')) return;
+    ctx.navigate(alertHref(alert.id));
   });
   return row;
 }
 
 function listHead() {
   return h('div', { class: 'alist-head', role: 'row' },
-    h('div', {}), h('div', { text: 'Alert' }), h('div', { text: 'Message' }), h('div', { text: 'Date and time' }), h('div', { text: 'Area' }), h('div', {}));
+    h('div', {}), h('div', { text: 'Tier' }), h('div', { text: 'Alert' }), h('div', { text: 'Date and time' }), h('div', { text: 'Area' }), h('div', {}));
 }
 
 // ---------- Live ----------
@@ -139,7 +135,7 @@ function renderLive(root) {
     map.update({ alerts: active, metoo: null });
     list.replaceChildren();
     if (active.length) {
-      list.append(listHead(), ...active.map((a) => alertRow(a, { open: true })));
+      list.append(listHead(), ...active.map((a) => alertRow(a, { withMessage: true })));
       // Me too crowd dots for the newest active alert
       getCounts(ctx.config, active[0].id).then((c) => c && map.update({ metoo: c }));
     }

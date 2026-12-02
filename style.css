@@ -104,15 +104,14 @@ details.faq > div { padding-top: 8px; }
 .filters { display: flex; justify-content: flex-end; gap: 8px; padding: 20px 0; flex-wrap: wrap; }
 .filters input[type=search] { width: 280px; }
 .alist { width: 100%; }
-.alist-head, .arow { display: grid; grid-template-columns: 40px 160px minmax(0,1fr) 170px 180px 40px; gap: 0 16px; align-items: center; }
+.alist-head, .arow { display: grid; grid-template-columns: 40px 210px minmax(0,1fr) 170px 180px 40px; gap: 0 16px; align-items: center; }
 .alist-head { font-weight: 600; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .arow { min-height: 70px; border-bottom: 1px solid var(--line); padding: 10px 0; cursor: pointer; }
 .arow:hover { background: #fcfcfc; }
-.arow .id { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; overflow-wrap: anywhere; }
-.arow .msg .verbatim { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.arow.open .msg .verbatim { display: block; -webkit-line-clamp: unset; overflow: visible; }
-.arow .msg .row-actions { display: none; margin-top: 8px; gap: 8px; }
-.arow.open .msg .row-actions { display: flex; flex-wrap: wrap; }
+.arow .badge { white-space: nowrap; }
+.arow .aid a { font-family: var(--mono); font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.arow .msg { grid-column: 3 / -1; margin-top: 10px; cursor: auto; }
+.arow .msg .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .arow .when small { display: block; color: var(--muted); }
 .menu-wrap { position: relative; }
 .menu-trigger { background: none; border: 0; color: #999; cursor: pointer; font-size: 16px; letter-spacing: 1px; padding: 4px 8px; }
@@ -150,11 +149,12 @@ details.faq > div { padding-top: 8px; }
   .filters { justify-content: stretch; }
   .filters input[type=search] { width: 100%; }
   .alist-head { display: none; }
-  .arow { grid-template-columns: 1fr auto; grid-template-areas: "badge when" "msg msg" "area menu"; gap: 6px; }
+  .arow { grid-template-columns: 1fr auto; grid-template-areas: "badge when" "aid aid" "msg msg" "area menu"; gap: 6px; }
+  .arow > .aid { grid-area: aid; }
   .arow > .icon { display: none; }
   .arow > .tier { grid-area: badge; }
   .arow > .when { grid-area: when; text-align: right; }
-  .arow > .msg { grid-area: msg; }
+  .arow > .msg { grid-area: msg; grid-column: auto; margin-top: 0; }
   .arow > .area { grid-area: area; }
   .arow > .menu-wrap { grid-area: menu; }
   .arow .when small { display: inline; margin-left: 6px; }
@@ -163,7 +163,7 @@ details.faq > div { padding-top: 8px; }
 }
 
 @media (min-width: 768px) and (max-width: 1100px) {
-  .alist-head, .arow { grid-template-columns: 24px 130px minmax(0,1fr) 110px 120px 32px; gap: 0 10px; }
+  .alist-head, .arow { grid-template-columns: 24px 200px minmax(0,1fr) 110px 120px 32px; gap: 0 10px; }
 }
 
 .map-attrib { text-align: right; font-size: 12px; color: var(--muted); padding-top: 6px; }
