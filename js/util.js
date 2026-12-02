@@ -76,17 +76,31 @@ export function alertStates(alert, config) {
 }
 
 /** Active = status active and now < expires_at. */
-export function isActive(alert, now = Date.now()) {
+export const nowMs = () => Date.now();
+
+export function isActive(alert, now = nowMs()) {
   return alert.status === 'active' && !!alert.expires_at && now < Date.parse(alert.expires_at);
 }
 
 export const alertHref = (id) => '#/alert/' + encodeURIComponent(id);
 
-export async function copyText(text, btn) {
+/** Short message at the bottom of the screen; also announced to screen readers. */
+let toastEl, toastTimer;
+export function toast(msg) {
+  if (!toastEl) { toastEl = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.append(toastEl); }
+  toastEl.textContent = msg;
+  toastEl.classList.add('toast--show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('toast--show'), 1800);
+}
+
+/** Copies text. With a button, the button says "Copied"; with a label, a toast says "<label> copied". */
+export async function copyText(text, btn, label) {
   try {
     await navigator.clipboard.writeText(text);
     if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = o), 1500); }
-  } catch { /* clipboard blocked: ignore */ }
+    if (label) toast(`${label} copied`);
+  } catch { if (label) toast('Could not copy. Your browser blocked the clipboard.'); }
 }
 
 export function setTitle(t) { document.title = t ? `${t} · MySiren Info` : 'MySiren Info'; }
@@ -102,7 +116,7 @@ export function guessBrandSync() {
 }
 
 /** "5 minutes ago", "3 hours ago", "4 days ago". */
-export function timeAgo(iso, now = Date.now()) {
+export function timeAgo(iso, now = nowMs()) {
   const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
   const unit = (n, u) => `${n} ${u}${n === 1 ? '' : 's'} ago`;
   if (s < 60) return 'just now';

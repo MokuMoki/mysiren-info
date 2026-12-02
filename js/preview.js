@@ -48,8 +48,8 @@ function androidTitle(alert, config) {
   return hdr ? hdr.header_as_displayed : config.tiers[alert.tier]?.android_stock_title || alert.tier;
 }
 
-function statusBar(platform) {
-  const time = myt.format(new Date());
+function statusBar(platform, when) {
+  const time = myt.format(when);
   const icons = h('span', { class: 'pv-sb-icons' },
     h('span', { class: 'pv-ico-signal' }, h('i'), h('i'), h('i'), h('i')),
     h('span', { class: 'pv-ico-wifi' }),
@@ -58,6 +58,12 @@ function statusBar(platform) {
     ? h('div', { class: 'pv-sb pv-sb--ios' }, h('span', { class: 'pv-sb-carrier', text: 'MY' }), icons)
     : h('div', { class: 'pv-sb pv-sb--android' }, h('span', { text: time }), icons);
 }
+
+// Phones break a run too long for the line (e.g. "diperlukan_____") at the edge with a hyphen,
+// instead of moving the whole run to a new line. Soft hyphens (invisible unless a break happens there)
+// inside runs of 15+ characters do the same here. Display only: the stored text is unchanged.
+const SHY = '­';
+const softBreak = (s) => s.replace(/\S{15,}/g, (w) => [...w].join(SHY));
 
 const notReal = () => h('span', { class: 'pv-notreal', text: 'NOT REAL' });
 
@@ -83,37 +89,40 @@ function glyph(name, size = 22) {
 }
 
 function iosScreen(alert, config) {
-  const now = new Date();
+  const now = new Date(alert.issued_at); // the phone shows the time the alert arrived
   const banner = h('div', { class: 'pv-ios-banner', role: 'group', 'aria-label': 'Mock iPhone alert' },
     h('span', { class: 'pv-ios-icon', 'aria-hidden': 'true' }),
     h('div', { class: 'pv-ios-main' },
       h('div', { class: 'pv-ios-top' }, h('strong', { text: config.tiers[alert.tier]?.ios_title || alert.tier }), h('span', { text: 'now' })),
-      h('div', { class: 'pv-ios-body', text: alert.message.verbatim })));
+      h('div', { class: 'pv-ios-body', text: softBreak(alert.message.verbatim) })));
+  // Tap the banner to slide it left and reveal Clear (as on iOS); Clear dismisses it.
+  const swipe = h('div', { class: 'pv-ios-swipe' },
+    h('button', { type: 'button', class: 'pv-ios-clear', text: 'Clear', tabindex: '-1' }), banner);
   return {
     screen: h('div', { class: 'pv-screen pv-screen--ios' },
       h('div', { class: 'pv-island' }),
-      statusBar('ios'),
+      statusBar('ios', now),
       h('div', { class: 'pv-ios-date', text: mytDateIos.format(now) }),
       h('div', { class: 'pv-ios-clock', text: myt.format(now) }),
-      banner,
+      swipe,
       h('div', { class: 'pv-ios-bottom' }, h('span', { class: 'pv-ios-btn' }, glyph('torch')), h('span', { class: 'pv-ios-btn' }, glyph('camera'))),
       notReal(),
       h('div', { class: 'pv-homebar' })),
-    popup: banner,
+    popup: swipe,
   };
 }
 
 function androidScreen(alert, config) {
-  const now = new Date();
+  const now = new Date(alert.issued_at); // the phone shows the time the alert arrived
   const dialog = h('div', { class: 'pv-and-dialog', role: 'group', 'aria-label': 'Mock Android alert' },
     h('div', { class: 'pv-and-head' }, h('span', { class: 'pv-and-icon', 'aria-hidden': 'true' }), h('strong', { text: androidTitle(alert, config) })),
-    h('div', { class: 'pv-and-body', text: alert.message.verbatim }),
-    h('div', { class: 'pv-and-ok', text: 'OK' }));
+    h('div', { class: 'pv-and-body', text: softBreak(alert.message.verbatim) }),
+    h('button', { type: 'button', class: 'pv-and-ok', text: 'OK', tabindex: '-1' }));
   const app = ([g, c]) => h('span', { class: 'pv-app', style: `--c:${c}` }, glyph(g, 22));
   return {
     screen: h('div', { class: 'pv-screen pv-screen--android' },
       h('div', { class: 'pv-punch' }),
-      statusBar('android'),
+      statusBar('android', now),
       h('div', { class: 'pv-and-glance' }, h('span', { text: mytDate.format(now) }), h('span', { class: 'pv-and-weather', text: '☁ 31°C' })),
       h('div', { class: 'pv-and-grid' }, [['clock', '#5b7fd1'], ['calendar', '#2f9e8f'], ['gallery', '#e0884e'], ['settings', '#6f7782']].map(app)),
       h('div', { class: 'pv-and-search' }, h('span', { class: 'pv-and-g', text: 'G' }), h('span', { class: 'pv-and-mic' }, glyph('mic', 18))),
@@ -161,6 +170,19 @@ export function openPreview(alert, ctx) {
     describe();
     caption.textContent = 'Title on your phone may differ by OS version.';
     requestAnimationFrame(() => fitPopup());
+    wireDismiss();
+  }
+
+  // While an alert is playing, the user can dismiss it like on a phone; that is the same as Stop.
+  function wireDismiss() {
+    const screen = phone.querySelector('.pv-screen');
+    const dismiss = (e) => { e.stopPropagation(); if (!run) return; screen.classList.add('pv-dismissed'); popup.classList.remove('pv-open'); halt('Alert dismissed.'); };
+    if (platform === 'ios') {
+      popup.querySelector('.pv-ios-banner').addEventListener('click', () => { if (run) popup.classList.toggle('pv-open'); });
+      popup.querySelector('.pv-ios-clear').addEventListener('click', dismiss);
+    } else {
+      popup.querySelector('.pv-and-ok').addEventListener('click', dismiss);
+    }
   }
   chips.forEach((c) => c.addEventListener('click', () => { if (!run) { platform = c.dataset.k; renderPhone(); } }));
 
@@ -273,7 +295,9 @@ export function openPreview(alert, ctx) {
     run = r;
     const rl = rule(platform, alert.tier);
     setPlaying(true);
-    popup.classList.remove('pv-in'); void popup.offsetWidth; popup.classList.add('pv-in');
+    phone.querySelector('.pv-screen').classList.remove('pv-dismissed');
+    popup.classList.remove('pv-open', 'pv-in'); void popup.offsetWidth; popup.classList.add('pv-in');
+    popup.querySelectorAll('button').forEach((b) => b.removeAttribute('tabindex'));
     let toneMs = 0;
     if (rl.tone === 'siren') {
       toneMs = SIREN_MS;
@@ -313,6 +337,8 @@ export function openPreview(alert, ctx) {
     try { navigator.vibrate?.(0); } catch { /* unsupported */ }
     try { window.speechSynthesis?.cancel(); } catch { /* unsupported */ }
     phone?.classList.remove('pv-buzz');
+    popup?.classList.remove('pv-open');
+    popup?.querySelectorAll('button').forEach((b) => b.setAttribute('tabindex', '-1'));
     setPlaying(false);
     if (msg) caption.textContent = msg;
   }

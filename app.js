@@ -4,7 +4,7 @@ import {
   isActive, alertHref, copyText, setTitle, stateName,
 } from './js/util.js';
 import { createMap } from './js/map.js';
-import { metooWidget, getCounts } from './js/metoo.js';
+import { metooButton, metooCount } from './js/metoo.js';
 
 const main = document.getElementById('main');
 const ctx = { config: null, data: null, alerts: [], query: new URLSearchParams(), navigate: (hash) => { location.hash = hash; } };
@@ -46,7 +46,8 @@ function menu(alert) {
   const item = (text, fn) => h('button', { type: 'button', role: 'menuitem', text, on: { click: (e) => { e.stopPropagation(); close(); fn(e); } } });
   pop.append(
     item('Open', () => ctx.navigate(alertHref(alert.id))),
-    item('Copy link', () => copyText(location.origin + '/' + alertHref(alert.id))),
+    item('Copy message', () => copyText(alert.message.verbatim, null, 'Message')),
+    item('Copy link', () => copyText(location.origin + '/' + alertHref(alert.id), null, 'Link')),
     item('View JSON', () => showJson(alert)),
     item('Preview', () => openPreview(alert)),
   );
@@ -74,6 +75,31 @@ function showJson(alert) {
   dlg.showModal();
 }
 
+// Live: the message cut to 3 lines, the last ending in "… View full message". Display only; the text itself is never changed.
+function clampedMessage(alert) {
+  const full = alert.message.verbatim;
+  const text = document.createTextNode(full);
+  const more = h('span', { hidden: true }, '… ', h('a', { href: alertHref(alert.id), text: 'View full message' }));
+  const pre = h('pre', { class: 'verbatim verbatim--clamp' }, text, more);
+  const fit = () => {
+    if (!pre.isConnected) return;
+    const max = parseFloat(getComputedStyle(pre).lineHeight) * 3.5; // under 4 lines
+    text.data = full; more.hidden = true;
+    if (pre.offsetHeight <= max) return;
+    more.hidden = false;
+    let lo = 0, hi = full.length; // longest prefix that still fits with the link
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      text.data = full.slice(0, mid);
+      if (pre.offsetHeight <= max) lo = mid; else hi = mid - 1;
+    }
+    text.data = full.slice(0, lo).replace(/\s+$/, '');
+  };
+  requestAnimationFrame(fit);
+  new ResizeObserver(() => fit()).observe(document.body);
+  return pre;
+}
+
 // History rows: tier pill | alert id | date | area | menu. Clicking a row opens the alert.
 // Live passes withMessage so active alerts also show their full verbatim text under the row.
 function alertRow(alert, { withMessage = false } = {}) {
@@ -81,17 +107,15 @@ function alertRow(alert, { withMessage = false } = {}) {
   const t = fmtTime(alert.issued_at, alert.time_precision);
   const row = h('div', { class: 'arow', role: 'row' },
     h('div', { class: 'icon' }, active ? h('span', { class: 'dot-live', title: 'Active' }) : h('span', { class: 'dot-check', title: 'Ended' })),
-    h('div', { class: 'tier' }, tierBadge(alert.tier, ctx.config)),
     h('div', { class: 'aid' }, h('a', { href: alertHref(alert.id), text: alert.id })),
+    h('div', { class: 'tier' }, tierBadge(alert.tier, ctx.config)),
     h('div', { class: 'when' }, fmtDate(alert.issued_at), t ? h('small', { text: t + ' MYT' }) : null),
     h('div', { class: 'area' }, areaChips(alert, ctx.config)),
     menu(alert),
   );
   if (withMessage) {
-    row.append(h('div', { class: 'msg' }, verbatimBlock(alert.message.verbatim),
-      h('div', { class: 'row-actions' },
-        h('button', { type: 'button', class: 'btn btn-sm', text: 'Copy', on: { click: (e) => { e.stopPropagation(); copyText(alert.message.verbatim, e.target); } } }),
-        metooWidget(alert, ctx.config))));
+    row.append(h('div', { class: 'msg' }, clampedMessage(alert),
+      h('div', { class: 'row-actions' }, metooCount(alert, ctx.config))));
   }
   row.addEventListener('click', (e) => {
     if (getSelection()?.toString()) return; // let people select text
@@ -103,7 +127,7 @@ function alertRow(alert, { withMessage = false } = {}) {
 
 function listHead() {
   return h('div', { class: 'alist-head', role: 'row' },
-    h('div', {}), h('div', { text: 'Tier' }), h('div', { text: 'Alert' }), h('div', { text: 'Date and time' }), h('div', { text: 'Area' }), h('div', {}));
+    h('div', {}), h('div', { text: 'Alert' }), h('div', { text: 'Tier' }), h('div', { text: 'Date and time' }), h('div', { text: 'Area' }), h('div', {}));
 }
 
 // ---------- Live ----------
@@ -130,14 +154,12 @@ function renderLive(root) {
       status.append(h('span', { class: 'dot-live', 'aria-hidden': 'true' }),
         h('strong', { text: active.length === 1 ? '1 active alert' : `${active.length} active alerts` }),
         h('span', { class: 'muted', text: 'since ' + (fmtTime(since, sa.time_precision) || fmtDate(since)) }));
-      legend.textContent = 'Red: states with an active alert. Striped: area not confirmed. Grey dots: “I got this too” reports (self-reported, not verified).';
+      legend.textContent = 'Red: states with an active alert. Striped: area not confirmed.';
     }
     map.update({ alerts: active, metoo: null });
     list.replaceChildren();
     if (active.length) {
       list.append(listHead(), ...active.map((a) => alertRow(a, { withMessage: true })));
-      // Me too crowd dots for the newest active alert
-      getCounts(ctx.config, active[0].id).then((c) => c && map.update({ metoo: c }));
     }
   }
   paint();
@@ -206,6 +228,18 @@ function renderHistory(root) {
 }
 
 // ---------- Detail ----------
+// Chain-link icon for Copy link (static markup).
+function linkIcon() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16'); svg.setAttribute('aria-hidden', 'true');
+  for (const d of ['M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7', 'M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7']) {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linecap', 'round');
+    svg.append(p);
+  }
+  return svg;
+}
+
 function renderDetail(root, id) {
   const a = byId(id);
   if (!a) {
@@ -221,11 +255,10 @@ function renderDetail(root, id) {
   const msgBox = h('div', { class: 'verbatim-box' });
   const LANG = { en: 'EN', ms: 'BM', zh: 'ZH', ta: 'TA' };
   let tabs = null;
+  let shown = parts ? parts[0] : { verbatim: a.message.verbatim };
   const show = (i) => {
-    const p = parts ? parts[i] : { verbatim: a.message.verbatim };
-    msgBox.replaceChildren(verbatimBlock(p.verbatim),
-      parts && p.cbs_message_id ? h('div', { class: 'small muted', style: 'margin-top:8px', text: `Channel ${p.cbs_message_id}${p.received_at ? ' · received ' + fmtTime(p.received_at, 'second') : ''}` }) : null,
-      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn btn-sm', text: 'Copy', on: { click: (e) => copyText(p.verbatim, e.target) } })));
+    shown = parts ? parts[i] : { verbatim: a.message.verbatim };
+    msgBox.replaceChildren(verbatimBlock(shown.verbatim)); // only the message inside the quote block
     tabs?.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
   };
   if (parts && parts.length > 1) {
@@ -235,22 +268,53 @@ function renderDetail(root, id) {
   show(0);
 
   const ch = a.channel || {};
-  const kv = [
-    ['Tier', tierBadge(a.tier, ctx.config)],
-    ['Received', fmtDateTime(a.issued_at, a.time_precision) + ' MYT'],
-    ['Status', active ? 'Active' + (a.expires_at ? ', until ' + fmtDateTime(a.expires_at, 'minute') : '') : 'Ended' + (a.ended_at ? ' ' + fmtDateTime(a.ended_at, 'minute') : '')],
-    ['Area', h('span', {}, areaChips(a, ctx.config), ' ', a.area.description,
-      a.area.confidence ? h('span', { class: 'muted small', text: ` (${a.area.confidence})` }) : null)],
-    a.area.districts?.length ? ['Districts', a.area.districts.join(', ')] : null,
-    a.reason ? ['Reason', a.reason] : null,
-    a.issuer ? ['Issuer', a.issuer] : null,
-    ch.cbs_message_id != null ? ['Channel', String(ch.cbs_message_id)] : null,
-    ch.serial_number != null ? ['Serial number', `${ch.serial_number}${ch.geographical_scope ? ' · scope ' + ch.geographical_scope : ''}`] : null,
-    ch.message_code != null ? ['Message code', `${ch.message_code}${ch.update_number != null ? ' · update ' + ch.update_number : ''}`] : null,
-    ch.ios_setting ? ['iOS setting', ch.ios_setting] : null,
-    ['Text checked', a.message.verified ? 'Yes, character by character' : 'Not yet verified on a device'],
-  ].filter(Boolean);
-  const dl = h('dl', { class: 'kv' }, kv.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', {}, v)]));
+  const NA = 'N/A'; // every field is always shown, so entries look the same
+  const submitHref = (section) => '#/submit?alert=' + encodeURIComponent(a.id) + (section ? '&section=' + section : '');
+  const PRECISION = { second: 'Exact to the second', minute: 'To the minute', approx: 'Approximate', date_only: 'Date only' };
+  const CONFIDENCE = { stated: 'Stated in the message', official: 'Official source', observed: 'Observed', unconfirmed: 'Unconfirmed' };
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const reps = a.reports || [];
+  const logs = reps.filter((r) => r.evidence?.endsWith('.txt')).length;
+  const shots = reps.filter((r) => r.evidence && !r.evidence.endsWith('.txt')).length;
+  // Verification status, from the strongest evidence held (an alert always has at least one screenshot or log).
+  const status = logs ? 'Verified · Broadcast dump'
+    : a.message.verified ? 'Verified · Device check'
+    : shots >= 2 ? 'Unverified · Multiple screenshots'
+    : 'Unverified · Single screenshot';
+  const evidence = reps.length
+    ? plural(reps.length, 'report') + (shots || logs ? ': ' + [shots && plural(shots, 'screenshot'), logs && plural(logs, 'log')].filter(Boolean).join(', ') : '')
+    : NA;
+  // Details in four groups; every field is always shown so entries line up.
+  const groups = [
+    ['General', [
+      ['Tier', tierBadge(a.tier, ctx.config)],
+      ['Status', active ? 'Active' + (a.expires_at ? ', until ' + fmtDateTime(a.expires_at, 'minute') : '') : 'Ended' + (a.ended_at ? ' ' + fmtDateTime(a.ended_at, 'minute') : '')],
+      ['Timestamp', fmtDateTime(a.issued_at, a.time_precision) + ' MYT'],
+      ['Issuer', a.issuer || NA],
+      ['Reason', a.reason || NA],
+    ]],
+    ['Location', [
+      ['Area', h('span', {}, areaChips(a, ctx.config))],
+      ['Districts', a.area.districts?.length ? a.area.districts.join(', ') : NA],
+    ]],
+    ['Broadcast', [
+      ['Channel', ch.cbs_message_id != null ? String(ch.cbs_message_id) : NA],
+      ['Serial number', ch.serial_number != null ? `${ch.serial_number}${ch.geographical_scope ? ' · scope ' + ch.geographical_scope : ''}` : NA],
+      ['Message code', ch.message_code != null ? `${ch.message_code}${ch.update_number != null ? ' · update ' + ch.update_number : ''}` : NA],
+      ['iOS setting', ch.ios_setting || NA],
+    ]],
+    ['Verification', [
+      ['Verified', logs ? status
+        : h('span', {}, status, h('br'),
+          h('a', { href: submitHref(), text: 'Submit screenshots' }), ' or ', h('a', { href: submitHref('raw'), text: 'broadcast dump' }))],
+      ['Time', PRECISION[a.time_precision] || NA],
+      ['Area', CONFIDENCE[a.area.confidence] || NA],
+      ['Evidence', evidence],
+    ]],
+  ];
+  const dl = h('div', { class: 'kv-groups' }, groups.map(([title, rows]) => h('section', { class: 'kv-group' },
+    h('h3', { text: title }),
+    h('dl', { class: 'kv' }, rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', {}, v)])))));
 
   const mapEl = h('div', { class: 'map' });
   const reports = a.reports?.length ? h('table', { class: 'reports' },
@@ -265,21 +329,27 @@ function renderDetail(root, id) {
   const rel = relatedOf(a);
   const pageUrl = location.origin + '/' + alertHref(a.id);
 
+  const mapLegend = h('div', { class: 'map-legend', text: 'Red: area of this alert.' });
   root.append(h('div', { class: 'wrap' },
     h('p', { class: 'small' }, h('a', { href: '#/history', text: '‹ History' })),
     h('div', { class: 'detail-head' },
-      active ? h('span', { class: 'dot-live' }) : h('span', { class: 'ended-label', text: 'ENDED' }),
-      h('h1', { text: a.tier }), h('span', { class: 'muted', text: a.id })),
+      h('div', { class: 'detail-title' },
+        active ? h('span', { class: 'dot-live' }) : h('span', { class: 'ended-label', text: 'ENDED' }),
+        h('h1', { text: a.tier })),
+      h('button', { type: 'button', class: 'btn btn-icon', on: { click: () => copyText(pageUrl, null, 'Link') } }, linkIcon(), 'Copy link')),
+    h('div', { class: 'detail-id muted', text: a.id }),
     h('h2', { text: 'Message' }), tabs, msgBox,
-    h('div', { class: 'actions' },
-      h('button', { type: 'button', class: 'btn', text: 'Preview', on: { click: () => openPreview(a) } }),
-      h('a', { class: 'btn', href: '#/submit?alert=' + encodeURIComponent(a.id), text: 'Submit evidence' }),
-      h('button', { type: 'button', class: 'btn', text: 'Copy link', on: { click: (e) => copyText(pageUrl, e.target) } })),
-    metooWidget(a, ctx.config, { onCounts: (c) => map.update({ metoo: c }) }),
+    h('div', { class: 'msg-foot' },
+      h('div', { class: 'actions' },
+        h('button', { type: 'button', class: 'btn', text: 'Copy message', on: { click: () => copyText(shown.verbatim, null, 'Message') } }),
+        h('button', { type: 'button', class: 'btn', text: 'Preview alert', on: { click: () => openPreview(a) } }))),
     dl,
-    h('h2', { text: 'Where it was received' }), mapEl,
-    h('div', { class: 'map-legend', text: 'Red: area of this alert. Grey dots: “I got this too” reports (self-reported, not verified).' }),
+    h('h2', { text: 'Where it was received' }),
+    h('div', { class: 'metoo-slot' }, metooButton(a, ctx.config, { onCounts: (c) => { map.update({ metoo: c }); if (c.total) mapLegend.textContent = 'Red: area of this alert. Grey dots: “I got this too” reports (self-reported, not verified).'; } })),
+    mapEl,
+    mapLegend,
     h('h2', { text: 'Reports' }), reports,
+    h('div', { class: 'actions actions--end' }, h('a', { class: 'btn', href: '#/submit?alert=' + encodeURIComponent(a.id), text: 'Submit evidence' })),
     rel.length ? [h('h2', { text: 'Related alerts' }), h('ul', {}, rel.map(({ alert: o, label }) =>
       h('li', {}, label + ': ', h('a', { href: alertHref(o.id), text: `${o.tier}, ${fmtDateTime(o.issued_at, o.time_precision)}` }))))] : null,
     a.sources?.length ? [h('h2', { text: 'Sources' }), h('ul', {}, a.sources.map((s) =>

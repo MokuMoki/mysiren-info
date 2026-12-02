@@ -54,7 +54,7 @@
           "carrier": "Digi",
           "header_as_displayed": "Informational – All clear alert",
           "location": null,
-          "evidence": null
+          "evidence": "evidence/2026-12-01-sabah-power-all-clear-c04-android.jpg"
         },
         {
           "received_at": "2026-12-01T14:00:00+08:00",
@@ -62,13 +62,23 @@
           "carrier": null,
           "header_as_displayed": "Informasi - Amaran Tamat",
           "location": null,
-          "evidence": null
+          "evidence": "evidence/2026-12-01-sabah-power-all-clear-c05-android.jpg"
         }
       ],
       "sources": [
         {
           "type": "device",
           "title": "Screenshots from two Android phones"
+        },
+        {
+          "type": "social",
+          "url": "https://www.facebook.com/groups/officialsabahan/posts/2345057649623139",
+          "title": "Screenshot by Lai Kok Fook on Facebook"
+        },
+        {
+          "type": "social",
+          "url": "https://www.facebook.com/muhammadardi.nasir/posts/pfbid02sGUm1WydYXkVY56SGAeeZdBJdgRHU1tSyoKW8xvUAvUJLkMkdXBfZ3bPsjvhVsTvl",
+          "title": "Screenshot by Nurul Aina Abbas on Facebook"
         }
       ],
       "notes": "Message doesn't list districts; area copied from the 26 Nov alert it clears. Underscore separator count (19) and the dash in the header are transcribed from screenshots; verify on a device. Second phone's receipt time not confirmed."
@@ -207,10 +217,10 @@
         ]
       },
       "area": {
-        "scope": "unknown",
+        "scope": "nationwide",
         "states": [],
-        "description": "Not stated in the message",
-        "confidence": "unconfirmed"
+        "description": "Nationwide",
+        "confidence": "observed"
       },
       "status": "ended",
       "expires_at": null,
@@ -274,7 +284,7 @@
           "title": "adb dumpsys of the Android cell broadcast service (channel, serial, exact time)"
         }
       ],
-      "notes": "Received 16:46:49 on channel 4380 (Required Monthly Test), sent network-wide as one bilingual message. Text verified from Android alert history: a space, then a 21-underscore separator; the '?' characters are in the stored text. A Xiaomi phone showed it as 'Test alert' with 'OK (1/2)' at 17:14, when the screenshot was taken."
+      "notes": "Received 16:46:49 on channel 4380 (Required Monthly Test), sent network-wide as one bilingual message. Text verified from Android alert history: a space, then a 21-underscore separator; the '?' characters are in the stored text. A Xiaomi phone showed it as 'Test alert' with 'OK (1/2)' at 17:14, when the screenshot was taken. Area: nationwide. The serial's scope bits say network-wide (PLMN), and reactions on social media from across the country confirm it."
     },
     {
       "id": "2026-11-26-test",
@@ -387,7 +397,7 @@
           "title": "adb dumpsys of the Android cell broadcast service (channel, serial, exact time)"
         }
       ],
-      "notes": "Received 18:35:36. Sent as two broadcasts with the same serial: English on channel 4380 (Required Monthly Test) and Malay on 4393, its additional-language channel, one second later. That pair is why phones showed 'OK (1/2)'. The serial's scope bits say network-wide (PLMN), which fits it being received nationwide despite the 'specific area' wording."
+      "notes": "Received 18:35:36. Sent as two broadcasts with the same serial: English on channel 4380 (Required Monthly Test) and Malay on 4393, its additional-language channel, one second later. That pair is why phones showed 'OK (1/2)'. The serial's scope bits say network-wide (PLMN), which fits it being received nationwide despite the 'specific area' wording. Area: nationwide, as observed. The message itself says 'a specific area', but it was sent network-wide."
     },
     {
       "id": "2026-11-26-sabah-power",
@@ -397,9 +407,20 @@
       "message": {
         "verbatim": "Following a power disruption caused by an incident affecting the power transmission system in East Coast Sabah, the public in Tawau, Semporna, Lahad Datu, Kota Kinabatangan, Kunak, Beluran and Telupid is advised to prioritise personal safety and follow instructions issued by local authorities. The power disruption may also affect telecommunication services in some areas, including phone calls, messaging and internet access. As prolonged power outages may limit the ability to recharge communication devices, the public is advised to conserve mobile phone usage and prioritise it for essential communications and emergencies only. Please follow official channels for the latest updates. Alert message from MCMC, 26 Nov 2026.",
         "languages": [
-          "en"
+          "en",
+          "ms"
         ],
-        "verified": false
+        "verified": false,
+        "parts": [
+          {
+            "language": "en",
+            "verbatim": "Following a power disruption caused by an incident affecting the power transmission system in East Coast Sabah, the public in Tawau, Semporna, Lahad Datu, Kota Kinabatangan, Kunak, Beluran and Telupid is advised to prioritise personal safety and follow instructions issued by local authorities. The power disruption may also affect telecommunication services in some areas, including phone calls, messaging and internet access. As prolonged power outages may limit the ability to recharge communication devices, the public is advised to conserve mobile phone usage and prioritise it for essential communications and emergencies only. Please follow official channels for the latest updates. Alert message from MCMC, 26 Nov 2026."
+          },
+          {
+            "language": "ms",
+            "verbatim": "Susulan gangguan bekalan elektrik akibat insiden yang menjejaskan sistem penghantaran elektrik di Pantai Timur Sabah, orang ramai di Tawau, Semporna, Lahad Datu, Kota Kinabatangan, Kunak, Beluran dan Telupid dinasihatkan supaya mengutamakan keselamatan diri dan mematuhi arahan pihak berkuasa tempatan. Gangguan bekalan elektrik ini juga boleh menjejaskan perkhidmatan telekomunikasi di beberapa kawasan, termasuk panggilan telefon, khidmat pesanan dan akses internet. Memandangkan gangguan bekalan elektrik yang berpanjangan boleh menjejaskan keupayaan mengecas peranti komunikasi, orang ramai dinasihatkan supaya menggunakan telefon bimbit secara berhemah dan mengutamakan penggunaannya bagi komunikasi penting atau kecemasan sahaja. Sila ikuti maklumat terkini melalui saluran rasmi pihak berkuasa. Mesej amaran daripada MCMC 26 Nov 2026."
+          }
+        ]
       },
       "area": {
         "scope": "districts",
@@ -435,7 +456,7 @@
           "carrier": "U Mobile / Digi (dual SIM)",
           "header_as_displayed": "Severe alert",
           "location": null,
-          "evidence": null
+          "evidence": "evidence/2026-11-26-sabah-power-c01-android-en.jpg"
         },
         {
           "received_at": "2026-11-26T14:44:00+08:00",
@@ -444,15 +465,46 @@
           "header_as_displayed": "Isyarat kecemasan: Teruk",
           "location": null,
           "evidence": null
+        },
+        {
+          "received_at": "2026-11-26T14:44:00+08:00",
+          "device": "iPhone",
+          "carrier": null,
+          "header_as_displayed": "Severe Alert",
+          "location": null,
+          "evidence": "evidence/2026-11-26-sabah-power-c02-iphone-en.jpg"
+        },
+        {
+          "received_at": "2026-11-26T14:44:00+08:00",
+          "device": "Android",
+          "carrier": null,
+          "header_as_displayed": "Emergency alert: Severe",
+          "location": null,
+          "evidence": "evidence/2026-11-26-sabah-power-c03-android-ms.jpg"
         }
       ],
       "sources": [
         {
           "type": "device",
           "title": "Screenshots from two Android phones"
+        },
+        {
+          "type": "social",
+          "url": "https://www.reddit.com/r/Sabah/comments/1y5ug2g/idk_what_to_put/",
+          "title": "Screenshot by u/AoiSekai01 on Reddit"
+        },
+        {
+          "type": "social",
+          "url": "https://www.reddit.com/r/malaysia/comments/1y5uqyz/just_got_mcmc_esiren_first_ever_real_alert/",
+          "title": "Screenshot by u/sirloindenial on Reddit"
+        },
+        {
+          "type": "social",
+          "url": "https://www.reddit.com/r/malaysia/comments/1y5uqyz/comment/19t7j04d4a8h0/",
+          "title": "Screenshot by u/Ninjaking312 on Reddit (Malay message)"
         }
       ],
-      "notes": "Hyphens like 'telecommunic-ation' in the screenshot are line-wrap hyphenation, not part of the text. The Malay-UI phone showed 'OK (1/2)', so a second message may have been queued; check whether a Malay version was broadcast separately. Second phone's receipt time not confirmed."
+      "notes": "Hyphens like 'telecommunic-ation' in the screenshot are line-wrap hyphenation, not part of the text. The Malay-UI phone showed 'OK (1/2)', matching a separate Malay message, which a screenshot of it confirms. Second phone's receipt time not confirmed. Malay text transcribed from a screenshot (line breaks are wraps); verify on a device. That phone showed the Malay message under an English header, 'Emergency alert: Severe'."
     }
   ]
 }

@@ -61,13 +61,14 @@
 .pv-island { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 30%; height: 22px; background: #000; border-radius: 12px; z-index: 4; }
 .pv-ios-date { margin-top: 15%; text-align: center; font-size: 14px; font-weight: 600; opacity: .92; }
 .pv-ios-clock { text-align: center; font-size: 66px; font-weight: 700; line-height: 1; letter-spacing: -1px; text-shadow: 0 1px 6px rgba(0,0,0,.15); }
-.pv-ios-banner { position: relative; margin: 14px 8px 0; display: flex; gap: 9px; padding: 11px 12px; border-radius: 20px; background: rgba(245,245,247,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #111; }
+.pv-ios-swipe { position: relative; margin: 14px 8px 0; }
+.pv-ios-banner { position: relative; z-index: 1; transition: transform .25s ease; cursor: default; display: flex; gap: 9px; padding: 11px 12px; border-radius: 20px; background: rgba(245,245,247,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #111; }
 .pv-ios-icon { flex: none; width: 28px; height: 25px; margin-top: 8px; background: #ffcc00; clip-path: polygon(50% 0, 100% 100%, 0 100%); position: relative; }
 .pv-ios-icon::after { content: "!"; position: absolute; left: 0; right: 0; top: 6px; text-align: center; font-weight: 800; font-size: 15px; color: #111; }
 .pv-ios-main { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .pv-ios-top { display: flex; justify-content: space-between; font-size: 12.5px; }
 .pv-ios-top span { color: #555; font-size: 11.5px; }
-.pv-ios-body { font-size: 11.5px; line-height: 1.32; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pv-ios-body { font-size: 11.5px; line-height: 1.32; white-space: pre-wrap; overflow-wrap: anywhere; hyphens: manual; }
 .pv-ios-bottom { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: space-between; padding: 0 34px; }
 .pv-ios-btn { width: 46px; height: 46px; border-radius: 50%; background: rgba(40,40,50,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; color: #fff; }
 .pv-ios-btn svg { color: #fff; }
@@ -91,8 +92,8 @@
 .pv-and-icon { flex: none; width: 24px; height: 21px; background: #ea4335; clip-path: polygon(50% 0, 100% 100%, 0 100%); position: relative; }
 .pv-and-icon::after { content: "!"; position: absolute; left: 0; right: 0; top: 5px; text-align: center; font-weight: 800; font-size: 12px; color: #fff; }
 .pv-and-head strong { font-weight: 500; }
-.pv-and-body { font-size: 12.5px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
-.pv-and-ok { text-align: center; font-size: 13px; font-weight: 500; color: #a8c7fa; padding: 10px 0; }
+.pv-and-body { font-size: 12.5px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; hyphens: manual; }
+.pv-and-ok { display: block; width: 100%; background: none; border: 0; font-family: inherit; cursor: pointer; text-align: center; font-size: 13px; font-weight: 500; color: #a8c7fa; padding: 10px 0; }
 
 /* NOT REAL marker on every pop-up */
 .pv-notreal { position: absolute; top: 46px; right: 12px; z-index: 30; background: #d9534f; color: #fff; font: 800 11px/1 -apple-system, "Segoe UI", sans-serif; letter-spacing: 1px; padding: 4px 7px; border-radius: 4px; pointer-events: none; animation: pv-flash 1s steps(1, end) infinite; }
@@ -101,7 +102,7 @@
 @media (prefers-reduced-motion: reduce) { .pv-notreal { animation: none; } }
 
 /* Pop-up entrance */
-.pv-ios-banner.pv-in { animation: pv-drop .35s cubic-bezier(.2,.8,.3,1); }
+.pv-ios-swipe.pv-in { animation: pv-drop .35s cubic-bezier(.2,.8,.3,1); }
 .pv-and-dialog.pv-in { animation: pv-pop .25s ease-out; }
 @keyframes pv-drop { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes pv-pop { from { transform: translateY(-50%) scale(.92); opacity: 0; } to { transform: translateY(-50%) scale(1); opacity: 1; } }
@@ -113,3 +114,9 @@
 .pv-warn-box p { margin: 0 0 10px; }
 .pv-tick { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 14px; cursor: pointer; }
 .pv-warn-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Dismissing a played alert */
+.pv-ios-clear { position: absolute; right: 0; top: 0; bottom: 0; width: 64px; border: 0; border-radius: 20px; background: rgba(245,245,247,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #111; font: 600 12px/1 inherit; font-family: inherit; cursor: pointer; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.pv-ios-swipe.pv-open .pv-ios-banner { transform: translateX(-72px); cursor: pointer; }
+.pv-ios-swipe.pv-open .pv-ios-clear { opacity: 1; pointer-events: auto; }
+.pv-dismissed .pv-ios-swipe, .pv-dismissed .pv-and-dialog, .pv-dismissed .pv-scrim { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }

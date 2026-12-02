@@ -216,7 +216,7 @@ export function render(root, ctx, params) {
     ? h('p', {}, 'Submitting evidence for ', h('a', { href: alertHref(alertId), text: alertId }))
     : null;
 
-  const section1 = h('section', {},
+  const section1 = h('section', { id: 'screenshot' },
     h('h2', { text: 'Submit a screenshot' }),
     prefill,
     h('p', {}, 'Have a screenshot of an alert? Send it with the form below, and include the alert title and text as shown. On Android, press and hold the alert to copy its text.'),
@@ -284,7 +284,7 @@ export function render(root, ctx, params) {
     h('p', { class: 'small muted', text: 'The output holds the phone model, Android version, network name and the emergency alerts. Android already hides the cell location in it. Submissions are anonymous unless you add an email. The raw paste stays in Tally and is deleted within 30 days. Only the extracted alert details are published, credited as "Android cell broadcast log".' }),
     tallyEmbed(config.tally, config.tally.adb_form_id, 'Raw data submission form', alertId));
 
-  const section2 = h('section', {},
+  const section2 = h('section', { id: 'raw' },
     h('h2', { text: 'Provide raw data (advanced)' }),
     h('p', {}, 'Android phones keep a log of every alert received since the last restart. With a computer and a USB cable you can copy it. It shows the exact channel and time, which helps confirm where and how an alert was sent. Android only: iPhones don\'t expose this.'),
     h('h3', { text: 'Before you start' }),
@@ -308,4 +308,6 @@ export function render(root, ctx, params) {
   // Select the detected OS in every tab group now that all of them exist.
   selectOs(osChoice);
   loadTallyEmbeds(root);
+  // ?section=raw (from an alert page link) jumps to the raw-data section.
+  if (query?.get('section') === 'raw') requestAnimationFrame(() => section2.scrollIntoView());
 }

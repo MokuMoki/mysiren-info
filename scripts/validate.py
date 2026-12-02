@@ -31,6 +31,9 @@ for a in alerts:
         ev = r.get("evidence")
         if ev and not os.path.exists(os.path.join(ROOT, ev)):
             errors.append(f"{a['id']}: evidence file missing: {ev}")
+    # Proof that the broadcast happened: at least one report with a screenshot or a phone log.
+    if not any(r.get("evidence") for r in a.get("reports", [])):
+        errors.append(f"{a['id']}: needs at least one screenshot or log in reports[].evidence")
 
 for e in errors:
     print("ERROR", e)
