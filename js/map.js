@@ -44,10 +44,9 @@ export function createMap(el, ctx, { interactive = true } = {}) {
   const layers = {}; // panel → overlay <g>
 
   const row = (a) => h('div', { class: 'map-info__row' },
-    h('div', {}, tierBadge(a.tier, ctx.config)),
-    h('div', { class: 'map-info__meta' },
-      h('a', { href: alertHref(a.id), text: a.id }),
-      h('span', { class: 'small muted', text: timeAgo(a.issued_at) })));
+    h('div', { class: 'map-info__meta' }, tierBadge(a.tier, ctx.config),
+      h('span', { class: 'small muted', text: timeAgo(a.issued_at) })),
+    h('div', { class: 'map-info__id' }, h('a', { href: alertHref(a.id), text: a.id })));
 
   function showInfo(iso) {
     selected = iso;
