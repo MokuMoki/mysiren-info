@@ -1,449 +1,336 @@
-// Preview alert: a full-screen mock phone that replays one alert (pop-up, siren,
-// vibration, spoken text). Plain ES module, no framework.
-// Alert text is only ever set via textContent. Nothing is stored (no localStorage).
+// Preview alert: a mock iPhone or Android phone that replays an alert.
+// Play always opens a warning first. Alert text is set only via textContent, never altered.
+//
+// What plays, per platform (sources: AOSP CellBroadcastReceiver, main branch):
+// - Android: every emergency channel uses AlertType DEFAULT unless the carrier config says otherwise,
+//   which plays the alert tone (CellBroadcastAlertAudio: TEST and DEFAULT → default_tone), vibrates with
+//   default_vibration_pattern, then after a 1 s pause reads the text aloud (enable_alert_speech_default=true;
+//   speech is not gated by alert type). Channels marked type=info (public safety, e.g. all-clear notices)
+//   use the notification sound instead of the alarm tone, and are still read aloud.
+// - iPhone: the alert tone and vibration; iOS does not read alerts aloud.
 import { h, guessBrandSync } from './util.js';
 
-const RIBBON_TEXT = 'PREVIEW, NOT A REAL ALERT';
-const NOTE_TEXT = 'Title on your phone may differ by OS version.';
-const NO_VOICE_TEXT = 'No voice available in this browser';
-
-// AOSP vibration pattern: index 0 is a delay, then on/off alternate (odd = on).
-const PATTERN = [0, 2000, 500, 1000, 500, 1000, 500, 2000, 500, 1000, 500, 1000];
-const SIREN_MS = PATTERN.reduce((a, b) => a + b, 0);
+const PATTERN = [0, 2000, 500, 1000, 500, 1000, 500, 2000, 500, 1000, 500, 1000]; // AOSP default_vibration_pattern
 const TONE_HZ = [853, 960];
 const TONE_GAIN = 0.25;
 const RAMP_S = 0.01;
+const SIREN_MS = PATTERN.reduce((a, b) => a + b, 0);
+const SPEECH_PAUSE_MS = 1000; // AOSP PAUSE_DURATION_BEFORE_SPEAKING_MSEC
 
-const PHONES = [
-  { key: 'iphone', label: 'iPhone' },
-  { key: 'android', label: 'Android (stock)' },
-  { key: 'samsung', label: 'Samsung' },
-  { key: 'xiaomi', label: 'Xiaomi' },
-];
-const BRAND_DEVICE_RE = { android: /android/i, samsung: /samsung/i, xiaomi: /xiaomi/i };
-// Latin script letters, digits, punctuation (incl. en dash) and spaces only.
-const LATIN_RE = /^[\p{Script=Latin}\p{N}\p{P}\p{S}\p{Zs}]+$/u;
-
-const WARN_LEAD = 'This will sound like a real emergency alert.';
-const WARN_BODY = "A loud siren plays for about 10 seconds, the phone may vibrate, and a voice reads the message aloud. People nearby may think it is a real alert. Don't play it in public, on public transport, or near anyone who could be alarmed. Lower your volume first.";
-const WARN_TICK = "I'm not in a public place and I understand this is only a preview.";
-
-let activePreview = null; // only one preview is open at a time
-let cssLoaded = false;
-
-/** Load css/preview.css next to this module (idempotent). */
-function ensureCss() {
-  if (cssLoaded) return;
-  cssLoaded = true;
-  if (document.querySelector('link[data-pv-css]')) return;
-  document.head.appendChild(h('link', {
-    rel: 'stylesheet',
-    href: new URL('../css/preview.css', import.meta.url).href,
-    'data-pv-css': '',
-  }));
-}
-
-/** Android title: brand's own header if Latin script, else any Android Latin header, else the stock title. */
-function androidTitle(alert, brand, tierCfg) {
-  const reports = Array.isArray(alert.reports) ? alert.reports : [];
-  const headers = (re) => reports
-    .filter((r) => r && typeof r.device === 'string' && re.test(r.device)
-      && typeof r.header_as_displayed === 'string' && r.header_as_displayed.trim() !== '')
-    .map((r) => r.header_as_displayed);
-  const latin = (list) => list.find((t) => LATIN_RE.test(t));
-  return latin(headers(BRAND_DEVICE_RE[brand] || BRAND_DEVICE_RE.android))
-    || latin(headers(BRAND_DEVICE_RE.android))
-    || tierCfg.android_stock_title
-    || alert.tier;
-}
-
-/**
- * Speech fallback hook. Returns null for now: eSpeak-NG WASM (en only, GPL-3.0,
- * served as a separate unmodified file) is pending owner approval.
- * When approved, return an async function (text) => Promise<void> that speaks it.
- */
-function loadFallbackTTS() {
-  return null;
-}
-
-/** Wait up to 1 s for voices to load (voiceschanged), then return whatever is there. */
-function getVoices(synth) {
-  return new Promise((resolve) => {
-    const now = synth.getVoices();
-    if (now.length) return resolve(now);
-    let timer = null;
-    const done = () => {
-      clearTimeout(timer);
-      synth.removeEventListener('voiceschanged', done);
-      resolve(synth.getVoices());
-    };
-    timer = setTimeout(done, 1000);
-    synth.addEventListener('voiceschanged', done);
-  });
-}
-
-function readingMs(text) {
-  const words = String(text).split(/\s+/).filter(Boolean).length;
-  return Math.min(15000, Math.max(3000, words * 400));
-}
-
-/**
- * Open the preview overlay for one alert.
- * @param {object} alert  an entry from data/alerts.json
- * @param {{config: object}} ctx  config = site.config.json contents
- */
-export function openPreview(alert, ctx = {}) {
-  if (activePreview) activePreview.close();
-  ensureCss();
-
-  const config = ctx.config || {};
-  const tierCfg = (config.tiers || {})[alert.tier] || {};
-  const verbatim = alert.message && typeof alert.message.verbatim === 'string' ? alert.message.verbatim : '';
-  const guessed = guessBrandSync();
-
-  const state = {
-    phone: PHONES.some((p) => p.key === guessed) ? guessed : 'android',
-    siren: true,
-    voice: true,
-  };
-  state.voice = state.phone !== 'iphone';
-
-  let run = null;       // current playback record, or null when idle
-  let closed = false;
-  let popEl = null;     // pop-up element of the current mock phone
-  let phoneEl = null;   // phone frame element (gets the shake class on iPhone)
-  const previouslyFocused = document.activeElement;
-  const prevOverflow = document.body.style.overflow;
-
-  // ---- Controls -----------------------------------------------------------
-  const phoneChips = PHONES.map((p) => h('button', {
-    type: 'button', class: 'pv-chip', 'aria-pressed': 'false', text: p.label,
-    on: { click: () => setPhone(p.key) },
-  }));
-  const sirenChip = h('button', {
-    type: 'button', class: 'pv-chip', 'aria-pressed': 'true', text: 'Siren: on',
-    on: { click: () => { state.siren = !state.siren; refreshChips(); } },
-  });
-  const voiceChip = h('button', {
-    type: 'button', class: 'pv-chip', 'aria-pressed': 'false', text: 'Voice: off',
-    on: { click: () => { state.voice = !state.voice; refreshChips(); } },
-  });
-  const playBtn = h('button', { type: 'button', class: 'pv-btn pv-btn-primary', text: 'Play', on: { click: openWarn } });
-  const silentBtn = h('button', { type: 'button', class: 'pv-btn', text: 'Silent preview', on: { click: () => start(false) } });
-  const closeBtn = h('button', { type: 'button', class: 'pv-close', 'aria-label': 'Close preview', text: '×', on: { click: () => close() } });
-
-  // ---- Stage --------------------------------------------------------------
-  const stopBtn = h('button', {
-    type: 'button', class: 'pv-stop', text: 'Stop', hidden: true,
-    on: { click: () => halt('Stopped.') },
-  });
-  const phoneBox = h('div', { class: 'pv-phone-box' }, stopBtn);
-  const capStatus = h('p', { class: 'pv-cap-status' });
-  const capText = h('pre', { class: 'pv-cap-text' });
-  const caption = h('div', { class: 'pv-caption', role: 'status', 'aria-live': 'polite' }, capStatus, capText);
-  const note = h('p', { class: 'pv-note', text: NOTE_TEXT });
-  const stage = h('div', { class: 'pv-stage' }, phoneBox, note, caption);
-
-  // ---- Warning dialog ------------------------------------------------------
-  const tickInput = h('input', { type: 'checkbox', class: 'pv-tick-input' });
-  const cancelBtn = h('button', { type: 'button', class: 'pv-btn', text: 'Cancel', on: { click: closeWarn } });
-  const confirmBtn = h('button', {
-    type: 'button', class: 'pv-btn pv-btn-danger', text: 'Play preview', disabled: true,
-    on: { click: () => { if (!tickInput.checked) return; closeWarn(); start(true); } },
-  });
-  tickInput.addEventListener('change', () => { confirmBtn.disabled = !tickInput.checked; });
-  const warnWrap = h('div', { class: 'pv-warn-wrap', hidden: true },
-    h('div', {
-      class: 'pv-warn', role: 'alertdialog', 'aria-modal': 'true',
-      'aria-labelledby': 'pv-warn-lead', 'aria-describedby': 'pv-warn-body',
-    },
-    h('p', { id: 'pv-warn-lead' }, h('strong', { text: WARN_LEAD })),
-    h('p', { id: 'pv-warn-body', text: WARN_BODY }),
-    h('label', { class: 'pv-tick' }, tickInput, h('span', { text: WARN_TICK })),
-    h('div', { class: 'pv-warn-actions' }, cancelBtn, confirmBtn)));
-
-  const overlay = h('div', {
-    class: 'pv-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pv-title', tabindex: '-1',
+/** Sound per tier and platform. tone: 'siren' | 'chime' | null. voice: read aloud after the tone. */
+const RULES = {
+  android: {
+    default: { tone: 'siren', voice: true },
+    'Informational – All clear alert': { tone: 'chime', voice: true },
   },
-  h('div', { class: 'pv-inner' },
-    h('div', { class: 'pv-head' },
-      h('div', null,
-        h('h2', { id: 'pv-title', class: 'pv-title', text: 'Preview alert' }),
-        h('p', { class: 'pv-sub', text: alert.tier || '' })),
-      closeBtn),
-    h('div', { class: 'pv-controls' },
-      h('div', { class: 'pv-chips', role: 'group', 'aria-label': 'Phone' }, phoneChips),
-      h('div', { class: 'pv-chips', role: 'group', 'aria-label': 'Sound options' }, sirenChip, voiceChip)),
-    h('div', { class: 'pv-actions' }, playBtn, silentBtn),
-    stage),
-  warnWrap);
+  ios: {
+    default: { tone: 'siren', voice: false },
+  },
+};
+const rule = (platform, tier) => RULES[platform][tier] || RULES[platform].default;
 
-  // ---- Mock phone -----------------------------------------------------------
-  const ribbon = () => h('div', { class: 'pv-ribbon', 'aria-hidden': 'true', text: RIBBON_TEXT });
+const WARN_BODY = "A loud siren plays for about 10 seconds, the phone may vibrate, and a voice reads the message aloud. People nearby may think it is a real alert. Don't play it in public, on public transport, or near anyone who could be alarmed. Lower your volume first.";
 
-  function buildPhone() {
-    let phone;
-    let pop;
-    if (state.phone === 'iphone') {
-      pop = h('div', { class: 'pv-pop pv-banner' }, ribbon(),
-        h('div', { class: 'pv-banner-head' },
-          h('span', { class: 'pv-warn-icon', 'aria-hidden': 'true', text: '⚠' }),
-          h('strong', { class: 'pv-banner-title', text: tierCfg.ios_title || alert.tier || '' })),
-        h('div', { class: 'pv-body', text: verbatim }));
-      phone = h('div', { class: 'pv-phone pv-phone-iphone' },
-        h('div', { class: 'pv-screen pv-screen-iphone' }, pop));
-    } else {
-      pop = h('div', { class: 'pv-pop pv-dialog' }, ribbon(),
-        h('div', { class: 'pv-dialog-title', text: androidTitle(alert, state.phone, tierCfg) }),
-        h('div', { class: 'pv-body', text: verbatim }),
-        h('div', { class: 'pv-dialog-actions' }, h('span', { class: 'pv-ok', 'aria-hidden': 'true', text: 'OK' })));
-      phone = h('div', { class: 'pv-phone pv-phone-android' },
-        h('div', { class: 'pv-screen pv-screen-android' }, pop));
-    }
-    phone.classList.add('pv-phone--' + state.phone);
-    popEl = pop;
-    phoneEl = phone;
-    phoneBox.replaceChildren(phone, stopBtn);
+let current = null; // the open preview's close()
+
+function cssOnce() {
+  if (document.querySelector('link[data-pv-css]')) return;
+  document.head.append(h('link', { rel: 'stylesheet', href: new URL('../css/preview.css', import.meta.url).href, 'data-pv-css': '' }));
+}
+
+const myt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const mytDate = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'long', month: 'short', day: 'numeric' });
+const mytDateIos = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', day: 'numeric', month: 'short' });
+
+function androidTitle(alert, config) {
+  const latin = (s) => s && /^[\x20-\x7E–—]+$/.test(s);
+  const hdr = (alert.reports || []).find((r) => !/iphone/i.test(r.device || '') && latin(r.header_as_displayed));
+  return hdr ? hdr.header_as_displayed : config.tiers[alert.tier]?.android_stock_title || alert.tier;
+}
+
+function statusBar(platform) {
+  const time = myt.format(new Date());
+  const icons = h('span', { class: 'pv-sb-icons' },
+    h('span', { class: 'pv-ico-signal' }, h('i'), h('i'), h('i'), h('i')),
+    h('span', { class: 'pv-ico-wifi' }),
+    h('span', { class: 'pv-ico-batt' }, h('i')));
+  return platform === 'ios'
+    ? h('div', { class: 'pv-sb pv-sb--ios' }, h('span', { class: 'pv-sb-carrier', text: 'MY' }), icons)
+    : h('div', { class: 'pv-sb pv-sb--android' }, h('span', { text: time }), icons);
+}
+
+const ribbon = () => h('span', { class: 'pv-notreal', text: 'NOT REAL' });
+
+function iosScreen(alert, config) {
+  const now = new Date();
+  const banner = h('div', { class: 'pv-ios-banner', role: 'group', 'aria-label': 'Mock iPhone alert' },
+    ribbon(),
+    h('span', { class: 'pv-ios-icon', 'aria-hidden': 'true' }),
+    h('div', { class: 'pv-ios-main' },
+      h('div', { class: 'pv-ios-top' }, h('strong', { text: config.tiers[alert.tier]?.ios_title || alert.tier }), h('span', { text: 'now' })),
+      h('div', { class: 'pv-ios-body', text: alert.message.verbatim })));
+  return {
+    screen: h('div', { class: 'pv-screen pv-screen--ios' },
+      h('div', { class: 'pv-island' }),
+      statusBar('ios'),
+      h('div', { class: 'pv-ios-date', text: mytDateIos.format(now) }),
+      h('div', { class: 'pv-ios-clock', text: myt.format(now) }),
+      banner,
+      h('div', { class: 'pv-ios-bottom' }, h('span', { class: 'pv-ios-btn pv-ios-btn--torch' }), h('span', { class: 'pv-ios-btn pv-ios-btn--cam' })),
+      h('div', { class: 'pv-homebar' })),
+    popup: banner,
+  };
+}
+
+function androidScreen(alert, config) {
+  const now = new Date();
+  const dialog = h('div', { class: 'pv-and-dialog', role: 'group', 'aria-label': 'Mock Android alert' },
+    ribbon(),
+    h('div', { class: 'pv-and-head' }, h('span', { class: 'pv-and-icon', 'aria-hidden': 'true' }), h('strong', { text: androidTitle(alert, config) })),
+    h('div', { class: 'pv-and-body', text: alert.message.verbatim }),
+    h('div', { class: 'pv-and-ok', text: 'OK' }));
+  const app = (c) => h('span', { class: 'pv-app', style: `--c:${c}` });
+  return {
+    screen: h('div', { class: 'pv-screen pv-screen--android' },
+      h('div', { class: 'pv-punch' }),
+      statusBar('android'),
+      h('div', { class: 'pv-and-glance' }, h('span', { text: mytDate.format(now) }), h('span', { class: 'pv-and-weather', text: '☁ 31°C' })),
+      h('div', { class: 'pv-and-grid' }, ['#7cb6a8', '#e9a77c', '#8fa8de', '#d7c07a'].map(app)),
+      h('div', { class: 'pv-and-search' }, h('span', { class: 'pv-and-g' }), h('span', { class: 'pv-and-mic' })),
+      h('div', { class: 'pv-and-dock' }, ['#5f9ea0', '#c98a6b', '#7d8fc9', '#9fb36a'].map(app)),
+      h('div', { class: 'pv-homebar pv-homebar--android' }),
+      h('div', { class: 'pv-scrim' }),
+      dialog),
+    popup: dialog,
+  };
+}
+
+export function openPreview(alert, ctx) {
+  if (current) current();
+  cssOnce();
+  const config = ctx.config;
+  let platform = guessBrandSync() === 'iphone' ? 'ios' : 'android';
+  let run = null; // the current playback {ctx, oscs, timers}
+  const prevFocus = document.activeElement;
+
+  const caption = h('p', { class: 'pv-caption', 'aria-live': 'polite' });
+  const what = h('p', { class: 'pv-what' });
+  const phoneWrap = h('div', { class: 'pv-phone-wrap' });
+  const stopBtn = h('button', { type: 'button', class: 'pv-stop', text: 'Stop', hidden: true });
+  const playBtn = h('button', { type: 'button', class: 'pv-btn pv-btn-danger', text: 'Play' });
+  const silentBtn = h('button', { type: 'button', class: 'pv-btn', text: 'Silent preview' });
+  const chips = [['ios', 'iPhone'], ['android', 'Android']].map(([k, label]) =>
+    h('button', { type: 'button', class: 'chip', 'data-k': k, text: label }));
+  let phone, popup;
+
+  function describe() {
+    const r = rule(platform, alert.tier);
+    const tone = r.tone === 'siren' ? 'the alert siren plays for about 9 seconds and the phone vibrates'
+      : r.tone === 'chime' ? 'a notification sound plays' : 'no sound plays';
+    what.textContent = `On ${platform === 'ios' ? 'an iPhone' : 'Android'}, for this alert type ${tone}`
+      + (r.voice ? ', then a voice reads the message aloud (English voice).' : '. iPhones don’t read alerts aloud.');
   }
 
-  function setPressed(el, on) {
-    el.setAttribute('aria-pressed', String(on));
-    el.classList.toggle('is-on', on);
+  function renderPhone() {
+    const built = platform === 'ios' ? iosScreen(alert, config) : androidScreen(alert, config);
+    popup = built.popup;
+    phone = h('div', { class: `pv-phone pv-phone--${platform}` }, built.screen);
+    phoneWrap.replaceChildren(phone, stopBtn);
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.k === platform)));
+    describe();
+    caption.textContent = 'Title on your phone may differ by OS version.';
   }
+  chips.forEach((c) => c.addEventListener('click', () => { if (!run) { platform = c.dataset.k; renderPhone(); } }));
 
-  function refreshChips() {
-    phoneChips.forEach((el, i) => setPressed(el, PHONES[i].key === state.phone));
-    setPressed(sirenChip, state.siren);
-    sirenChip.textContent = 'Siren: ' + (state.siren ? 'on' : 'off');
-    setPressed(voiceChip, state.voice);
-    voiceChip.textContent = 'Voice: ' + (state.voice ? 'on' : 'off');
-  }
+  // ---- Warning dialog (shown on every Play; the tick is never remembered) ----
+  const tick = h('input', { type: 'checkbox', id: 'pv-tick' });
+  const confirmBtn = h('button', { type: 'button', class: 'pv-btn pv-btn-danger', text: 'Play preview', disabled: true });
+  const cancelBtn = h('button', { type: 'button', class: 'pv-btn', text: 'Cancel' });
+  const warn = h('div', { class: 'pv-warn', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'pv-warn-t', hidden: true },
+    h('div', { class: 'pv-warn-box' },
+      h('p', { id: 'pv-warn-t' }, h('strong', { text: 'This will sound like a real emergency alert.' })),
+      h('p', { text: WARN_BODY }),
+      h('label', { class: 'pv-tick' }, tick, " I'm not in a public place and I understand this is only a preview."),
+      h('div', { class: 'pv-warn-actions' }, cancelBtn, confirmBtn)));
+  tick.addEventListener('change', () => { confirmBtn.disabled = !tick.checked; });
+  const openWarn = () => { tick.checked = false; confirmBtn.disabled = true; warn.hidden = false; cancelBtn.focus(); };
+  const closeWarn = () => { warn.hidden = true; playBtn.focus(); };
+  cancelBtn.addEventListener('click', closeWarn);
+  confirmBtn.addEventListener('click', () => { if (!tick.checked) return; warn.hidden = true; start(true); });
+  playBtn.addEventListener('click', openWarn);
+  silentBtn.addEventListener('click', () => start(false));
+  stopBtn.addEventListener('click', () => halt('Stopped.'));
 
-  function setPhone(key) {
-    if (run) return;
-    state.phone = key;
-    state.voice = key !== 'iphone';
-    buildPhone();
-    refreshChips();
-  }
+  // ---- Playback ----
+  const later = (r, ms, fn) => r.timers.push(setTimeout(() => { if (run === r) fn(); }, ms));
 
-  function setPlaying(on) {
-    playBtn.disabled = on;
-    silentBtn.disabled = on;
-    phoneChips.forEach((el) => { el.disabled = on; });
-    sirenChip.disabled = on;
-    voiceChip.disabled = on;
-    stopBtn.hidden = !on;
-    stage.classList.toggle('is-playing', on);
-  }
-
-  function setCaption(status, text = '') {
-    capStatus.textContent = status;
-    capText.textContent = text;
-  }
-
-  // ---- Warning -----------------------------------------------------------
-  function openWarn() {
-    tickInput.checked = false;       // never remembered
-    confirmBtn.disabled = true;
-    warnWrap.hidden = false;
-    cancelBtn.focus();
-  }
-
-  function closeWarn() {
-    warnWrap.hidden = true;
-    playBtn.focus();
-  }
-
-  // ---- Playback ------------------------------------------------------------
-  function later(r, ms, fn) {
-    r.timers.push(setTimeout(() => { if (run === r) fn(); }, ms));
-  }
-
-  function playTone(r) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    let ctx;
-    try { ctx = new Ctx(); } catch { return; }
-    r.ctx = ctx;
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    const gain = ctx.createGain();
+  function playSiren(r) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    const ac = (r.ctx = new C());
+    ac.resume?.().catch(() => {});
+    const gain = ac.createGain();
     gain.gain.value = 0;
-    gain.connect(ctx.destination);
-    const t0 = ctx.currentTime + 0.05;
+    gain.connect(ac.destination);
+    const t0 = ac.currentTime + 0.05;
     let t = t0;
-    for (let i = 0; i < PATTERN.length; i++) {
-      const d = PATTERN[i] / 1000;
-      if (i % 2 === 1) { // odd steps are "on"
+    PATTERN.forEach((ms, i) => {
+      const d = ms / 1000;
+      if (i % 2 === 1) { // odd steps are "on", as in navigator.vibrate patterns
         gain.gain.setValueAtTime(0, t);
         gain.gain.linearRampToValueAtTime(TONE_GAIN, t + RAMP_S);
         gain.gain.setValueAtTime(TONE_GAIN, t + d - RAMP_S);
         gain.gain.linearRampToValueAtTime(0, t + d);
       }
       t += d;
-    }
+    });
     for (const f of TONE_HZ) {
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = f;
-      osc.connect(gain);
-      osc.start(t0);
-      osc.stop(t0 + SIREN_MS / 1000 + 0.1);
-      r.oscs.push(osc);
+      const o = ac.createOscillator();
+      o.type = 'sine'; o.frequency.value = f; o.connect(gain);
+      o.start(t0); o.stop(t0 + SIREN_MS / 1000 + 0.1);
+      r.oscs.push(o);
     }
   }
 
-  /** Resolves true when the browser voice ends (or errors), false if no English voice exists. */
-  function speakBrowser(r, text) {
-    return new Promise((resolve) => {
-      const synth = window.speechSynthesis;
-      if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') return resolve(false);
-      getVoices(synth).then((voices) => {
-        if (run !== r) return resolve(true);
-        const en = voices.filter((v) => /^en/i.test(v.lang || ''));
-        if (!en.length) return resolve(false);
-        const voice = en.find((v) => /^en[-_](GB|US)/i.test(v.lang)) || en[0];
-        const u = new window.SpeechSynthesisUtterance(text);
-        u.lang = 'en-US';
-        u.voice = voice;
-        u.onend = () => resolve(true);
-        u.onerror = () => resolve(true);
-        synth.speak(u);
-        // Safety net for browsers that never fire onend.
-        later(r, readingMs(text) * 3 + 5000, () => resolve(true));
-      });
+  function playChime(r) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    const ac = (r.ctx = new C());
+    ac.resume?.().catch(() => {});
+    [[880, 0], [660, 0.25]].forEach(([f, at]) => {
+      const g = ac.createGain(); g.connect(ac.destination);
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g);
+      const s = ac.currentTime + 0.05 + at;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.2, s + 0.02); g.gain.exponentialRampToValueAtTime(0.001, s + 0.6);
+      o.start(s); o.stop(s + 0.65); r.oscs.push(o);
     });
   }
 
-  async function readAloud(r, sound) {
-    if (run !== r) return;
-    if (sound && !state.voice) return halt('Preview finished.');
-    setCaption('Read aloud', verbatim);
-    if (!sound) return later(r, readingMs(verbatim), () => halt('Preview finished.'));
-
-    const spoke = await speakBrowser(r, verbatim);
-    if (run !== r) return;
-    if (!spoke) {
-      const speakFallback = loadFallbackTTS();
-      if (!speakFallback) return halt(NO_VOICE_TEXT);
-      await speakFallback(verbatim);
-      if (run !== r) return;
-    }
-    halt('Preview finished.');
+  function voices(synth) {
+    return new Promise((res) => {
+      const v = synth.getVoices();
+      if (v.length) return res(v);
+      const done = () => res(synth.getVoices());
+      synth.addEventListener('voiceschanged', done, { once: true });
+      setTimeout(done, 1000);
+    });
   }
 
-  /** Start a playback. sound=false is the silent preview: same timeline and captions, no audio or vibration. */
+  async function speak(r) {
+    const synth = window.speechSynthesis;
+    if (!synth || !window.SpeechSynthesisUtterance) return false;
+    const en = (await voices(synth)).filter((v) => /^en/i.test(v.lang || ''));
+    if (run !== r) return true;
+    if (!en.length) return false;
+    const u = new SpeechSynthesisUtterance(alert.message.verbatim);
+    u.lang = 'en-US';
+    u.voice = en.find((v) => /^en[-_](GB|US)/i.test(v.lang)) || en[0];
+    return new Promise((res) => {
+      u.onend = () => res(true); u.onerror = () => res(true);
+      synth.speak(u);
+      later(r, alert.message.verbatim.length * 90 + 8000, () => res(true));
+    });
+  }
+
   function start(sound) {
     halt();
     const r = { ctx: null, oscs: [], timers: [] };
     run = r;
+    const rl = rule(platform, alert.tier);
     setPlaying(true);
-    const isIphone = state.phone === 'iphone';
-
-    if (sound && state.siren) {
-      playTone(r);
-      if (!isIphone && navigator.vibrate) {
-        try { navigator.vibrate(PATTERN.slice()); } catch { /* unsupported */ }
+    popup.classList.remove('pv-in'); void popup.offsetWidth; popup.classList.add('pv-in');
+    let toneMs = 0;
+    if (rl.tone === 'siren') {
+      toneMs = SIREN_MS;
+      if (sound) {
+        playSiren(r);
+        if (platform === 'android' && navigator.vibrate) { try { navigator.vibrate(PATTERN.slice()); } catch { /* unsupported */ } }
       }
-      if (isIphone && phoneEl) phoneEl.classList.add('pv-shake');
+      phone.classList.add('pv-buzz');
+      caption.textContent = sound ? 'Alert siren playing…' : 'Silent preview: the siren would play now.';
+    } else if (rl.tone === 'chime') {
+      toneMs = 800;
+      if (sound) playChime(r);
+      caption.textContent = sound ? 'Notification sound…' : 'Silent preview: a notification sound would play now.';
     }
-
-    let sirenWait = 0;
-    if (!sound || state.siren) sirenWait = SIREN_MS;
-    if (sound) {
-      setCaption(state.siren ? 'Siren playing' : 'Siren is off');
-    } else {
-      setCaption('Silent preview', 'No sound or vibration.');
-    }
-    later(r, sirenWait, () => readAloud(r, sound));
+    later(r, toneMs, async () => {
+      phone.classList.remove('pv-buzz');
+      if (!rl.voice) return halt('Preview finished.');
+      later(r, SPEECH_PAUSE_MS, async () => {
+        if (!sound) {
+          caption.textContent = 'Silent preview: the phone would now read the message aloud.';
+          return later(r, Math.min(15000, alert.message.verbatim.length * 60), () => halt('Preview finished.'));
+        }
+        caption.textContent = 'Reading the message aloud…';
+        const ok = await speak(r);
+        if (run !== r) return;
+        halt(ok ? 'Preview finished.' : 'No English voice is available in this browser.');
+      });
+    });
   }
 
-  function teardown(r) {
-    r.timers.forEach((id) => clearTimeout(id));
-    r.timers = [];
-    r.oscs.forEach((o) => { try { o.stop(); } catch { /* not started */ } });
-    r.oscs = [];
-    if (r.ctx) {
-      r.ctx.close().catch(() => {});
-      r.ctx = null;
-    }
-    try { navigator.vibrate(0); } catch { /* unsupported */ }
-    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch { /* unsupported */ }
-    if (phoneEl) phoneEl.classList.remove('pv-shake');
-  }
-
-  /** Stop playback if running. msg, when given, is shown as the caption status. */
   function halt(msg) {
     if (!run) return;
-    const r = run;
-    run = null;
-    teardown(r);
+    const r = run; run = null;
+    r.timers.forEach(clearTimeout);
+    r.oscs.forEach((o) => { try { o.stop(); } catch { /* not started */ } });
+    r.ctx?.close().catch(() => {});
+    try { navigator.vibrate?.(0); } catch { /* unsupported */ }
+    try { window.speechSynthesis?.cancel(); } catch { /* unsupported */ }
+    phone?.classList.remove('pv-buzz');
     setPlaying(false);
-    if (msg) setCaption(msg, '');
+    if (msg) caption.textContent = msg;
   }
 
-  // ---- Keyboard, focus and route handling ------------------------------------
-  function trap(e) {
-    const scope = warnWrap.hidden ? overlay : warnWrap.querySelector('.pv-warn');
-    const items = [...scope.querySelectorAll('button, input')]
-      .filter((el) => !el.disabled && !el.closest('[hidden]'));
-    if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    const inside = scope.contains(document.activeElement);
-    if (e.shiftKey && (!inside || document.activeElement === first)) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
-      e.preventDefault();
-      first.focus();
-    }
+  function setPlaying(on) {
+    stopBtn.hidden = !on;
+    playBtn.disabled = silentBtn.disabled = on;
+    chips.forEach((c) => { c.disabled = on; });
+    if (on) stopBtn.focus();
   }
 
-  function onKeydown(e) {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      if (!warnWrap.hidden) return closeWarn();
-      if (run) return halt('Stopped.');
-      return close();
-    }
-    if (e.key === 'Tab') trap(e);
-  }
+  // ---- Overlay ----
+  const closeBtn = h('button', { type: 'button', class: 'pv-close', 'aria-label': 'Close preview', text: '×' });
+  const overlay = h('div', { class: 'pv-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Preview alert', tabindex: '-1' },
+    h('div', { class: 'pv-panel' },
+      h('div', { class: 'pv-head' }, h('div', {}, h('h2', { text: 'Preview alert' }), h('div', { class: 'pv-sub', text: alert.id })), closeBtn),
+      h('div', { class: 'pv-controls' }, h('span', { class: 'pv-group' }, ...chips), h('span', { class: 'pv-group' }, playBtn, silentBtn)),
+      what, phoneWrap, caption),
+    warn);
 
-  const onRouteChange = () => close();
-  const onPageHide = () => halt('Stopped.');
-  const onVisibility = () => { if (document.hidden) halt('Stopped.'); };
+  const onKey = (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    if (!warn.hidden) return closeWarn();
+    if (run) return halt('Stopped.');
+    close();
+  };
+  const onRoute = () => close();
+  const onHide = () => { if (document.visibilityState === 'hidden') halt('Stopped.'); };
 
   function close() {
-    if (closed) return;
-    closed = true;
     halt();
-    document.removeEventListener('keydown', onKeydown);
-    window.removeEventListener('hashchange', onRouteChange);
-    window.removeEventListener('popstate', onRouteChange);
-    window.removeEventListener('pagehide', onPageHide);
-    document.removeEventListener('visibilitychange', onVisibility);
     overlay.remove();
-    document.body.style.overflow = prevOverflow;
-    if (activePreview === api) activePreview = null;
-    if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
-      previouslyFocused.focus({ preventScroll: true });
-    }
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('hashchange', onRoute);
+    window.removeEventListener('popstate', onRoute);
+    window.removeEventListener('pagehide', onRoute);
+    document.removeEventListener('visibilitychange', onHide);
+    document.body.style.overflow = '';
+    current = null;
+    prevFocus?.focus?.();
   }
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay && !run) close(); });
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('hashchange', onRoute);
+  window.addEventListener('popstate', onRoute);
+  window.addEventListener('pagehide', onRoute);
+  document.addEventListener('visibilitychange', onHide);
 
-  const api = { close };
-
-  // ---- Mount ------------------------------------------------------------
-  buildPhone();
-  refreshChips();
-  setPlaying(false);
-  document.body.appendChild(overlay);
+  renderPhone();
+  document.body.append(overlay);
   document.body.style.overflow = 'hidden';
-  document.addEventListener('keydown', onKeydown);
-  window.addEventListener('hashchange', onRouteChange);
-  window.addEventListener('popstate', onRouteChange);
-  window.addEventListener('pagehide', onPageHide);
-  document.addEventListener('visibilitychange', onVisibility);
-  activePreview = api;
   overlay.focus();
+  current = close;
 }
