@@ -1,0 +1,12 @@
+/data/*
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+
+/schema/*
+  Access-Control-Allow-Origin: *
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://tally.so https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; frame-src https://tally.so; connect-src 'self' https://abacus.jasoncameron.dev; img-src 'self' data: https://*.basemaps.cartocdn.com https://unpkg.com; media-src 'self' blob:; worker-src 'self' blob:
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()

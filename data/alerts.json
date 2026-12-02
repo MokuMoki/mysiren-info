@@ -1,0 +1,426 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-02T11:30:00+08:00",
+  "alerts": [
+    {
+      "id": "2026-12-01-sabah-power-all-clear",
+      "tier": "Informational – All clear alert",
+      "issued_at": "2026-12-01T14:00:00+08:00",
+      "time_precision": "minute",
+      "message": {
+        "verbatim": "MySiren. MAKLUMAN PENTING. Sabah Electricity mengesahkan bekalan elektrik di daerah yang terjejas di pantai timur Sabah telah pulih sepenuhnya. Perkhidmatan telekomunikasi dijangka stabil secara berperingkat. Jika gangguan berterusan, hubungi penyedia perkhidmatan anda.___________________MySiren. IMPORTANT NOTICE. Sabah Electricity confirms that power supply in all affected districts on the east coast of Sabah has been fully restored. Telecommunications services are expected to gradually stabilise. If disruptions persist, contact your service provider.",
+        "languages": [
+          "ms",
+          "en"
+        ],
+        "verified": false
+      },
+      "area": {
+        "scope": "districts",
+        "states": [
+          "MY-12"
+        ],
+        "districts": [
+          "Tawau",
+          "Semporna",
+          "Lahad Datu",
+          "Kota Kinabatangan",
+          "Kunak",
+          "Beluran",
+          "Telupid"
+        ],
+        "description": "East coast of Sabah, all affected districts",
+        "confidence": "official"
+      },
+      "status": "ended",
+      "expires_at": null,
+      "ended_at": null,
+      "reason": "Power supply fully restored",
+      "issuer": null,
+      "channel": {
+        "cbs_message_id": null,
+        "ios_setting": null
+      },
+      "related": [
+        {
+          "id": "2026-11-26-sabah-power",
+          "relation": "all_clear_for"
+        }
+      ],
+      "reports": [
+        {
+          "received_at": "2026-12-01T14:00:00+08:00",
+          "device": "Android",
+          "carrier": "Digi",
+          "header_as_displayed": "Informational – All clear alert",
+          "location": null,
+          "evidence": "evidence/2026-12-01-sabah-all-clear-en.png"
+        },
+        {
+          "received_at": "2026-12-01T14:00:00+08:00",
+          "device": "Android (Malay UI)",
+          "carrier": null,
+          "header_as_displayed": "Informasi - Amaran Tamat",
+          "location": null,
+          "evidence": "evidence/2026-12-01-sabah-all-clear-ms.png"
+        }
+      ],
+      "sources": [
+        {
+          "type": "device",
+          "title": "Screenshots from two Android phones"
+        }
+      ],
+      "notes": "Message doesn't list districts; area copied from the 26 Nov alert it clears. Underscore separator count (19) and the dash in the header are transcribed from screenshots; verify on a device. Second phone's receipt time not confirmed."
+    },
+    {
+      "id": "2026-11-29-national-test",
+      "tier": "National Alert",
+      "issued_at": "2026-11-29T10:10:06+08:00",
+      "time_precision": "second",
+      "message": {
+        "verbatim": "MySiren UJIAN. Ini adalah Ujian Sistem Amaran MySiren di seluruh negara pada 29 November 2026. Sila abaikan mesej ini kerana tiada tindakan diperlukan_________________________________ MySiren TEST. This is MySiren?s National Alert Test, conducted on 29 November 2026. Please ignore this message as no action is required.",
+        "languages": [
+          "ms",
+          "en"
+        ],
+        "verified": true,
+        "parts": [
+          {
+            "cbs_message_id": 4370,
+            "language": "en",
+            "verbatim": "MySiren UJIAN. Ini adalah Ujian Sistem Amaran MySiren di seluruh negara pada 29 November 2026. Sila abaikan mesej ini kerana tiada tindakan diperlukan_________________________________ MySiren TEST. This is MySiren?s National Alert Test, conducted on 29 November 2026. Please ignore this message as no action is required.",
+            "received_at": "2026-11-29T10:10:06+08:00"
+          }
+        ]
+      },
+      "area": {
+        "scope": "nationwide",
+        "states": [],
+        "description": "Nationwide",
+        "confidence": "stated"
+      },
+      "status": "ended",
+      "expires_at": null,
+      "ended_at": null,
+      "reason": "Scheduled nationwide test of the National Alert channel",
+      "issuer": null,
+      "channel": {
+        "cbs_message_id": 4370,
+        "ios_setting": null,
+        "serial_number": 18848,
+        "message_code": 154,
+        "update_number": 0,
+        "geographical_scope": "plmn"
+      },
+      "related": [
+        {
+          "id": "2026-11-28-test",
+          "relation": "announces"
+        }
+      ],
+      "reports": [
+        {
+          "received_at": "2026-11-29T10:10:06+08:00",
+          "device": "Android (Google cell broadcast module)",
+          "carrier": null,
+          "header_as_displayed": null,
+          "location": null,
+          "evidence": "evidence/2026-12-02-android-dumpsys.txt"
+        },
+        {
+          "received_at": "2026-11-29T10:10:00+08:00",
+          "device": "Android",
+          "carrier": null,
+          "header_as_displayed": "National alert",
+          "location": null,
+          "evidence": "evidence/2026-11-29-national-android-a.png"
+        },
+        {
+          "received_at": "2026-11-29T10:11:00+08:00",
+          "device": "iPhone",
+          "carrier": null,
+          "header_as_displayed": "National Alert",
+          "location": null,
+          "evidence": "evidence/2026-11-29-national-iphone.png"
+        },
+        {
+          "received_at": "2026-11-29T10:10:00+08:00",
+          "device": "Android",
+          "carrier": null,
+          "header_as_displayed": "Presidential alert",
+          "location": null,
+          "evidence": "evidence/2026-11-29-national-android-b.png"
+        }
+      ],
+      "sources": [
+        {
+          "type": "device",
+          "title": "Screenshots from two Android phones and one iPhone"
+        },
+        {
+          "type": "device",
+          "title": "Copied from Android emergency alert history (exact text)"
+        },
+        {
+          "type": "device",
+          "title": "adb dumpsys of the Android cell broadcast service (channel, serial, exact time)"
+        }
+      ],
+      "notes": "Received 10:10:06 on channel 4370 (Presidential/National level, CMAS message class 0), sent network-wide as one bilingual message. Same text under three headers: 'National alert', 'National Alert' and 'Presidential alert'. Text verified: 33-underscore separator, then a space before 'MySiren TEST'. The '?' in 'MySiren?s' is in the stored text."
+    },
+    {
+      "id": "2026-11-28-test",
+      "tier": "Test Alert",
+      "issued_at": "2026-11-28T16:46:49+08:00",
+      "time_precision": "second",
+      "message": {
+        "verbatim": "UJIAN TEKNIKAL MYSIREN ? Ini merupakan ujian sistem amaran. Ujian amaran di seluruh negara pada 29 November 2026, jam 10.10 pagi, kekal seperti yang dijadualkan. Anda menerima mesej ini kerana telah mengaktifkan tetapan Test Alerts. _____________________MYSIREN TECHNICAL TEST ? This is a system Test Alert. The National Alert on 29 November 2026 at 10.10 am remains as scheduled. You have received this message because you have enabled Test Alerts.",
+        "languages": [
+          "ms",
+          "en"
+        ],
+        "verified": true,
+        "parts": [
+          {
+            "cbs_message_id": 4380,
+            "language": "en",
+            "verbatim": "UJIAN TEKNIKAL MYSIREN ? Ini merupakan ujian sistem amaran. Ujian amaran di seluruh negara pada 29 November 2026, jam 10.10 pagi, kekal seperti yang dijadualkan. Anda menerima mesej ini kerana telah mengaktifkan tetapan Test Alerts. _____________________MYSIREN TECHNICAL TEST ? This is a system Test Alert. The National Alert on 29 November 2026 at 10.10 am remains as scheduled. You have received this message because you have enabled Test Alerts.",
+            "received_at": "2026-11-28T16:46:49+08:00"
+          }
+        ]
+      },
+      "area": {
+        "scope": "unknown",
+        "states": [],
+        "description": "Not stated in the message",
+        "confidence": "unconfirmed"
+      },
+      "status": "ended",
+      "expires_at": null,
+      "ended_at": null,
+      "reason": "System test",
+      "issuer": null,
+      "channel": {
+        "cbs_message_id": 4380,
+        "ios_setting": "Test Alert",
+        "serial_number": 18832,
+        "message_code": 153,
+        "update_number": 0,
+        "geographical_scope": "plmn"
+      },
+      "related": [],
+      "reports": [
+        {
+          "received_at": "2026-11-28T16:46:49+08:00",
+          "device": "Android (Google cell broadcast module)",
+          "carrier": null,
+          "header_as_displayed": null,
+          "location": null,
+          "evidence": "evidence/2026-12-02-android-dumpsys.txt"
+        },
+        {
+          "received_at": "2026-11-28T16:47:00+08:00",
+          "device": "iPhone",
+          "carrier": "Maxis",
+          "header_as_displayed": "Test Alert",
+          "location": null,
+          "evidence": "evidence/2026-11-28-test.jpg"
+        },
+        {
+          "received_at": "2026-11-28T17:14:00+08:00",
+          "device": "Android (Xiaomi)",
+          "carrier": null,
+          "header_as_displayed": "Test alert",
+          "location": null,
+          "evidence": "evidence/2026-11-28-test-xiaomi.png"
+        }
+      ],
+      "sources": [
+        {
+          "type": "device",
+          "title": "Nicholas's iPhone screenshot"
+        },
+        {
+          "type": "device",
+          "title": "Copied from Android emergency alert history (exact text)"
+        },
+        {
+          "type": "device",
+          "title": "adb dumpsys of the Android cell broadcast service (channel, serial, exact time)"
+        }
+      ],
+      "notes": "Received 16:46:49 on channel 4380 (Required Monthly Test), sent network-wide as one bilingual message. Text verified from Android alert history: a space, then a 21-underscore separator; the '?' characters are in the stored text. A Xiaomi phone showed it as 'Test alert' with 'OK (1/2)' at 17:14, when the screenshot was taken."
+    },
+    {
+      "id": "2026-11-26-test",
+      "tier": "Test Alert",
+      "issued_at": "2026-11-26T18:35:36+08:00",
+      "time_precision": "second",
+      "message": {
+        "verbatim": "This is a test simulation to verify the MySiren system in a specific area. Please ignore this message. No action is required.",
+        "languages": [
+          "en",
+          "ms"
+        ],
+        "verified": true,
+        "parts": [
+          {
+            "cbs_message_id": 4380,
+            "language": "en",
+            "verbatim": "This is a test simulation to verify the MySiren system in a specific area. Please ignore this message. No action is required.",
+            "received_at": "2026-11-26T18:35:36+08:00"
+          },
+          {
+            "cbs_message_id": 4393,
+            "language": "ms",
+            "verbatim": "Ini adalah ujian simulasi sistem MySiren di kawasan tertentu. Sila abaikan mesej ini. Tiada tindakan perlu diambil.",
+            "received_at": "2026-11-26T18:35:37+08:00"
+          }
+        ]
+      },
+      "area": {
+        "scope": "nationwide",
+        "states": [],
+        "description": "Nationwide (sent network-wide; the message says 'a specific area')",
+        "confidence": "observed"
+      },
+      "status": "ended",
+      "expires_at": null,
+      "ended_at": null,
+      "reason": "System test",
+      "issuer": null,
+      "channel": {
+        "cbs_message_id": 4380,
+        "ios_setting": "Test Alert",
+        "serial_number": 18752,
+        "message_code": 148,
+        "update_number": 0,
+        "geographical_scope": "plmn"
+      },
+      "related": [],
+      "reports": [
+        {
+          "received_at": "2026-11-26T18:35:36+08:00",
+          "device": "Android (Google cell broadcast module)",
+          "carrier": null,
+          "header_as_displayed": null,
+          "location": null,
+          "evidence": "evidence/2026-12-02-android-dumpsys.txt"
+        },
+        {
+          "received_at": "2026-11-26T18:37:00+08:00",
+          "device": "Android (Xiaomi)",
+          "carrier": null,
+          "header_as_displayed": "Test alert",
+          "location": null,
+          "evidence": "evidence/2026-11-26-test-xiaomi.png"
+        },
+        {
+          "received_at": "2026-11-26T18:37:00+08:00",
+          "device": "Android",
+          "carrier": null,
+          "header_as_displayed": "测试警报",
+          "location": null,
+          "evidence": "evidence/2026-11-26-test.jpg"
+        },
+        {
+          "received_at": "2026-11-26T18:37:00+08:00",
+          "device": "iPhone",
+          "carrier": null,
+          "header_as_displayed": "Test Alert",
+          "location": null,
+          "evidence": "evidence/2026-11-26-test.jpg"
+        },
+        {
+          "received_at": "2026-11-26T18:37:00+08:00",
+          "device": "iPhone",
+          "carrier": null,
+          "header_as_displayed": "Test Alert",
+          "location": null,
+          "evidence": "evidence/2026-11-26-test.jpg"
+        }
+      ],
+      "sources": [
+        {
+          "type": "device",
+          "title": "Three phones, one photo"
+        },
+        {
+          "type": "device",
+          "title": "Copied from Android emergency alert history (exact text)"
+        },
+        {
+          "type": "device",
+          "title": "adb dumpsys of the Android cell broadcast service (channel, serial, exact time)"
+        }
+      ],
+      "notes": "Received 18:35:36. Sent as two broadcasts with the same serial: English on channel 4380 (Required Monthly Test) and Malay on 4393, its additional-language channel, one second later. That pair is why phones showed 'OK (1/2)'. The serial's scope bits say network-wide (PLMN), which fits it being received nationwide despite the 'specific area' wording."
+    },
+    {
+      "id": "2026-11-26-sabah-power",
+      "tier": "Severe alert",
+      "issued_at": "2026-11-26T14:44:00+08:00",
+      "time_precision": "minute",
+      "message": {
+        "verbatim": "Following a power disruption caused by an incident affecting the power transmission system in East Coast Sabah, the public in Tawau, Semporna, Lahad Datu, Kota Kinabatangan, Kunak, Beluran and Telupid is advised to prioritise personal safety and follow instructions issued by local authorities. The power disruption may also affect telecommunication services in some areas, including phone calls, messaging and internet access. As prolonged power outages may limit the ability to recharge communication devices, the public is advised to conserve mobile phone usage and prioritise it for essential communications and emergencies only. Please follow official channels for the latest updates. Alert message from MCMC, 26 Nov 2026.",
+        "languages": [
+          "en"
+        ],
+        "verified": false
+      },
+      "area": {
+        "scope": "districts",
+        "states": [
+          "MY-12"
+        ],
+        "districts": [
+          "Tawau",
+          "Semporna",
+          "Lahad Datu",
+          "Kota Kinabatangan",
+          "Kunak",
+          "Beluran",
+          "Telupid"
+        ],
+        "description": "East coast of Sabah: Tawau, Semporna, Lahad Datu, Kota Kinabatangan, Kunak, Beluran, Telupid",
+        "confidence": "stated"
+      },
+      "status": "ended",
+      "expires_at": null,
+      "ended_at": "2026-12-01T14:00:00+08:00",
+      "reason": "Power transmission incident, east coast Sabah",
+      "issuer": "MCMC",
+      "channel": {
+        "cbs_message_id": null,
+        "ios_setting": null
+      },
+      "related": [],
+      "reports": [
+        {
+          "received_at": "2026-11-26T14:44:00+08:00",
+          "device": "Android",
+          "carrier": "U Mobile / Digi (dual SIM)",
+          "header_as_displayed": "Severe alert",
+          "location": null,
+          "evidence": "evidence/2026-11-26-sabah-power-en.png"
+        },
+        {
+          "received_at": "2026-11-26T14:44:00+08:00",
+          "device": "Android (Malay UI)",
+          "carrier": null,
+          "header_as_displayed": "Isyarat kecemasan: Teruk",
+          "location": null,
+          "evidence": "evidence/2026-11-26-sabah-power-ms.png"
+        }
+      ],
+      "sources": [
+        {
+          "type": "device",
+          "title": "Screenshots from two Android phones"
+        }
+      ],
+      "notes": "Hyphens like 'telecommunic-ation' in the screenshot are line-wrap hyphenation, not part of the text. The Malay-UI phone showed 'OK (1/2)', so a second message may have been queued; check whether a Malay version was broadcast separately. Second phone's receipt time not confirmed."
+    }
+  ]
+}

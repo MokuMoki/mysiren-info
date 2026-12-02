@@ -1,0 +1,6 @@
+# Uncropped screenshots: never commit. Crop into evidence/ first.
+evidence/raw/
+.DS_Store
+Thumbs.db
+node_modules/
+.wrangler/

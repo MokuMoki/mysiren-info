@@ -1,0 +1,113 @@
+{
+  "site_name": "mySiren Info",
+  "domain": "mysiren.mokumoki.dev",
+  "pages_project": "mysiren-info",
+  "timezone": "Asia/Kuala_Lumpur",
+  "data_url": "/data/alerts.json",
+  "tally": {
+    "screenshot_form_id": "gbMMEP",
+    "adb_form_id": "Kpl6Q8",
+    "embed_params": "alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1",
+    "hidden_fields": [
+      "alert_id",
+      "page_url"
+    ]
+  },
+  "abacus": {
+    "base_url": "https://abacus.jasoncameron.dev",
+    "namespace": "mysiren.mokumoki.dev",
+    "key_format": "{alert_id}__{state_code}"
+  },
+  "history_page_size": 20,
+  "live_refetch_seconds": 60,
+  "default_expiry_minutes": {
+    "Test Alert": 30,
+    "Exercise Alert": 30,
+    "default": 1440
+  },
+  "tiers": {
+    "National Alert": {
+      "color": "#a94442",
+      "ios_title": "National Alert",
+      "android_stock_title": "Presidential alert",
+      "channels_expected": [
+        4370,
+        4383
+      ]
+    },
+    "Severe alert": {
+      "color": "#d9534f",
+      "ios_title": "Emergency Alert",
+      "android_stock_title": "Emergency alert: Severe",
+      "channels_expected": [
+        4373,
+        4374,
+        4375,
+        4376,
+        4377,
+        4378,
+        4386,
+        4387,
+        4388,
+        4389,
+        4390,
+        4391
+      ]
+    },
+    "Informational – All clear alert": {
+      "color": "#5cb85c",
+      "ios_title": "Emergency Alert",
+      "android_stock_title": "Public safety message",
+      "channels_expected": [
+        4396,
+        4397
+      ]
+    },
+    "Test Alert": {
+      "color": "#999999",
+      "ios_title": "Test Alert",
+      "android_stock_title": "Required Monthly Test",
+      "channels_expected": [
+        4380,
+        4393
+      ]
+    },
+    "Exercise Alert": {
+      "color": "#337ab7",
+      "ios_title": "Exercise Alert",
+      "android_stock_title": "Emergency alert (exercise)",
+      "channels_expected": [
+        4381,
+        4394
+      ]
+    },
+    "AMBER Alert": {
+      "color": "#f0ad4e",
+      "ios_title": "AMBER Alert",
+      "android_stock_title": "Child abduction (Amber alert)",
+      "channels_expected": [
+        4379,
+        4392
+      ]
+    }
+  },
+  "states": {
+    "MY-01": "Johor",
+    "MY-02": "Kedah",
+    "MY-03": "Kelantan",
+    "MY-04": "Melaka",
+    "MY-05": "Negeri Sembilan",
+    "MY-06": "Pahang",
+    "MY-07": "Pulau Pinang",
+    "MY-08": "Perak",
+    "MY-09": "Perlis",
+    "MY-10": "Selangor",
+    "MY-11": "Terengganu",
+    "MY-12": "Sabah",
+    "MY-13": "Sarawak",
+    "MY-14": "WP Kuala Lumpur",
+    "MY-15": "WP Labuan",
+    "MY-16": "WP Putrajaya"
+  },
+  "tiers_comment": "channels_expected come from 3GPP TS 23.041. Confirmed in Malaysia by adb (2 Dec 2026): 4370, 4380, 4393. The rest are by title only."
+}

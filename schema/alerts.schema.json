@@ -1,0 +1,478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mysiren.mokumoki.dev/schema/alerts.schema.json",
+  "title": "mySiren Info alert log",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated_at",
+    "alerts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this file was last edited, ISO 8601 with +08:00."
+    },
+    "alerts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/alert"
+      }
+    }
+  },
+  "$defs": {
+    "stateCode": {
+      "description": "ISO 3166-2:MY. 01 Johor, 02 Kedah, 03 Kelantan, 04 Melaka, 05 Negeri Sembilan, 06 Pahang, 07 Pulau Pinang, 08 Perak, 09 Perlis, 10 Selangor, 11 Terengganu, 12 Sabah, 13 Sarawak, 14 WP Kuala Lumpur, 15 WP Labuan, 16 WP Putrajaya",
+      "enum": [
+        "MY-01",
+        "MY-02",
+        "MY-03",
+        "MY-04",
+        "MY-05",
+        "MY-06",
+        "MY-07",
+        "MY-08",
+        "MY-09",
+        "MY-10",
+        "MY-11",
+        "MY-12",
+        "MY-13",
+        "MY-14",
+        "MY-15",
+        "MY-16"
+      ]
+    },
+    "alert": {
+      "type": "object",
+      "required": [
+        "id",
+        "tier",
+        "issued_at",
+        "time_precision",
+        "message",
+        "area",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$",
+          "description": "Stable slug, e.g. 2026-11-28-test. Used in the URL."
+        },
+        "tier": {
+          "enum": [
+            "National Alert",
+            "Severe alert",
+            "Informational – All clear alert",
+            "Test Alert",
+            "Exercise Alert",
+            "AMBER Alert"
+          ],
+          "description": "Official name only: the English header a phone showed on first official sighting. Extend only when a new name appears officially."
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Earliest known receipt time, +08:00."
+        },
+        "time_precision": {
+          "enum": [
+            "second",
+            "exact",
+            "minute",
+            "approx",
+            "date_only"
+          ],
+          "description": "approx shows a ~ prefix; date_only hides the time."
+        },
+        "message": {
+          "type": "object",
+          "required": [
+            "verbatim"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "verbatim": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Exact text as received, line breaks kept as \\n. Never corrected."
+            },
+            "languages": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "ms",
+                  "en",
+                  "zh",
+                  "ta"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "verified": {
+              "type": "boolean",
+              "default": false,
+              "description": "true once checked character by character against a device or official copy."
+            },
+            "parts": {
+              "type": "array",
+              "description": "Each broadcast that carried this alert, e.g. the main channel plus its additional-language channel (4370+13 etc.).",
+              "items": {
+                "type": "object",
+                "required": [
+                  "language",
+                  "verbatim"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "cbs_message_id": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "verbatim": {
+                    "type": "string"
+                  },
+                  "received_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "area": {
+          "type": "object",
+          "required": [
+            "scope",
+            "states",
+            "description"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "scope": {
+              "enum": [
+                "nationwide",
+                "states",
+                "districts",
+                "local",
+                "unknown"
+              ]
+            },
+            "states": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/stateCode"
+              },
+              "uniqueItems": true,
+              "description": "Empty array with scope nationwide means all 16."
+            },
+            "districts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "description": {
+              "type": "string",
+              "description": "Human text shown on the page, e.g. 'Sabah, statewide'."
+            },
+            "geometry": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Optional GeoJSON Polygon or MultiPolygon for a known target area."
+            },
+            "confidence": {
+              "enum": [
+                "stated",
+                "official",
+                "observed",
+                "unconfirmed"
+              ],
+              "default": "stated",
+              "description": "stated = named in the message; official = from an official source; observed = inferred from where it was received; unconfirmed = a guess. The map draws 'unconfirmed' with a dashed outline and lighter fill."
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "active",
+            "ended"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Required when status is active. The live map hides after this time."
+        },
+        "ended_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Short cause in plain words, e.g. 'Electricity supply disruption'."
+        },
+        "issuer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Agency named in the message or by official source, e.g. NADMA, MCMC."
+        },
+        "channel": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cbs_message_id": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 65535,
+              "description": "3GPP TS 23.041 Message Identifier, if known (needs Android or SDR)."
+            },
+            "ios_setting": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "iOS Government Alerts toggle that controls it, e.g. 'Test Alert'."
+            },
+            "serial_number": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 65535,
+              "description": "3GPP TS 23.041 serial number (16 bits): geographical scope (2) + message code (10) + update number (4)."
+            },
+            "message_code": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1023
+            },
+            "update_number": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 15
+            },
+            "geographical_scope": {
+              "enum": [
+                "cell_immediate",
+                "plmn",
+                "location_area",
+                "cell_normal",
+                null
+              ],
+              "description": "From the serial number's top 2 bits: 0 cell (immediate), 1 whole network (PLMN), 2 location/tracking area, 3 cell (normal)."
+            }
+          }
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "relation"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "relation": {
+                "enum": [
+                  "update_of",
+                  "cancels",
+                  "all_clear_for",
+                  "announces",
+                  "test_for"
+                ]
+              }
+            }
+          }
+        },
+        "reports": {
+          "type": "array",
+          "description": "Each device sighting. Gives the 'received where' pins.",
+          "items": {
+            "type": "object",
+            "required": [
+              "received_at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "received_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "device": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "e.g. 'iPhone', 'Android (Xiaomi)'."
+              },
+              "carrier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "e.g. 'Maxis', 'CelcomDigi', 'U Mobile'."
+              },
+              "header_as_displayed": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Header exactly as the phone showed it, any language."
+              },
+              "location": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "lat",
+                  "lng"
+                ],
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 7.5
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": 99.5,
+                    "maximum": 119.5
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "Coarse place name. Round coordinates to 2 decimals (~1 km) for privacy."
+                  }
+                }
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Repo path to a redacted screenshot, e.g. evidence/2026-11-28-test.jpg."
+              }
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "device",
+                  "official",
+                  "news",
+                  "social"
+                ]
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "active"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "expires_at"
+            ],
+            "properties": {
+              "expires_at": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "area": {
+                "properties": {
+                  "scope": {
+                    "const": "states"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "area": {
+                "properties": {
+                  "states": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

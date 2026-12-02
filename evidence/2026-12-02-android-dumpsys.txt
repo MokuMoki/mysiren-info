@@ -1,0 +1,42 @@
+PS C:\Users\MokuMoki> adb shell dumpsys activity service com.android.cellbroadcastservice
+SERVICE com.google.android.cellbroadcastservice/com.android.cellbroadcastservice.DefaultCellBroadcastService 189ea6a pid=8414 user=0
+  Client:
+    DefaultCellBroadcastService:
+      defaultCBRPackageName=com.google.android.cellbroadcastreceiver
+    GsmCellBroadcastHandler:
+      mAreaInfos=:{}
+      mSmsCbPageMap=:{}
+    CellBroadcastHandler:
+    2026-11-26T18:35:36.657117 - Dispatching emergency SMS CB, SmsCbMessage is: SmsCbMessage{geographicalScope=1, serialNumber=18752, location=SmsCbLocation:[...], serviceCategory=4380, language=en, body=This is a test simulation to verify the MySiren system in a specific area. Please ignore this message. No action is required., priority=3, SmsCbCmasInfo{messageClass=4, category=-1, responseType=-1, severity=-1, urgency=-1, certainty=-1}, maximumWaitingTime=255, received time=1795689336640, slotIndex = 0, geo=null}
+    2026-11-26T18:35:36.657983 - intent=Intent { act=android.provider.action.SMS_EMERGENCY_CB_RECEIVED flg=0x10000000 pkg=com.google.android.cellbroadcastreceiver (has extras) } package=com.google.android.cellbroadcastreceiver
+    2026-11-26T18:35:37.283637 - Dispatching emergency SMS CB, SmsCbMessage is: SmsCbMessage{geographicalScope=1, serialNumber=18752, location=SmsCbLocation:[...], serviceCategory=4393, language=ms, body=Ini adalah ujian simulasi sistem MySiren di kawasan tertentu. Sila abaikan mesej ini. Tiada tindakan perlu diambil., priority=3, SmsCbCmasInfo{messageClass=4, category=-1, responseType=-1, severity=-1, urgency=-1, certainty=-1}, maximumWaitingTime=255, received time=1795689337275, slotIndex = 0, geo=null}
+    2026-11-26T18:35:37.284167 - intent=Intent { act=android.provider.action.SMS_EMERGENCY_CB_RECEIVED flg=0x10000000 pkg=com.google.android.cellbroadcastreceiver (has extras) } package=com.google.android.cellbroadcastreceiver
+    2026-11-28T16:46:49.605717 - Dispatching emergency SMS CB, SmsCbMessage is: SmsCbMessage{geographicalScope=1, serialNumber=18832, location=SmsCbLocation:[...], serviceCategory=4380, language=en, body=UJIAN TEKNIKAL MYSIREN ? Ini merupakan ujian sistem amaran. Ujian amaran di seluruh negara pada 29 November 2026, jam 10.10 pagi, kekal seperti yang dijadualkan. Anda menerima mesej ini kerana telah mengaktifkan tetapan Test Alerts. _____________________MYSIREN TECHNICAL TEST ? This is a system Test Alert. The National Alert on 29 November 2026 at 10.10 am remains as scheduled. You have received this message because you have enabled Test Alerts., priority=3, SmsCbCmasInfo{messageClass=4, category=-1, responseType=-1, severity=-1, urgency=-1, certainty=-1}, maximumWaitingTime=255, received time=1795855609601, slotIndex = 0, geo=null}
+    2026-11-28T16:46:49.606175 - intent=Intent { act=android.provider.action.SMS_EMERGENCY_CB_RECEIVED flg=0x10000000 pkg=com.google.android.cellbroadcastreceiver (has extras) } package=com.google.android.cellbroadcastreceiver
+    2026-11-29T10:10:06.476507 - Dispatching emergency SMS CB, SmsCbMessage is: SmsCbMessage{geographicalScope=1, serialNumber=18848, location=SmsCbLocation:[...], serviceCategory=4370, language=en, body=MySiren UJIAN. Ini adalah Ujian Sistem Amaran MySiren di seluruh negara pada 29 November 2026. Sila abaikan mesej ini kerana tiada tindakan diperlukan_________________________________ MySiren TEST. This is MySiren?s National Alert Test, conducted on 29 November 2026. Please ignore this message as no action is required., priority=3, SmsCbCmasInfo{messageClass=0, category=-1, responseType=-1, severity=-1, urgency=-1, certainty=-1}, maximumWaitingTime=255, received time=1795918206472, slotIndex = 0, geo=null}
+    2026-11-29T10:10:06.476869 - intent=Intent { act=android.provider.action.SMS_EMERGENCY_CB_RECEIVED flg=0x10000000 pkg=com.google.android.cellbroadcastreceiver (has extras) } package=com.google.android.cellbroadcastreceiver
+    GsmCellBroadcastHandler:
+     total records=13
+      rec[0]: time=11-21 18:06:38.088 processed=IdleState org=IdleState dest=<null> what=3(0x3)
+      rec[1]: time=11-26 18:35:36.660 processed=IdleState org=IdleState dest=WaitingState what=1(0x1)
+      rec[2]: time=11-26 18:35:36.759 processed=WaitingState org=WaitingState dest=IdleState what=2(0x2)
+      rec[3]: time=11-26 18:35:37.298 processed=IdleState org=IdleState dest=WaitingState what=1(0x1)
+      rec[4]: time=11-26 18:35:37.342 processed=WaitingState org=WaitingState dest=IdleState what=2(0x2)
+      rec[5]: time=11-26 18:35:39.763 processed=IdleState org=IdleState dest=<null> what=3(0x3)
+      rec[6]: time=11-26 18:35:40.342 processed=IdleState org=IdleState dest=<null> what=3(0x3)
+      rec[7]: time=11-28 16:46:49.607 processed=IdleState org=IdleState dest=WaitingState what=1(0x1)
+      rec[8]: time=11-28 16:46:49.611 processed=WaitingState org=WaitingState dest=IdleState what=2(0x2)
+      rec[9]: time=11-28 16:46:52.612 processed=IdleState org=IdleState dest=<null> what=3(0x3)
+      rec[10]: time=11-29 10:10:06.478 processed=IdleState org=IdleState dest=WaitingState what=1(0x1)
+      rec[11]: time=11-29 10:10:06.480 processed=WaitingState org=WaitingState dest=IdleState what=2(0x2)
+      rec[12]: time=11-29 10:10:09.484 processed=IdleState org=IdleState dest=<null> what=3(0x3)
+     curState=IdleState
+    CellBroadcastHandler:
+    CellBroadcastHandler:
+     total records=1
+      rec[0]: time=11-21 18:06:38.088 processed=IdleState org=IdleState dest=<null> what=3(0x3)
+     curState=IdleState
+    CdmaServiceCategoryProgramHandler:
+     total records=1
+      rec[0]: time=11-21 18:06:38.087 processed=IdleState org=IdleState dest=<null> what=3(0x3)
+     curState=IdleState
