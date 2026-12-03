@@ -72,15 +72,14 @@ export async function detectBrand() {
 const CHAPTERS = {
   // Tab order follows the setup sequence: check the version, update it, then the alerts.
   iphone: [['check', 'Check iOS version'], ['update', 'Update iOS'], ['alerts', 'Check alerts']],
+  samsung: [['check', 'Check Android version'], ['update', 'Update Android'], ['alerts', 'Check alerts']],
   xiaomi: [['check', 'Check Android version'], ['update', 'Update Android'], ['alerts', 'Check alerts']],
   other: [['check', 'Check Android version'], ['update', 'Update Android'], ['alerts', 'Check alerts']],
 };
 // Shown under the phone's name for demos drawn from a generic OS rather than the visitor's own make.
 const DEMO_NOTE = { other: 'Shown on stock Android. Your phone maker may name or place these menus differently. Huawei phones need EMUI 16 or later.' };
-// Menu paths for brands without a demo. Not yet checked on a device.
-const PATHS = {
-  samsung: ['Settings', 'Safety and emergency', 'Wireless emergency alerts'],
-};
+// Menu paths for brands without a demo (none at the moment). Not yet checked on a device.
+const PATHS = {};
 const MODELS = [
   { id: 'm11', label: 'iPhone 11 series or later' },
   { id: 'se', label: 'iPhone SE (2020) or later' },

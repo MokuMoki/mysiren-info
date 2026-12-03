@@ -656,3 +656,204 @@
   .gm-aboot-word.on { animation: none; background-position: 50% 0; }
   .gm-aboot-word, .gm-aprog i { transition: none; }
 }
+
+/* ---------- Samsung Galaxy: One UI 9, light and dark (follows the site's theme) ----------
+   Sizes are the supplied 818 px-wide screenshots × 0.35 (the 286 px Samsung screen). The screenshots came from a
+   Galaxy Z Flip, which is taller than most phones: layouts keep their top and bottom anchors, not its height.
+   No dark screenshots were supplied: the dark colours follow One UI's dark mode in general (unconfirmed).
+   --s-* are One UI colours; --a-* are the Wireless emergency alerts screen, Google's module in Samsung's colours. */
+.gm--samsung {
+  --s-bg: #f0f1f5; --s-card: #fcfcfd; --s-on: #111; --s-sub: #6b6b6b; --s-line: #e3e4e8; --s-navy: #1d4593;
+  --s-press: #e2e3e8; --s-btn: #86acea; --s-btn-on: #fff; --s-btn2: #e3e3e5; --s-page: #fcfcfc; --s-link: #2a5bc0;
+  --s-track: #dce6f8; --s-fill: #7ea5e6; --s-menu: #fff; --s-sheet: #eef0f4; --s-scrim: rgba(0,0,0,.17); --s-note: #8a93a5;
+  --s-glow1: #b4c3f0; --s-glow2: #f2d4c6; --s-hero: #fff;
+  --a-bg: #eff0f4; --a-card: #f7f8fa; --a-on: #1f1f1f; --a-onv: #555a62; --a-pri: #3a78ec; --a-pc: #d4e2fc;
+  --a-allow: #2158c9; --a-swon: #3d7ff5; --a-swoff: #e6e6e8; --a-out: #707072; --a-press: #e2e3e8; --a-back: #e3e4e8;
+  border-radius: 20px;
+}
+:root[data-theme="dark"] .gm--samsung {
+  --s-bg: #000; --s-card: #171717; --s-on: #f2f2f2; --s-sub: #9b9b9b; --s-line: #2b2b2b; --s-navy: #a9c2ff;
+  --s-press: #2a2a2a; --s-btn: #3466c2; --s-btn-on: #fff; --s-btn2: #2c2c2e; --s-page: #000; --s-link: #8fb2ff;
+  --s-track: #23314c; --s-fill: #5d8ae0; --s-menu: #252525; --s-sheet: #232325; --s-scrim: rgba(0,0,0,.55); --s-note: #8f97a8;
+  --s-glow1: #2c3f80; --s-glow2: #5a3a30; --s-hero: #000;
+  --a-bg: #000; --a-card: #171717; --a-on: #eee; --a-onv: #a5a8b0; --a-pri: #78a6ff; --a-pc: #1e3766;
+  --a-allow: #c3d6ff; --a-swon: #3d7ff5; --a-swoff: #3a3a3c; --a-out: #9a9a9e; --a-press: #2a2a2a; --a-back: #2a2a2c;
+}
+.gm--samsung .gm-screen { background: var(--s-bg); color: var(--s-on); font-family: "SamsungOne", "One UI Sans", Roboto, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
+.gm--samsung .gm-status { padding: 2px 17px 0 19px; font-weight: 500; color: var(--s-on); }
+.gm--samsung .gm-screen--dark .gm-status { color: #fff; }
+.gm--samsung .gm-bat-ico .gm-bat-n { color: var(--s-bg); }
+.gm--samsung .gm-screen--dark .gm-bat-ico .gm-bat-n { color: #000; }
+.gm--samsung .gm-homebar { background: var(--s-on); opacity: .45; }
+.gm--samsung .gm-screen--dark .gm-homebar { background: #fff; opacity: .7; }
+.gm--samsung .gm-screen--boot .gm-homebar { opacity: 0; }
+
+/* Pages and cards: rounded cards, rows with inset dividers, round colour icons, no chevrons */
+.gm-spage { background: var(--s-bg); color: var(--s-on); }
+.gm-spage .gm-scroll { padding: 0 8px; }
+.gm-sgroup { background: var(--s-card); border-radius: 17px; margin: 0 0 14px; overflow: hidden; }
+.gm-srow, .gm-srow.gm-row--plain { padding-left: 13px; min-height: 38px; }
+.gm-srow .gm-row-main, .gm-srow + .gm-srow .gm-row-main { box-shadow: none; min-height: 38px; padding: 8px 12px 8px 0; }
+.gm-srow + .gm-srow::before { content: ''; position: absolute; top: 0; left: 12px; right: 12px; height: 1px; background: var(--s-line); }
+.gm-sico { width: 20px; height: 20px; border-radius: 50%; box-shadow: none; }
+.gm-sico svg { width: 12.5px; height: 12.5px; }
+.gm-sico + .gm-row-main { margin-left: 10px; }
+.gm-srow .gm-row-label { font-size: 12.5px; white-space: normal; line-height: 1.25; }
+.gm-srow .gm-row-sub { font-size: 9.5px; color: var(--s-sub); margin-top: 2px; }
+.gm--samsung .gm-row.gm-pressed { background: var(--s-press); }
+
+/* Settings: a tall header with the title, the account card, and the floating search pill */
+.gm-slarge { font-size: 22px; font-weight: 700; color: var(--s-navy); text-align: center; margin: 0; height: 205px; padding-top: 98px; box-sizing: border-box; }
+.gm-sacct { display: flex; align-items: center; justify-content: space-between; height: 62px; padding: 0 9px 0 15px; }
+.gm-sacct div { display: flex; flex-direction: column; gap: 5px; }
+.gm-sacct b { font-size: 13px; font-weight: 600; }
+.gm-sacct span { font-size: 9.5px; color: var(--s-sub); }
+.gm-sacct i { width: 48px; height: 48px; border-radius: 50%; background: #c9ccd3; }
+:root[data-theme="dark"] .gm--samsung .gm-sacct i { background: #3a3b3f; }
+.gm-sbottom-space { height: 74px; }
+.gm-ssearchpill { position: absolute; left: 52px; width: 182px; bottom: 19px; height: 38px; z-index: 20; border-radius: 19px; background: var(--s-card); color: var(--s-sub); box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 3px 10px rgba(0,0,0,.12); display: flex; align-items: center; gap: 9px; padding: 0 14px; box-sizing: border-box; font-size: 13px; }
+:root[data-theme="dark"] .gm--samsung .gm-ssearchpill { background: #2a2a2c; box-shadow: 0 3px 10px rgba(0,0,0,.5); }
+.gm-sset::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 40px; z-index: 15; pointer-events: none; background: linear-gradient(var(--s-bg) 55%, transparent); }
+.gm-ssearchpill span { flex: 1; }
+.gm-ssearchpill svg { width: 16px; height: 16px; }
+.gm-ssearchpill svg:last-child { color: var(--s-on); }
+
+/* Short pages: the title stays in the top bar beside a thin back arrow */
+.gm-sbar-space { height: 73px; }
+.gm-sbar { position: absolute; top: 0; left: 0; right: 0; height: 68px; z-index: 20; pointer-events: none; display: flex; align-items: center; padding: 26px 0 0 45px; box-sizing: border-box; }
+.gm-sbar::before { content: ''; position: absolute; inset: 0; background: var(--s-bg); opacity: 0; transition: opacity .2s; }
+.gm-sbar.gm-bar--solid::before { opacity: 1; }
+.gm-sbar-title { position: relative; font-size: 14px; font-weight: 600; color: var(--s-navy); }
+.gm-sback { position: absolute; width: 18px; height: 18px; color: var(--s-navy); }
+.gm-sbar .gm-sback { left: 18px; top: 42px; z-index: 1; }
+.gm-sdots { width: 18px; height: 18px; color: var(--s-navy); display: block; }
+
+/* Software update: "One UI 9.0" over a soft glow; the ⋮ menu and the Software information sheet */
+.gm-sswu { background: var(--s-page); }
+.gm-sglow { position: absolute; left: 50%; top: 48%; width: 230px; height: 230px; margin: -115px 0 0 -115px; border-radius: 50%; filter: blur(14px);
+  background: radial-gradient(circle at 58% 34%, var(--s-glow1) 0, transparent 58%), radial-gradient(circle at 38% 70%, var(--s-glow2) 0, transparent 58%); }
+.gm-sswu-top .gm-sback { left: 18px; top: 42px; }
+.gm-sdots-btn { position: absolute; right: 15px; top: 37px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.gm-sdots-btn.gm-pressed { background: var(--s-press); }
+.gm-sswu-mid { position: absolute; left: 0; right: 0; top: 48%; transform: translateY(-50%); display: flex; justify-content: center; }
+.gm-smark { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 4px 10px; }
+.gm-sword { font-size: 29px; font-weight: 700; letter-spacing: -.015em; color: var(--s-navy); line-height: 1.1; }
+.gm-ssub { font-size: 11.5px; color: var(--s-sub); }
+.gm-ssub[hidden] { display: none; }
+.gm-sbtn { position: absolute; left: 50%; width: 171px; margin-left: -85.5px; bottom: 44px; height: 38px; z-index: 5; border-radius: 19px; background: var(--s-btn); color: var(--s-btn-on); font-size: 12.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.gm-sbtn[hidden] { display: none; }
+.gm-sbtn.gm-pressed { filter: brightness(.88); }
+.gm-sbtn--grey { background: var(--s-btn2); color: var(--s-on); }
+.gm-smenu { position: absolute; top: 28px; right: 7px; width: 146px; z-index: 30; border-radius: 15px; background: var(--s-menu); box-shadow: 0 0 0 .5px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.14); padding: 5px 0 4px; display: flex; flex-direction: column; }
+.gm-smenu[hidden] { display: none; }
+.gm-smenu span { height: 32px; display: flex; align-items: center; padding: 0 14px; font-size: 11.5px; white-space: nowrap; border-radius: 10px; margin: 0 4px; }
+.gm-smenu span.gm-pressed { background: var(--s-press); }
+.gm-ssheet-wrap { position: absolute; inset: 0; z-index: 30; background: var(--s-scrim); }
+.gm-ssheet-wrap[hidden] { display: none; }
+.gm-ssheet { position: absolute; left: 8px; right: 8px; bottom: 18px; border-radius: 18px; background: var(--s-sheet); padding: 19px 18px 13px; display: flex; flex-direction: column; }
+.gm-ssheet b { font-size: 12.5px; font-weight: 600; margin-bottom: 10px; }
+.gm-ssheet ul { list-style: none; margin: 0; padding: 0 0 0 3px; font-size: 11px; line-height: 1.55; }
+.gm-ssheet ul span { display: inline-block; padding: 0 3px; margin: 0 -3px; border-radius: 4px; }
+.gm-ssheet-ok { align-self: center; font-size: 12.5px; font-weight: 500; padding: 10px 30px 2px; }
+
+/* The update: artwork, notes, then the progress bar or the install buttons */
+.gm-supd { background: var(--s-page); }
+.gm-supd .gm-scroll { padding: 0; }
+.gm-shero { position: relative; height: 230px; overflow: hidden; transition: height .5s cubic-bezier(.3,.7,.2,1);
+  background: radial-gradient(60% 70% at 0% 45%, #f2c8ad, transparent 70%), radial-gradient(60% 70% at 100% 40%, #b8c9f1, transparent 70%), linear-gradient(100deg, #efd8cb, #dcd6e6 50%, #c4d0ef); }
+.gm-shero--short { height: 205px; }
+.gm-shero i { position: absolute; left: 30%; top: 27px; width: 174px; height: 174px; border-radius: 50%;
+  background: radial-gradient(circle at 18% 32%, #f39a5c 0, #eec0a6 26%, #dcdcec 50%, #b4c9f2 72%, #7aa3ef 100%); opacity: .95; }
+:root[data-theme="dark"] .gm--samsung .gm-shero { background: radial-gradient(60% 70% at 0% 45%, #5b3a2a, transparent 70%), radial-gradient(60% 70% at 100% 40%, #233a6e, transparent 70%), linear-gradient(100deg, #2e221e, #26232e 50%, #1d2740); }
+:root[data-theme="dark"] .gm--samsung .gm-shero i { background: radial-gradient(circle at 18% 32%, #b4602e 0, #7a5546 26%, #4d4f66 50%, #34528f 72%, #2f5fc4 100%); }
+.gm-shero-btn { position: absolute; top: 32px; left: 9px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.88); z-index: 6; }
+.gm-shero-btn .gm-sback { left: 9px; top: 9px; }
+.gm-shero-btn .gm-sdots { position: absolute; left: 9px; top: 9px; }
+.gm-shero-btn--r { left: auto; right: 9px; }
+:root[data-theme="dark"] .gm--samsung .gm-shero-btn { background: rgba(40,40,42,.88); }
+.gm-supd-top { position: absolute; top: 0; left: 0; right: 0; height: 76px; z-index: 4; background: var(--s-page); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.gm-supd-top.on { opacity: 1; }
+.gm-supd-body { padding: 18px 20px 0; font-size: 10.5px; line-height: 1.42; }
+.gm-supd-body h2 { font-size: 16px; font-weight: 700; color: var(--s-navy); margin: 0 0 4px; line-height: 1.25; }
+.gm-supd-body p { margin: 0 0 10px; }
+.gm-supd-body .gm-supd-sub { color: var(--s-note); margin-bottom: 14px; }
+.gm-supd-body [hidden] { display: none; }
+.gm-supd-body u { color: var(--s-link); }
+.gm-supd-body hr { border: 0; height: 1px; background: var(--s-line); margin: 12px 0 16px; }
+.gm-supd-body h3 { font-size: 12.5px; font-weight: 600; margin: 0 0 4px; display: flex; align-items: center; gap: 4px; }
+.gm-supd-body h3 svg { width: 14px; height: 14px; }
+.gm-supd-body ul { list-style: none; margin: 0; padding: 0; color: var(--s-sub); }
+.gm-supd-caution { border-top: 1px solid var(--s-line); margin-top: 12px; padding-top: 14px; }
+.gm-supd-caution ul { color: var(--s-on); }
+.gm-supd-space { height: 130px; }
+.gm-supd-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 5; background: var(--s-page); }
+.gm-supd-foot[hidden] { display: none; }
+.gm-sprog { position: absolute; left: 19px; right: 19px; top: 14px; height: 3px; border-radius: 2px; background: var(--s-track); overflow: hidden; }
+.gm-sprog i { display: block; height: 100%; width: 0; background: var(--s-fill); }
+.gm-sprog-row { position: absolute; left: 22px; right: 22px; top: 29px; display: flex; justify-content: space-between; font-size: 11px; }
+.gm-supd-foot .gm-sbtn { bottom: 26px; }
+.gm-supd-foot--ready { height: 80px; }
+.gm-supd-foot--ready .gm-sbtn { width: auto; margin: 0; left: 8px; right: calc(50% + 4px); }
+.gm-supd-foot--ready .gm-sbtn + .gm-sbtn { left: calc(50% + 4px); right: 8px; }
+
+/* Restart: the name fades in on black */
+.gm-sboot { background: #000; }
+.gm-sboot-word { color: #fff; font-size: 21px; font-weight: 700; letter-spacing: .02em; opacity: 0; transition: opacity .8s; }
+.gm-sboot-word.on { opacity: 1; }
+
+/* Home: a plain gradient wallpaper, weather and clock widgets, two rows of apps, search bar, dock */
+.gm-shome { padding: 0; color: #fff; background: radial-gradient(70% 40% at 15% 20%, rgba(244,196,186,.9), transparent 70%), radial-gradient(70% 45% at 90% 60%, rgba(150,170,236,.9), transparent 70%), linear-gradient(170deg, #c98fae, #9a8ccf 50%, #6176c4); }
+:root[data-theme="dark"] .gm--samsung .gm-shome { background: radial-gradient(70% 40% at 15% 20%, rgba(120,70,86,.85), transparent 70%), radial-gradient(70% 45% at 90% 60%, rgba(50,64,130,.85), transparent 70%), linear-gradient(170deg, #4a2b40, #2f2b52 50%, #18224a); }
+.gm-shome .gm-tile-label { font-size: 9.5px; }
+.gm-swx { position: absolute; left: 31px; top: 72px; display: flex; align-items: center; gap: 8px; text-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.gm-swx-ico svg { width: 34px; height: 34px; display: block; }
+.gm-swx > div { display: flex; flex-direction: column; gap: 2px; }
+.gm-swx b { font-size: 18px; font-weight: 600; line-height: 1; }
+.gm-swx-place { display: inline-flex; align-items: center; gap: 2px; font-size: 10px; opacity: .92; }
+.gm-swx-place svg { width: 10px; height: 10px; }
+.gm-sclock { position: absolute; right: 39px; top: 66px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.gm-sclock b { font-size: 22px; font-weight: 600; line-height: 1; }
+.gm-sclock span { font-size: 10.5px; }
+.gm-sgrid, .gm-sdock { position: absolute; left: 11px; right: 10px; display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; }
+.gm-sgrid { bottom: 166px; row-gap: 16px; }
+.gm-sdock { bottom: 30px; }
+.gm-sapp { width: 49px; height: 49px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.12); }
+.gm-sapp .gm-app-g { width: 32px; height: 32px; }
+.gm-sapp--wx { background: linear-gradient(160deg, #2fb5f5, #1c84e8); }
+.gm-sapp--set { background: #23262c; }
+.gm-sapp--cam { background: #d3d5da; }
+.gm-scal { justify-content: flex-start; }
+.gm-scal i { width: 100%; height: 15px; background: #11a08f; color: #fff; font-style: normal; font-size: 8.5px; font-weight: 600; text-transform: uppercase; display: flex; align-items: center; justify-content: center; flex: none; }
+.gm-scal b { flex: 1; display: flex; align-items: center; color: #1c1c1e; font-size: 20px; font-weight: 600; }
+.gm-ssearch { position: absolute; left: 18px; right: 18px; bottom: 106px; height: 38px; border-radius: 19px; background: rgba(90,90,100,.42); color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 15px; box-sizing: border-box; }
+.gm-ssearch span { flex: 1; }
+.gm-ssearch svg { width: 17px; height: 17px; }
+.gm-tile.gm-pressed .gm-sapp { filter: brightness(.8); }
+
+/* Wireless emergency alerts on Samsung: the title stays in the bar, rows sit in cards, One UI switches */
+.gm-swea .gm-scroll { padding: 0 8px; }
+.gm-swea .gm-sbar-space { height: 80px; }
+.gm-sweabar { position: absolute; top: 0; left: 0; right: 0; height: 74px; z-index: 20; pointer-events: none; display: flex; align-items: center; padding: 30px 0 0 63px; box-sizing: border-box; background: var(--a-bg); }
+.gm-sweabar .gm-bar-title { font-size: 15px; font-weight: 400; color: var(--a-on); opacity: 1; }
+.gm-swea .gm-aback { left: 18px; bottom: auto; top: 28px; width: 30px; height: 30px; background: var(--a-back); }
+.gm-swea .gm-aback svg { width: 15px; height: 15px; }
+.gm-swea .gm-mallow { height: auto; min-height: 53px; box-sizing: border-box; border-radius: 27px; margin: 0 4px; padding: 8px 14px 8px 22px; gap: 10px; color: var(--a-allow); }
+.gm-swea .gm-mallow .gm-mrow-label, .gm-swea .gm-mallow .gm-mrow-sub { color: var(--a-allow); }
+.gm-swea .gm-mallow .gm-mrow-label { font-size: 12.5px; }
+.gm-swea .gm-mallow > div { display: flex; flex-direction: column; gap: 1px; }
+.gm-swea .gm-mhead { font-size: 10.5px; margin: 34px 10px 9px; }
+.gm-swea .gm-mhead + .gm-mcard { margin-top: 0; }
+.gm-mcard { display: flex; flex-direction: column; gap: 1.5px; margin: 0 4px; border-radius: 14px; overflow: hidden; }
+.gm-mcard > div[data-k] { display: flex; flex-direction: column; gap: 1.5px; }
+.gm-swea .gm-mrow { background: var(--a-card); min-height: 54px; box-sizing: border-box; padding: 9px 12px; }
+.gm-swea .gm-mrow-label { font-size: 12.5px; }
+.gm-swea .gm-mrow-sub { font-size: 10px; margin-top: 1px; }
+.gm-swea .gm-msw { width: 38px; height: 24px; border-radius: 12px; border: 0; background: var(--a-swon); }
+.gm-swea .gm-msw::after { top: 2.5px; left: auto; right: 2.5px; width: 19px; height: 19px; transform: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-7.6' fill='none' stroke='%233d7ff5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+.gm-swea .gm-msw:not(.gm-on) { background: var(--a-swoff); box-shadow: inset 0 0 0 1.5px var(--a-out); }
+.gm-swea .gm-msw:not(.gm-on)::after { right: auto; left: 4px; top: 4px; width: 16px; height: 16px; background: var(--a-out) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 8l8 8M16 8l-8 8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 11px no-repeat; }
+.gm-swea .gm-mrow + .gm-mhead { margin-top: 34px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-sboot-word, .gm-shero { transition: none; }
+}

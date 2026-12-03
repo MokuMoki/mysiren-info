@@ -13,7 +13,7 @@ See **`docs/MOCKUP-STANDARD.md`**: how to set the phone up, which screenshots to
 The mockup is a drawing, never the screenshot itself. Before drawing anything, remove whatever is personal or specific to the owner's phone:
 
 - **Apps:** draw only apps that ship with the phone (Settings, Phone, Messages, Camera, Gallery, Clock, Calendar, Weather, the store, the browser). Replace third-party apps (banking, chat, games, work) with a generic system app, or a plain coloured tile with a neutral letter.
-- **Names and accounts:** no owner name, Apple ID or Mi or Samsung account, email, phone number or avatar. The account row at the top of Settings becomes a grey circle with the words "Your name" and "Account".
+- **Names and accounts:** no owner name, Apple ID or Mi or Samsung account, email, phone number or avatar. The account row at the top of Settings becomes a grey circle with the words "Your name" and the vendor's account label ("Account", "Samsung account").
 - **Device details:** no device name, IMEI, serial number, Wi-Fi network name, Bluetooth device names or SIM labels. Show "Wi-Fi: On" or "Connected", not the network.
 - **Wallpaper and widgets:** use a plain gradient wallpaper (the iPhone home screen uses a dark one). Widgets show neutral content, never real calendar events, photos, locations or reminders. Every mockup shows live details, and only ones from the visitor's own browser: see "Live details" below.
 - **Status bar:** full signal and Wi-Fi. No real carrier name (the iPhone SE shows the word "Carrier") and no notification icons. Wordmarks such as "Xiaomi HyperOS" are set as text in the system font, never copied as logo artwork.
@@ -50,8 +50,7 @@ The questions are asked **on the phone mockup itself**, as iOS-style list screen
 Which phone do you have?   → Apple (iPhone) / Android (Samsung, Xiaomi and others)
 [Apple]   Which iPhone?    → iPhone 11 series or later / iPhone SE (2020) or later → OS question
                            → iPhone XS or older → "This iPhone can't receive MySiren alerts" + Start over
-[Android] Which brand?     → Xiaomi / Redmi / POCO, Other Android → OS question
-                           → Samsung → static guide (menu path, "Not yet checked on a device") until its mockup is drawn
+[Android] Which brand?     → Samsung, Xiaomi / Redmi / POCO, Other Android → OS question
 Do you know your {OS} version?   (sub: "MySiren alerts need {min} or later.")
   ├─ Yes, {min} or later   (Show me how to check alerts)   → Demo: Check alerts
   ├─ Yes, older than {min} (Show me how to update)         → Demo: Update
@@ -71,7 +70,7 @@ The phone's body changes with the answers (`data-frame` on `.gm-phone`, set by `
 | Android, or Other Android | `android`: generic, centred punch-hole camera |
 | A brand | `samsung`, `xiaomi`: that brand's shape, camera cut-out and rail colour |
 
-The demo and static-guide phones keep the same frame. The static guide starts as `android` and morphs into the brand.
+The demo and static-guide phones keep the same frame. The static guide (for a brand in `PATHS` with no demo; none at the moment) starts as `android` and morphs into the brand.
 
 The three demos are also tabs above the phone, in setup order (Check version · Update · Check alerts), and "Change phone" starts the questions again. The URL becomes `#/guide?brand=<key>` once a demo opens, and that link skips straight to the OS question.
 
@@ -102,9 +101,15 @@ Page builders take `(v, step)`: `v` (`{ se, pct }`) lets one tree serve both iPh
 - Update flow: the blue card and Download update are from the screenshots; on download the wordmark shrinks into the card's corner and the button fills ("Downloading N%"). "Installing N%" and "Restart now" are not from a screenshot. The only source found is one Japanese carrier manual (SoftBank: download and install, then restart now) plus unofficial guides; the English labels and the in-button "Installing N%" are unconfirmed. Replace them with a real capture. The restart shows "Xiaomi HyperOS" as text on black; afterwards the banner shows the new version's notes, with no update offered.
 - Not drawn: the account name, Wi-Fi name, contact count, storage and model (a made-up "Xiaomi phone" and 98.4GB/256GB), the Google services row, and the Google search logo. Folder and app icons are generic.
 
+**Samsung (`SAMSUNG` tree, skin `samsung`, frame `samsung`).** One UI 9.0, drawn from screenshots of a Galaxy Z Flip (One UI 9.0, Android 17, Malaysia, December 2026), light mode only. The Flip's screen is taller than most, so sizes are the 818 px-wide screenshots × 0.35 (the 286 px Samsung screen) and each layout keeps its top and bottom anchors instead of the Flip's height. `--s-*` variables on `.gm--samsung` hold the One UI colours; the alerts page uses `--a-*` in Samsung's colours (`weaContent({ samsung: true })`: the Allow alerts subtitle, rows in cards, One UI switches, and Speak alert message).
+- Paths: Settings → Software update (shows "One UI 9.0") → ⋮ → Software information (a sheet: Android version); Settings → Software update → Check for updates; Settings → Safety and emergency → Wireless emergency alerts.
+- Update flow: Downloading update... (bar, time left, %, Pause) and Update ready to install (Caution notes, Schedule install, Install now) are from the screenshots, and so is "Your software is up to date." afterwards. No update-offered screen is drawn: Samsung's help pages say the download starts by itself once an update is found ("you may need to tap Download now on some devices"), and the caption says so. The boot screen is not from a screenshot: "Samsung Galaxy" as text on black.
+- Dark mode was not supplied: its colours follow One UI's dark mode in general and are unconfirmed.
+- Not drawn: the account name and photo, the wallpaper, third-party apps (Facebook, Messenger, YouTube, Chrome) and the Google logo (search bar and the Google services row), the Flip-only Cover screen row, Developer options, the model-specific build numbers ("Version: F741B…") and the model in the support link. The One UI 9 artwork on the update screen is drawn as plain colour shapes, not the "9".
+
 To add a brand:
 
-1. In `js/guide-mockup.js`, add the brand's tree next to `IPHONE`, `XIAOMI` and `AOSP`: `skin`, `pages` (page builders, built with `h()`, no `innerHTML`), and `demos.check / update / alerts`. Each demo has `title`, `steps` and `end`.
+1. In `js/guide-mockup.js`, add the brand's tree next to `IPHONE`, `SAMSUNG`, `XIAOMI` and `AOSP`: `skin`, `pages` (page builders, built with `h()`, no `innerHTML`), and `demos.check / update / alerts`. Each demo has `title`, `steps` and `end`.
    - A step is `{ page, scroll?, tap?, mark?, action?, flip?, check?, optional?, ms?, say }`. `ms` adds the step's own animation time to how long autoplay waits on it (the iPhone `download` and `restart` actions). `tap` and `mark` name a `data-k` on the page; `action: 'switches'` with `check: [...]` walks the red box down switches that are already on (draw them on). `flip: [...]` still exists and turns switches on one by one (draw them off), but no demo uses it: alerts are on by default. `optional` names the switch that gets the "Optional" tag.
    - `end` is `{ q, note?, link?, options: [{ label, go, at? }], help? }`. `help` is `{ q, items }`: a troubleshooting list under the end, headed by an orange question-mark circle. Each item is text, or `[text, { label, go }]`, where `go` opens that demo. The iPhone's Check alerts demo uses it for "Don't see Government Alerts?".
    - Register the tree in `TREES`.

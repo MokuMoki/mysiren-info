@@ -1,6 +1,6 @@
 # Phone mockups: capture and quality standard
 
-This is the standard for every new brand or OS version in the Guide. Part A covers the screenshots to capture. Part B covers how closely to draw them. The iPhone (iOS 27) and Xiaomi (HyperOS 3) mockups meet it, so compare a new mockup with those two. For the code (trees, steps, page builders), see `docs/GUIDE-MOCKUPS.md`.
+This is the standard for every new brand or OS version in the Guide. Part A covers the screenshots to capture. Part B covers how closely to draw them. The iPhone (iOS 27), Samsung (One UI 9) and Xiaomi (HyperOS 3) mockups meet it, so compare a new mockup with those. For the code (trees, steps, page builders), see `docs/GUIDE-MOCKUPS.md`.
 
 **The bar:** a visitor who owns the phone should recognise every screen at a glance. Each screen must:
 
@@ -99,17 +99,17 @@ Measure and match:
 
 These are the values the existing mockups use:
 
-| Element | iPhone (iOS 27) | Xiaomi (HyperOS 3) | Other Android (Material 3) |
-| --- | --- | --- | --- |
-| Scale | iOS points × 0.71 | screenshot px × 0.311 | by eye, from Material 3 specs (no screenshots) |
-| Large title | 24 px bold, left | 22 px medium, left | 25 px regular, left |
-| Scrolled title | 12.5 px semibold, centred, fading bar | 13.5 px medium, centred, solid bar | 15 px regular, after the back button, solid bar |
-| Back | round button | plain arrow | arrow in a round tile |
-| Groups | inset group, radius 15, dividers | one card per group, radius 15, 9 px apart, no dividers | separate tiles 2 px apart, ends radius 18 |
-| Row height | 32 px | 40 px | 46 px |
-| Settings icon | 21 px, radius 6, coloured | 20 px, radius 6.5, coloured | 30 px tonal circle |
-| Switch | 38 × 22, green | Material (alerts page only) | Material, 36 × 20 |
-| Battery | filled, number inside | outlined, % beside it | filled, number inside |
+| Element | iPhone (iOS 27) | Samsung (One UI 9) | Xiaomi (HyperOS 3) | Other Android (Material 3) |
+| --- | --- | --- | --- | --- |
+| Scale | iOS points × 0.71 | screenshot px × 0.35 (286 px screen) | screenshot px × 0.311 | by eye, from Material 3 specs (no screenshots) |
+| Large title | 24 px bold, left | 22 px bold, navy, centred in a 205 px header (Settings) | 22 px medium, left | 25 px regular, left |
+| Scrolled title | 12.5 px semibold, centred, fading bar | short pages: 14 px semibold navy in the bar, beside the arrow | 13.5 px medium, centred, solid bar | 15 px regular, after the back button, solid bar |
+| Back | round button | thin navy chevron | plain arrow | arrow in a round tile |
+| Groups | inset group, radius 15, dividers | card per group, radius 17, 14 px apart, inset dividers | one card per group, radius 15, 9 px apart, no dividers | separate tiles 2 px apart, ends radius 18 |
+| Row height | 32 px | 38 px | 40 px | 46 px |
+| Settings icon | 21 px, radius 6, coloured | 20 px coloured circle | 20 px, radius 6.5, coloured | 30 px tonal circle |
+| Switch | 38 × 22, green | 38 × 24, blue with a tick; off: outlined with a cross | Material (alerts page only) | Material, 36 × 20 |
+| Battery | filled, number inside | filled, number inside | outlined, % beside it | filled, number inside |
 
 ### B3. Colour and theme
 
@@ -138,7 +138,7 @@ These are the values the existing mockups use:
    - the gesture bar.
 3. **Settings:** the large title, the search field and the full grouped list as captured. Rows far from the path may be trimmed, but keep at least three rows above and below each target.
 4. **The version path**, ending on the version row. Build numbers and patch dates from the screenshots may stay, since they aren't personal.
-5. **The update flow, in every state:**
+5. **The update flow, in every state the vendor has:**
    - offered;
    - downloading, with a percentage that counts up;
    - installing;
@@ -146,7 +146,7 @@ These are the values the existing mockups use:
    - the restart screen, on black;
    - after the restart, up to date.
 
-   Use the vendor's own layout, for example Apple's card with its icon, or HyperOS's blue card with the shrinking wordmark. Invent the new version number and size, and record that they're invented.
+   Leave out a state only when the vendor has none, and record the source. For example, Samsung installs during the restart, and its help pages say the download starts by itself once an update is found, so it has no offered or in-app installing screen. Use the vendor's own layout, for example Apple's card with its icon, or HyperOS's blue card with the shrinking wordmark. Invent the new version number and size, and record that they're invented.
 6. **The alerts path:**
    - the main switch;
    - section headers;
