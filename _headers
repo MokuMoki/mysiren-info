@@ -6,7 +6,7 @@
   Access-Control-Allow-Origin: *
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://tally.so; style-src 'self' 'unsafe-inline'; frame-src https://tally.so; connect-src 'self' https://abacus.jasoncameron.dev; img-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://tally.so; style-src 'self' 'unsafe-inline'; frame-src https://tally.so; connect-src 'self' https://abacus.jasoncameron.dev https://api.open-meteo.com; img-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()

@@ -3,7 +3,7 @@
 // (js/guide-mockup.js). Left column: the answers so far, then the demo's steps. Stacked on mobile.
 // No innerHTML, no storage, no external hosts. Detection runs in the browser only.
 import { h, setTitle, pageHead } from '../util.js';
-import { createPhone } from '../guide-mockup.js';
+import { createPhone, startLive } from '../guide-mockup.js';
 
 export const BRANDS = [
   { key: 'iphone', label: 'iPhone' },
@@ -227,15 +227,17 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
   function ask(dir) {
     if (!askUI) {
       stopView();
-      stopView = () => { askUI = null; };
+      let stopClock = () => {};
+      stopView = () => { askUI = null; stopClock(); };
       if (!path.length) setUrl(null);
       const stage = h('div', { class: 'g-pick-stage' });
       const phone = h('div', { class: 'gm-phone gm--ios', dataset: { frame: frameFor(path) } }, h('div', { class: 'gm-screen g-pick' },
-        h('div', { class: 'gm-island' }), h('div', { class: 'g-pick-time', 'aria-hidden': 'true', text: '9:41' }), stage, h('div', { class: 'gm-homebar' })));
+        h('div', { class: 'gm-island' }), h('div', { class: 'g-pick-time', 'aria-hidden': 'true', dataset: { live: 'time' } }), stage, h('div', { class: 'gm-homebar' })));
       const left = h('div', { class: 'g-left' });
       body.replaceChildren(h('div', { class: 'g-main' }, left,
         h('div', { class: 'g-right' }, phoneBox(phone), h('p', { class: 'g-cap', text: 'Tap your answer on the phone screen.' }))));
       askUI = { stage, left, phone };
+      stopClock = startLive(phone); // the clock shows the visitor's own time
       dir = null;
     }
     const s = screenFor(path);
@@ -302,8 +304,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     stopView();
     const brand = brandOf(path);
     setUrl(brand);
-    const P = createPhone(brand, chapter);
-    P.el.dataset.frame = frameFor(path);
+    const P = createPhone(brand, chapter, { frame: frameFor(path) });
     if (startAt) { P.go(startAt, false); startAt = 0; }
     const steps = P.demo.steps;
     let playing = !reduced;
@@ -349,7 +350,8 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       const moveIn = n === 0 || steps[n - 1].page !== st.page ? 480 : 150;
       const keys = st.flip || st.check;
       const flips = keys ? 700 + keys.length * 900 : 0;
-      return moveIn + (st.scroll ? 1100 : 0) + flips + (st.action === 'download' ? 2600 : 0) + Math.min(4200, Math.max(1800, st.say.length * 32));
+      // st.ms: how long the step's own animation runs (the update download and restart).
+      return moveIn + (st.scroll ? 1100 : 0) + flips + (st.ms || 0) + Math.min(4200, Math.max(1800, st.say.length * 32));
     }
 
     function stepForward() {
@@ -407,7 +409,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
 
     /** Newest page on the screen, skipping one that is sliding out. */
     function livePage() {
-      const pages = [...P.screen.querySelectorAll('.gm-page')].filter((p) => !/gm-(push|zoom)-out/.test(p.className));
+      const pages = [...P.screen.querySelectorAll('.gm-page')].filter((p) => !/gm-(push|zoom|fade)-out/.test(p.className));
       return pages[pages.length - 1];
     }
 
@@ -505,7 +507,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     // A timer, not requestAnimationFrame: it keeps the overlays in step even in a background tab.
     const loop = setInterval(sync, 60);
     sync();
-    stopView = () => { clearTimeout(timer); clearTimeout(endTimer); clearInterval(loop); P.stop(); };
+    stopView = () => { clearTimeout(timer); clearTimeout(endTimer); clearInterval(loop); P.destroy(); };
 
     function endBlock(e) {
       const el = h('div', { class: 'g-end', 'aria-live': 'polite' });

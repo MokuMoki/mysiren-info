@@ -1,6 +1,7 @@
 // Interactive phone guide (Guide page). Short demos played on a drawn phone, one tree of demos per brand.
 // The questions that pick a demo (phone, model, OS version) live in js/pages/guide.js.
-// Drawn to look like the real OS, with nothing personal: built-in apps only, 9:41, no names.
+// Drawn to look like the real OS, with nothing personal: built-in apps only, no names. The iPhone shows the
+// visitor's own time, date and battery, and the weather near the Cloudflare data centre that served the page.
 // See docs/GUIDE-MOCKUPS.md before adding a brand. No innerHTML: SVG goes through DOMParser.
 import { h } from './util.js';
 
@@ -9,8 +10,8 @@ import { h } from './util.js';
 const NS = 'http://www.w3.org/2000/svg';
 const parser = new DOMParser();
 /** Static SVG markup (written here, never from data) to an element. */
-function svg(markup, cls = '') {
-  const doc = parser.parseFromString(`<svg xmlns="${NS}" viewBox="0 0 24 24" class="${cls}">${markup}</svg>`, 'image/svg+xml');
+function svg(markup, cls = '', vb = '0 0 24 24') {
+  const doc = parser.parseFromString(`<svg xmlns="${NS}" viewBox="${vb}" class="${cls}">${markup}</svg>`, 'image/svg+xml');
   return document.importNode(doc.documentElement, true);
 }
 const S = (d, w = 2) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -44,6 +45,7 @@ const ICONS = {
   sounds: [F('M3.5 9.5h3.5l4.5-4v13l-4.5-4H3.5z') + S('M15 9a4 4 0 0 1 0 6M17.8 6.5a7.5 7.5 0 0 1 0 11', 1.7), '#ff2d55'],
   focus: [F('M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7.5 7.5 0 0 1 15.5 3.5z'), '#5e5ce6'],
   screentime: [S('M7 3.5h10M7 20.5h10', 1.8) + F('M8 4c0 4.5 3 5.2 3 8s-3 3.5-3 8h8c0-4.5-3-5.2-3-8s3-3.5 3-8z'), '#5e5ce6'],
+  touchid: [S('M7.5 9.5a5 5 0 0 1 9 1.5v2M5.5 12.5V11a6.5 6.5 0 0 1 11-4.7M9.5 19.5c1-1.8 1.5-3.7 1.5-6.5a1 1 0 0 1 2 0c0 3.2-.6 5.5-1.8 7.6M14.5 19.8c.6-1.5.9-3.2 1-5M7.5 17.5c.8-1.4 1.2-2.8 1.2-4.5', 1.3).replaceAll('#fff', '#ff375f'), '#fff'],
   faceid: [S('M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 15.5a4 4 0 0 0 5 0', 1.6), '#34c759'],
   sos: ['<text x="12" y="15.8" text-anchor="middle" font-family="-apple-system,Segoe UI,sans-serif" font-size="10" font-weight="800" fill="#fff">SOS</text>', '#ff3b30'],
   privacy: [F('M8 13V7.5a1.1 1.1 0 0 1 2.2 0V12V5.5a1.1 1.1 0 0 1 2.2 0V12V6.2a1.1 1.1 0 0 1 2.2 0V12.5V8.5a1.1 1.1 0 0 1 2.2 0v6.2c0 3.8-2.3 6.3-5.4 6.3-2.6 0-4.2-1.4-5.6-4.1L4.6 14a1.1 1.1 0 0 1 1.9-1.1z'), '#0a84ff'],
@@ -82,15 +84,144 @@ function row({ k, ico, label, sub, value, toggle, chev = true }) {
 const group = (rows, k) => h('div', { class: 'gm-group', dataset: k ? { k } : undefined }, rows);
 const header = (text) => h('div', { class: 'gm-sec', text });
 
+/* ------------------------------------------------------------------ live details (iPhone): time, date, battery, weather */
+
+// 12- or 24-hour clock, as the visitor's device prefers. The 12-hour iOS status bar shows no AM/PM.
+const HOUR12 = (() => { try { return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 !== false; } catch { return true; } })();
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function clockText(d = new Date()) {
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return HOUR12 ? `${d.getHours() % 12 || 12}:${m}` : `${String(d.getHours()).padStart(2, '0')}:${m}`;
+}
+
+let batt = null; // BatteryManager, where the browser offers one (Chromium). Safari and Firefox don't.
+let battAsked = false;
+const liveRoots = new Set();
+let liveTimer = 0;
+
+/** Fill every [data-live] element in root: time, day, date and battery. */
+function paintLive(root) {
+  const d = new Date();
+  root.querySelectorAll('[data-live]').forEach((el) => {
+    const k = el.dataset.live;
+    if (k === 'time') el.textContent = clockText(d);
+    else if (k === 'dow') el.textContent = DAYS[d.getDay()].slice(0, 3);
+    else if (k === 'weekday') el.textContent = DAYS[d.getDay()].toUpperCase();
+    else if (k === 'date') el.textContent = String(d.getDate());
+    else if (k === 'bat') {
+      const lvl = batt ? Math.round(batt.level * 100) : null;
+      el.style.setProperty('--lvl', `${lvl ?? 100}%`);
+      el.classList.toggle('gm-bat--low', lvl !== null && lvl <= 20);
+      el.classList.toggle('gm-bat--nolvl', lvl === null);
+      const n = el.querySelector('.gm-bat-n');
+      if (n) n.textContent = lvl === null ? '' : el.classList.contains('gm-bat--se') ? `${lvl}%` : String(lvl);
+    }
+  });
+}
+
+/** Keep the time, date and battery in root current, once a second, until the returned function is called. */
+export function startLive(root) {
+  liveRoots.add(root);
+  paintLive(root);
+  if (!liveTimer) liveTimer = setInterval(() => liveRoots.forEach((r) => { if (r.isConnected) paintLive(r); }), 1000);
+  if (!battAsked) {
+    battAsked = true;
+    navigator.getBattery?.().then((b) => {
+      batt = b;
+      const all = () => liveRoots.forEach(paintLive);
+      b.addEventListener('levelchange', all);
+      all();
+    }).catch(() => { /* no battery info: a full battery with no number */ });
+  }
+  return () => {
+    liveRoots.delete(root);
+    if (!liveRoots.size) { clearInterval(liveTimer); liveTimer = 0; }
+  };
+}
+
+// Weather near the Cloudflare data centre that served the page (/cdn-cgi/trace gives its airport code), else
+// Kuala Lumpur. No browser geolocation. Weather data: Open-Meteo (no key; credited on the About page).
+const MY_COLOS = {
+  KUL: ['Kuala Lumpur', 3.139, 101.687], JHB: ['Johor Bahru', 1.493, 103.741], PEN: ['George Town', 5.414, 100.329],
+  KCH: ['Kuching', 1.553, 110.359], BKI: ['Kota Kinabalu', 5.980, 116.074],
+};
+let weatherP = null;
+function loadWeather() {
+  if (weatherP) return weatherP;
+  weatherP = (async () => {
+    let place = MY_COLOS.KUL;
+    try {
+      // Off Cloudflare (local preview) this path returns the app page instead, so check the body, not the status.
+      const t = await (await fetch('/cdn-cgi/trace', { cache: 'no-store' })).text();
+      const colo = /^colo=([A-Z]{3})$/m.exec(t)?.[1];
+      const loc = /^loc=([A-Z]{2})$/m.exec(t)?.[1];
+      if (loc === 'MY' && MY_COLOS[colo]) place = MY_COLOS[colo];
+    } catch { /* Kuala Lumpur */ }
+    const [city, lat, lon] = place;
+    try {
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`, { signal: ctl.signal });
+      clearTimeout(to);
+      const j = await r.json();
+      return { city, temp: Math.round(j.current.temperature_2m), code: j.current.weather_code, day: j.current.is_day === 1,
+        hi: Math.round(j.daily.temperature_2m_max[0]), lo: Math.round(j.daily.temperature_2m_min[0]) };
+    } catch { return { city }; }
+  })();
+  return weatherP;
+}
+
+/** WMO weather code to the iOS wording and an icon key. */
+function wx(code, day) {
+  if (code === 0) return day ? ['Sunny', 'sun'] : ['Clear', 'moon'];
+  if (code === 1) return day ? ['Mostly Sunny', 'sun'] : ['Mostly Clear', 'moon'];
+  if (code === 2) return ['Partly Cloudy', day ? 'partsun' : 'partmoon'];
+  if (code === 45 || code === 48) return ['Foggy', 'fog'];
+  if (code >= 51 && code <= 57) return ['Drizzle', 'rain'];
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return [code === 65 || code === 82 ? 'Heavy Rain' : code >= 80 ? 'Showers' : 'Rain', 'rain'];
+  if (code >= 95) return ['Thunderstorms', 'storm'];
+  return ['Cloudy', 'cloud'];
+}
+const CLOUD = (c = '#fff', t = '') => `<path d="M7 19a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.8-1.2A4.6 4.6 0 0 1 17.5 19z" fill="${c}" ${t}/>`;
+const SUNG = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd60a"/>`;
+const WX_ICON = {
+  sun: SUNG(12, 12, 5) + S('M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6', 1.8).replaceAll('#fff', '#ffd60a'),
+  moon: F('M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7.5 7.5 0 0 1 15.5 3.5z'),
+  partsun: SUNG(9, 8.5, 4.2) + CLOUD('#fff', 'transform="translate(2 2) scale(.9)"'),
+  partmoon: F('M11 2.8a5.5 5.5 0 1 0 3.3 8.8A4.9 4.9 0 0 1 11 2.8z') + CLOUD('#fff', 'transform="translate(2 2) scale(.9)"'),
+  cloud: CLOUD(),
+  fog: CLOUD('#fff', 'transform="translate(0 -3)"') + S('M5 19.5h14M7 22h10', 1.6),
+  rain: CLOUD('#fff', 'transform="translate(0 -3)"') + S('M8 18.5l-1 2.5M12 18.5l-1 2.5M16 18.5l-1 2.5', 1.6).replaceAll('#fff', '#5ac8fa'),
+  storm: CLOUD('#fff', 'transform="translate(0 -3)"') + F('M12.5 15.5l-3 4.5h2.5l-1 3.5 3.5-5h-2.5l1.2-3z', '#ffd60a'),
+};
+
 /* ------------------------------------------------------------------ iOS pages */
 
-function statusBar() {
-  return h('div', { class: 'gm-status' },
-    h('span', { class: 'gm-time', text: '9:41' }),
-    h('span', { class: 'gm-sb-right' },
-      svg('<rect x="1" y="15" width="3.6" height="5" rx="1"/><rect x="6.4" y="12" width="3.6" height="8" rx="1"/><rect x="11.8" y="8.5" width="3.6" height="11.5" rx="1"/><rect x="17.2" y="5" width="3.6" height="15" rx="1"/>', 'gm-sb-sig'),
-      svg('<path d="M12 19.5l-3.3-3.6a4.8 4.8 0 0 1 6.6 0zM5.3 12.4a9.6 9.6 0 0 1 13.4 0l-2 2.1a6.8 6.8 0 0 0-9.4 0zM1.8 8.8a14.6 14.6 0 0 1 20.4 0l-2 2.1a11.8 11.8 0 0 0-16.4 0z"/>', 'gm-sb-wifi'),
-      h('span', { class: 'gm-sb-bat' }, h('span', { text: '100' }))));
+const SIG = () => svg('<rect x="1" y="15" width="3.6" height="5" rx="1"/><rect x="6.4" y="12" width="3.6" height="8" rx="1"/><rect x="11.8" y="8.5" width="3.6" height="11.5" rx="1"/><rect x="17.2" y="5" width="3.6" height="15" rx="1"/>', 'gm-sb-sig');
+const WIFI = () => svg('<path d="M12 19.5l-3.3-3.6a4.8 4.8 0 0 1 6.6 0zM5.3 12.4a9.6 9.6 0 0 1 13.4 0l-2 2.1a6.8 6.8 0 0 0-9.4 0zM1.8 8.8a14.6 14.6 0 0 1 20.4 0l-2 2.1a11.8 11.8 0 0 0-16.4 0z"/>', 'gm-sb-wifi');
+
+/**
+ * Status bar. iPhone: the visitor's time and battery (see startLive). v.se: the iPhone SE layout, with the
+ * carrier, signal and Wi-Fi on the left, the time in the middle, and the battery percentage outside the icon.
+ * Xiaomi (live: false) keeps a fixed 9:41 and a full battery.
+ */
+function statusBar(v = {}, live = true) {
+  const time = h('span', { class: 'gm-time', text: live ? clockText() : '9:41', dataset: live ? { live: 'time' } : undefined });
+  if (v.se) {
+    return h('div', { class: 'gm-status gm-status--se' },
+      h('span', { class: 'gm-sb-left' }, h('span', { class: 'gm-sb-dots' }, h('i'), h('i'), h('i'), h('i')), h('span', { class: 'gm-sb-carrier', text: 'Carrier' }), WIFI()),
+      time,
+      h('span', { class: 'gm-sb-right' }, battery(true)));
+  }
+  return h('div', { class: 'gm-status' }, time,
+    h('span', { class: 'gm-sb-right' }, SIG(), WIFI(), live ? battery(false) : h('span', { class: 'gm-sb-bat' }, h('span', { text: '100' }))));
+}
+
+/** Battery: the real level where the browser shares it, else a full battery with no number. */
+function battery(se) {
+  const n = h('span', { class: 'gm-bat-n' });
+  const ico = h('span', { class: 'gm-bat-ico' }, h('i'), se ? null : n);
+  return h('span', { class: 'gm-bat' + (se ? ' gm-bat--se' : ''), dataset: { live: 'bat' } }, se ? n : null, ico);
 }
 
 /** A page with a top bar (back button + title), a scroller, and optional large title. */
@@ -116,36 +247,93 @@ function page({ title, large = false, back = true, content, search = false, cls 
   return el;
 }
 
-// Home screen app tiles: built-in apps only.
+// Home screen app tiles: built-in apps only, drawn full-bleed on a 60×60 grid (iOS 26+ look).
+let gid = 0;
+const lg = (stops, x2 = 0, y2 = 1) => { const id = `gmg${++gid}`; return [id, `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`]; };
+const rg = (stops, cx = .5, cy = .5, r = .5) => { const id = `gmg${++gid}`; return [id, `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>`]; };
+const tile = (markup, bg = '') => h('span', { class: 'gm-app', style: bg || null }, svg(markup, 'gm-app-full', '0 0 60 60'));
+const bgRect = (fill) => `<rect width="60" height="60" fill="${fill}"/>`;
+
+/** Clock face whose hands turn with the real time. CSS spins each hand; a negative delay sets it to now. */
+function clockIcon() {
+  const d = new Date();
+  const s = d.getSeconds() + d.getMilliseconds() / 1000;
+  const m = d.getMinutes() * 60 + s;
+  const hr = (d.getHours() % 12) * 3600 + m;
+  const ticks = Array.from({ length: 60 }, (_, n) => {
+    const big = n % 5 === 0;
+    return `<line x1="30" y1="${big ? 5.5 : 5.5}" x2="30" y2="${big ? 10 : 7.6}" stroke="${big ? '#1c1c1e' : '#9a9aa0'}" stroke-width="${big ? 1.3 : .5}" transform="rotate(${n * 6} 30 30)"/>`;
+  }).join('');
+  const num = (t, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="-apple-system,'SF Pro Text','Segoe UI',sans-serif" font-size="7" font-weight="500" fill="#1c1c1e">${t}</text>`;
+  const hand = (cls, deg, dur, delay, body) => `<g class="gm-hand gm-hand--${cls}" style="transform:rotate(${deg}deg);animation-duration:${dur}s;animation-delay:-${delay}s">${body}</g>`;
+  return tile(bgRect('#fff') + ticks + num(12, 30, 17.5) + num(3, 46, 32.5) + num(6, 30, 48) + num(9, 14, 32.5)
+    + hand('h', hr / 120, 43200, hr, '<rect x="28.7" y="17" width="2.6" height="15" rx="1.3" fill="#1c1c1e"/>')
+    + hand('m', m / 10, 3600, m, '<rect x="29" y="9.5" width="2" height="22.5" rx="1" fill="#1c1c1e"/>')
+    + hand('s', s * 6, 60, s, '<rect x="29.6" y="7" width=".8" height="29" fill="#ff9500"/><circle cx="30" cy="30" r="1.6" fill="#ff9500"/>')
+    + '<circle cx="30" cy="30" r=".6" fill="#fff"/>');
+}
+
 const APP = {
-  calendar: () => h('span', { class: 'gm-app gm-app--white' }, h('span', { class: 'gm-cal-day', text: 'Wed' }), h('span', { class: 'gm-cal-num', text: '2' })),
-  clock: () => h('span', { class: 'gm-app gm-app--white' }, svg(CS(12, 12, 9.5, .6, '#1c1c1e') + S('M12 12V6.5M12 12l3.5 2', 1.6).replaceAll('#fff', '#1c1c1e') + S('M12 12l-4 4.5', .7).replaceAll('#fff', '#ff9500') + C(12, 12, 1, '#1c1c1e'), 'gm-app-g')),
-  photos: () => h('span', { class: 'gm-app gm-app--white' }, svg(['#ff9500', '#ffcc00', '#a5d65a', '#34c759', '#5ac8fa', '#0a84ff', '#af52de', '#ff3b30'].map((c, i) => `<ellipse cx="12" cy="7.3" rx="2.6" ry="4.6" fill="${c}" opacity=".85" transform="rotate(${i * 45} 12 12)"/>`).join(''), 'gm-app-g')),
-  camera: () => h('span', { class: 'gm-app', style: 'background:linear-gradient(#d8d8dc,#9a9aa0)' }, svg(C(12, 12, 7, '#2c2c2e') + C(12, 12, 4.6, '#1a1a40') + C(12, 12, 2.6, '#3a3a70') + C(10.5, 10.5, 1, '#fff'), 'gm-app-g')),
-  notes: () => h('span', { class: 'gm-app gm-app--white' }, h('span', { class: 'gm-notes-top' }), svg(S('M3 11.5h18M3 15.5h18M3 19.5h18', .5).replaceAll('#fff', '#c7c7cc'), 'gm-app-g')),
-  reminders: () => h('span', { class: 'gm-app gm-app--white' }, svg(C(6, 7, 1.8, '#0a84ff') + C(6, 12, 1.8, '#ff3b30') + C(6, 17, 1.8, '#ff9500') + S('M10 7h9M10 12h9M10 17h9', .8).replaceAll('#fff', '#c7c7cc'), 'gm-app-g')),
-  mail: () => h('span', { class: 'gm-app', style: 'background:linear-gradient(#5ac8fa,#0a6cff)' }, svg(F('M3.5 7h17v11h-17z', '#fff') + S('M3.5 7.3l8.5 6.5 8.5-6.5', 1).replaceAll('#fff', '#9ec5ef'), 'gm-app-g')),
-  maps: () => h('span', { class: 'gm-app', style: 'background:linear-gradient(135deg,#f6f3e8 40%,#a6dc8a 40%,#a6dc8a 60%,#f6f3e8 60%)' }, svg(S('M11 0v24', 3).replaceAll('#fff', '#5aa0f5') + C(11, 13, 3.4, '#0a84ff') + F('M11 10.8l1.8 4-1.8-.9-1.8.9z', '#fff'), 'gm-app-g')),
-  wallet: () => h('span', { class: 'gm-app', style: 'background:#1c1c1e' }, svg(F('M4 6h16v3H4z', '#ffcc00') + F('M4 8.5h16v3H4z', '#34c759') + F('M4 11h16v3H4z', '#ff9500') + F('M3.5 13.5h17V19h-17z', '#e8d8c8'), 'gm-app-g')),
-  appstore: () => h('span', { class: 'gm-app', style: 'background:linear-gradient(#36b6ff,#0a6cff)' }, svg(S('M12 5l-5.5 10M12 5l5.5 10M5 15h14M9 11h6', 1.7), 'gm-app-g')),
-  settings: () => h('span', { class: 'gm-app', style: 'background:linear-gradient(#c8c8cd,#7c7c82)' }, svg(GEAR('#e5e5ea').replaceAll('stroke="#fff"', 'stroke="#3a3a3c"'), 'gm-app-g')),
-  weather: () => h('span', { class: 'gm-app', style: 'background:linear-gradient(#3c8ff0,#7ec0fa)' }, svg(C(10, 9, 3.5, '#ffd60a') + F('M8 18a3 3 0 0 1 0-6 4.5 4.5 0 0 1 8.6-.8A3.4 3.4 0 0 1 17 18z'), 'gm-app-g')),
-  phone: () => h('span', { class: 'gm-app', style: 'background:linear-gradient(#6ee27a,#2fbf4f)' }, svg(F('M7.2 4.5l2.4 2.9-1.4 2a10.5 10.5 0 0 0 6.4 6.4l2-1.4 2.9 2.4-1.4 2.4C11.5 19.6 4.4 12.5 4.8 5.9z'), 'gm-app-g')),
-  safari: () => h('span', { class: 'gm-app gm-app--white' }, svg(C(12, 12, 9, '#1a8cff') + F('M15.8 8.2l-2.5 5.1-5.1 2.5 2.5-5.1z', '#fff') + F('M15.8 8.2l-2.5 5.1-2.6-2.6z', '#ff3b30'), 'gm-app-g')),
-  messages: () => h('span', { class: 'gm-app', style: 'background:linear-gradient(#6ee27a,#2fbf4f)' }, svg(F('M12 4.5c4.7 0 8.5 3 8.5 6.8s-3.8 6.8-8.5 6.8c-.9 0-1.8-.1-2.6-.3L5.5 19.5l1-3A6.5 6.5 0 0 1 3.5 11.3c0-3.8 3.8-6.8 8.5-6.8z'), 'gm-app-g')),
-  music: () => h('span', { class: 'gm-app', style: 'background:linear-gradient(#ff6a7d,#fa2d48)' }, svg(F('M9.5 6.5l8-1.8v10.3a2.3 2.3 0 1 1-1.5-2.2V8.3l-5 1.1v7.6A2.3 2.3 0 1 1 9.5 15z'), 'gm-app-g')),
+  phone: () => { const [g, d] = lg([[0, '#74ea84'], [1, '#26b947']]); return tile(`<defs>${d}</defs><rect width="60" height="60" fill="url(#${g})"/><path transform="translate(12.5 12.5) scale(1.45)" d="M7.2 4.5l2.4 2.9-1.4 2a10.5 10.5 0 0 0 6.4 6.4l2-1.4 2.9 2.4-1.4 2.4C11.5 19.6 4.4 12.5 4.8 5.9z" fill="#fff"/>`); },
+  messages: () => { const [g, d] = lg([[0, '#74ea84'], [1, '#26b947']]); return tile(`<defs>${d}</defs><rect width="60" height="60" fill="url(#${g})"/><ellipse cx="30" cy="28.5" rx="19" ry="15.5" fill="#fff"/><path d="M15.5 45.5c3.6-1.2 6-3.2 7.4-5.8l4.6 2.2c-3 2.6-7.2 3.8-12 3.6z" fill="#fff"/>`); },
+  calendar: () => h('span', { class: 'gm-app gm-app--white' },
+    h('span', { class: 'gm-cal-day', dataset: { live: 'dow' }, text: DAYS[new Date().getDay()].slice(0, 3) }),
+    h('span', { class: 'gm-cal-num', dataset: { live: 'date' }, text: String(new Date().getDate()) })),
+  clock: clockIcon,
+  photos: () => tile(bgRect('#fff') + ['#f99d1c', '#fcd116', '#9fd357', '#43be6a', '#35b5e8', '#3c78ef', '#9d63d8', '#ef4f79']
+    .map((c, n) => `<ellipse cx="30" cy="17.5" rx="6.4" ry="11.2" fill="${c}" opacity=".82" style="mix-blend-mode:multiply" transform="rotate(${n * 45} 30 30)"/>`).join('')),
+  camera: () => { const [g, d] = lg([[0, '#ececef'], [1, '#a3a3a9']]); const [l, ld] = rg([[0, '#4a64c8'], [.55, '#1a2050'], [1, '#07080f']], .45, .4, .6);
+    return tile(`<defs>${d}${ld}</defs><rect width="60" height="60" fill="url(#${g})"/><circle cx="30" cy="30" r="19" fill="#2c2c2e"/><circle cx="30" cy="30" r="17" fill="#48484a"/><circle cx="30" cy="30" r="13.5" fill="url(#${l})"/><ellipse cx="26" cy="25" rx="3.6" ry="2.4" fill="#fff" opacity=".75"/><circle cx="34" cy="35" r="2" fill="#7f9cff" opacity=".6"/>`); },
+  notes: () => { const [g, d] = lg([[0, '#ffe066'], [1, '#f6c400']]);
+    return tile(`<defs>${d}</defs><rect width="60" height="60" fill="#fdfdfd"/><rect width="60" height="17" fill="url(#${g})"/><line x1="4" y1="20" x2="56" y2="20" stroke="#c7c7cc" stroke-width="1" stroke-dasharray="1 2"/><path d="M4 31h52M4 41h52M4 51h52" stroke="#d8d8dc" stroke-width="1"/>`); },
+  reminders: () => tile(bgRect('#fff') + [['#0a84ff', 16], ['#ff3b30', 30], ['#ff9500', 44]].map(([c, y]) => `<circle cx="13.5" cy="${y}" r="5" fill="#fff" stroke="${c}" stroke-width="1.6"/><circle cx="13.5" cy="${y}" r="2.8" fill="${c}"/><line x1="23" y1="${y}" x2="52" y2="${y}" stroke="#d1d1d6" stroke-width="1.2"/>`).join('')),
+  safari: () => { const [g, d] = rg([[0, '#28d2ff'], [1, '#1c6cf0']], .5, .4, .6);
+    const ticks = Array.from({ length: 36 }, (_, n) => `<line x1="30" y1="10" x2="30" y2="${n % 9 === 0 ? 13.5 : 12}" stroke="#fff" stroke-width=".7" transform="rotate(${n * 10} 30 30)"/>`).join('');
+    return tile(`<defs>${d}</defs><rect width="60" height="60" fill="#fff"/><circle cx="30" cy="30" r="22" fill="url(#${g})"/>${ticks}<path d="M41 19L32.2 32.2 27.8 27.8z" fill="#ff3b30"/><path d="M19 41l8.8-13.2 4.4 4.4z" fill="#fff"/>`); },
+  mail: () => { const [g, d] = lg([[0, '#2bb0ff'], [1, '#1366f0']]);
+    return tile(`<defs>${d}</defs><rect width="60" height="60" fill="url(#${g})"/><rect x="9" y="17" width="42" height="27" rx="3.5" fill="#fff"/><path d="M10 18.5l20 14.5 20-14.5" fill="none" stroke="#b9d2f5" stroke-width="1.6"/>`); },
+  maps: () => tile(`<rect width="60" height="60" fill="#f1eee4"/><path d="M36 0h24v24c-9 0-17-6-24-24z" fill="#9edb84"/><path d="M0 44l18 16H0z" fill="#f3a7c6"/><path d="M38 60l22-22v22z" fill="#f6cf49"/><path d="M20 0v60" stroke="#3b8bf6" stroke-width="7"/><path d="M0 30h60" stroke="#fff" stroke-width="3"/><circle cx="34" cy="33" r="10" fill="#fff"/><circle cx="34" cy="33" r="7.8" fill="#1f7cf5"/><path d="M34 27.5l4 9-4-2-4 2z" fill="#fff"/>`),
+  wallet: () => tile(`<rect width="60" height="60" fill="#121212"/>` + [['#3478f6', 11], ['#ffcc00', 16], ['#34c759', 21], ['#ff6b3d', 26]].map(([c, y]) => `<rect x="9" y="${y}" width="42" height="12" rx="3" fill="${c}"/>`).join('') + `<path d="M9 31h14c2 0 3 4 7 4s5-4 7-4h14v14a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="#ebdccb"/>`),
+  appstore: () => { const [g, d] = lg([[0, '#1cb8ff'], [1, '#0a5ff0']]);
+    return tile(`<defs>${d}</defs><rect width="60" height="60" fill="url(#${g})"/><g stroke="#fff" stroke-width="4.6" stroke-linecap="round"><path d="M33.5 15L20 39M26.5 15L40 39M15 33.5h30"/></g>`); },
+  settings: () => { const [g, d] = lg([[0, '#d9d9de'], [1, '#8c8c92']]);
+    const spokes = [0, 120, 240].map((r) => `<rect x="28.8" y="19" width="2.4" height="11" rx="1.2" fill="#55555a" transform="rotate(${r} 30 30)"/>`).join('');
+    return tile(`<defs>${d}</defs><rect width="60" height="60" fill="url(#${g})"/><circle cx="30" cy="30" r="20" fill="none" stroke="#5f5f64" stroke-width="5.5" stroke-dasharray="3.3 2.45"/><circle cx="30" cy="30" r="17.4" fill="#6e6e73"/><circle cx="30" cy="30" r="15" fill="#c9c9ce"/><circle cx="30" cy="30" r="12.5" fill="none" stroke="#8e8e93" stroke-width="2.4" stroke-dasharray="1.6 1.2"/>${spokes}<circle cx="30" cy="30" r="3.6" fill="#55555a"/><circle cx="30" cy="30" r="1.4" fill="#c9c9ce"/>`); },
+  weather: () => { const [g, d] = lg([[0, '#2a86f2'], [1, '#7cc3fb']]); const [sg, sd] = rg([[0, '#fff3a0'], [1, '#ffcc00']]);
+    return tile(`<defs>${d}${sd}</defs><rect width="60" height="60" fill="url(#${g})"/><circle cx="23" cy="22" r="9.5" fill="url(#${sg})"/><path d="M19 46a7 7 0 0 1-.8-14 10 10 0 0 1 19.3-2.4A8.3 8.3 0 0 1 39.5 46z" fill="#fff"/>`); },
+  music: () => { const [g, d] = lg([[0, '#ff6c82'], [1, '#f9223c']]);
+    return tile(`<defs>${d}</defs><rect width="60" height="60" fill="url(#${g})"/><path transform="translate(7 7) scale(1.9)" d="M9.5 6.5l8-1.8v10.3a2.3 2.3 0 1 1-1.5-2.2V8.3l-5 1.1v7.6A2.3 2.3 0 1 1 9.5 15z" fill="#fff"/>`); },
 };
 const appTile = (key, label) => h('div', { class: 'gm-tile', dataset: { k: key } }, APP[key](), h('span', { class: 'gm-tile-label', text: label }));
 
-function homePage() {
-  const weather = h('div', { class: 'gm-widget gm-widget--weather' },
-    h('span', { class: 'gm-w-city', text: 'Kuala Lumpur' }),
-    h('span', { class: 'gm-w-temp', text: '31°' }),
-    h('span', { class: 'gm-w-cond', text: 'Mostly Cloudy' }),
-    h('span', { class: 'gm-w-hl', text: 'H:33° L:25°' }));
+/** Weather widget: Kuala Lumpur until the live reading arrives (loadWeather), then the real values. */
+function weatherWidget() {
+  const city = h('span', { class: 'gm-w-cityname', text: 'Kuala Lumpur' });
+  const temp = h('span', { class: 'gm-w-temp', text: '31°' });
+  const icoBox = h('span', { class: 'gm-w-ico' }, svg(WX_ICON.cloud));
+  const cond = h('span', { class: 'gm-w-cond', text: 'Mostly Cloudy' });
+  const hl = h('span', { class: 'gm-w-hl', text: 'H:33° L:25°' });
+  const w = h('div', { class: 'gm-widget gm-widget--weather' },
+    h('span', { class: 'gm-w-city' }, city, svg(F('M20.5 3.5L3.5 11l7.5 1.8L12.8 20.5z'), 'gm-w-arrow')),
+    temp, icoBox, cond, hl);
+  loadWeather().then((r) => {
+    city.textContent = r.city;
+    if (r.temp === undefined) return;
+    const [text, key] = wx(r.code, r.day);
+    temp.textContent = `${r.temp}°`;
+    cond.textContent = text;
+    hl.textContent = `H:${r.hi}° L:${r.lo}°`;
+    icoBox.replaceChildren(svg(WX_ICON[key]));
+    w.classList.toggle('gm-widget--night', !r.day);
+  });
+  return w;
+}
+
+function homePage(v = {}) {
+  const d = new Date();
   const cal = h('div', { class: 'gm-widget gm-widget--cal' },
-    h('span', { class: 'gm-c-day', text: 'WEDNESDAY' }),
-    h('span', { class: 'gm-c-num', text: '2' }),
+    h('span', { class: 'gm-c-day', dataset: { live: 'weekday' }, text: DAYS[d.getDay()].toUpperCase() }),
+    h('span', { class: 'gm-c-num', dataset: { live: 'date' }, text: String(d.getDate()) }),
     h('span', { class: 'gm-c-none', text: 'No events today' }));
   const grid = [
     ['calendar', 'Calendar'], ['clock', 'Clock'], ['photos', 'Photos'], ['camera', 'Camera'],
@@ -153,14 +341,16 @@ function homePage() {
     ['wallet', 'Wallet'], ['appstore', 'App Store'], ['settings', 'Settings'], ['weather', 'Weather'],
   ].map(([k, l]) => appTile(k, l));
   const dock = ['phone', 'safari', 'messages', 'music'].map((k) => h('div', { class: 'gm-tile', dataset: { k } }, APP[k]()));
-  return h('div', { class: 'gm-page gm-home' },
-    h('div', { class: 'gm-widgets' }, h('div', null, weather, h('span', { class: 'gm-tile-label', text: 'Weather' })), h('div', null, cal, h('span', { class: 'gm-tile-label', text: 'Calendar' }))),
+  return h('div', { class: 'gm-page gm-home' + (v.se ? ' gm-home--se' : '') },
+    h('div', { class: 'gm-widgets' }, h('div', null, weatherWidget(), h('span', { class: 'gm-tile-label', text: 'Weather' })), h('div', null, cal, h('span', { class: 'gm-tile-label', text: 'Calendar' }))),
     h('div', { class: 'gm-grid' }, grid),
+    // Page dots sit just above the dock.
     h('div', { class: 'gm-dots' }, h('i', { class: 'on' }), h('i'), h('i')),
     h('div', { class: 'gm-dock' }, dock));
 }
 
-function settingsPage() {
+function settingsPage(v = {}) {
+  if (v.se) return settingsPageSE();
   return page({
     title: 'Settings', large: true, back: false, search: true,
     content: [
@@ -212,6 +402,57 @@ function settingsPage() {
   });
 }
 
+/** iPhone SE (Touch ID, Home button): no Action Button or VPN row, Touch ID instead of Face ID, Malaysian (en-GB) wording. */
+function settingsPageSE() {
+  return page({
+    title: 'Settings', large: true, back: false, search: true,
+    content: [
+      group([
+        h('div', { class: 'gm-row gm-account' }, h('span', { class: 'gm-avatar' }, svg(C(12, 9, 4, '#fff') + F('M4 21a8 7 0 0 1 16 0z'))),
+          h('div', { class: 'gm-row-main' }, h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label gm-acc-name', text: 'Your Name' }), h('span', { class: 'gm-row-sub', text: 'Apple Account, iCloud and more' })), CHEV())),
+      ]),
+      group([
+        row({ ico: 'airplane', label: 'Airplane Mode', toggle: sw(false) }),
+        row({ ico: 'wifi', label: 'Wi-Fi', value: 'On' }),
+        row({ ico: 'bluetooth', label: 'Bluetooth', value: 'On' }),
+        row({ ico: 'cellular', label: 'Mobile Service' }),
+        row({ ico: 'hotspot', label: 'Personal Hotspot', value: 'Off' }),
+        row({ ico: 'battery', label: 'Battery' }),
+      ]),
+      group([
+        row({ k: 'general', ico: 'general', label: 'General' }),
+        row({ ico: 'access', label: 'Accessibility' }),
+        row({ ico: 'appearance', label: 'Appearance' }),
+        row({ ico: 'camera', label: 'Camera' }),
+        row({ ico: 'control', label: 'Control Centre' }),
+        row({ ico: 'display', label: 'Display & Brightness' }),
+        row({ ico: 'homescreen', label: 'Home Screen & App Library' }),
+        row({ ico: 'search', label: 'Search' }),
+        row({ ico: 'siri', label: 'Siri' }),
+        row({ ico: 'standby', label: 'StandBy' }),
+        row({ ico: 'wallpaper', label: 'Wallpaper' }),
+      ]),
+      group([
+        row({ k: 'notifications', ico: 'notif', label: 'Notifications' }),
+        row({ ico: 'sounds', label: 'Sounds & Haptics' }),
+        row({ ico: 'focus', label: 'Focus' }),
+        row({ ico: 'screentime', label: 'Screen Time' }),
+      ]),
+      group([
+        row({ ico: 'touchid', label: 'Touch ID & Passcode' }),
+        row({ ico: 'sos', label: 'Emergency SOS' }),
+        row({ ico: 'privacy', label: 'Privacy & Security' }),
+      ]),
+      group([
+        row({ ico: 'gamecenter', label: 'Game Center' }),
+        row({ ico: 'icloud', label: 'iCloud' }),
+        row({ ico: 'wallet', label: 'Wallet' }),
+      ]),
+      group([row({ ico: 'apps', label: 'Apps' })]),
+    ],
+  });
+}
+
 function generalPage() {
   return page({
     title: 'General',
@@ -237,39 +478,57 @@ function generalPage() {
   });
 }
 
+const IOS27_ICON = new URL('../assets/guide/ios-27.png', import.meta.url).href;
+
 /** Software Update. mode: 'current' (up to date) or 'available' (older iOS, update offered). */
 function softwareUpdatePage(mode) {
   const settingsRows = group([
     row({ label: 'Automatic Updates', value: 'On' }),
     row({ label: 'Beta Updates', value: 'Off' }),
   ]);
-  let body;
   if (mode === 'current') {
-    body = h('div', { class: 'gm-swu-ok', dataset: { k: 'version' } },
+    return page({ title: 'Software Update', content: [settingsRows, h('div', { class: 'gm-swu-ok', dataset: { k: 'version' } },
       h('span', { class: 'gm-swu-check' }, svg(S('M7 12.5l3.2 3.2L17 9', 2.4))),
       h('b', { text: 'iOS is up to date' }),
       h('span', { class: 'gm-swu-ver', text: 'iOS 27.2.1' }),
-      h('span', { class: 'gm-link', text: 'More Details' }));
-  } else {
-    body = h('div', { class: 'gm-swu-avail' },
-      h('div', { class: 'gm-group gm-swu-card' },
-        h('div', { class: 'gm-swu-head' },
-          h('span', { class: 'gm-ico gm-ico--mid', style: 'background:linear-gradient(#a1a1a6,#6e6e73)' }, svg(GEAR())),
-          h('div', null, h('b', { text: 'iOS 27.2.1' }), h('span', { class: 'gm-row-sub', text: 'Apple Inc.' }))),
-        h('p', { text: 'This update provides important bug fixes and security updates for your iPhone.' }),
-        h('span', { class: 'gm-link', text: 'Learn more…' })),
-      h('div', { class: 'gm-swu-actions', dataset: { k: 'actions' } },
-        h('span', { class: 'gm-pill gm-pill--blue', dataset: { k: 'update' }, text: 'Update Now' }),
-        h('span', { class: 'gm-pill', text: 'Update Tonight' })),
-      h('div', { class: 'gm-swu-progress', hidden: true },
-        h('span', { class: 'gm-prog-label', text: 'Downloading…' }),
-        h('span', { class: 'gm-prog' }, h('i')),
-        h('span', { class: 'gm-row-sub gm-prog-sub', text: 'About 10 minutes remaining' })));
+      h('span', { class: 'gm-link', text: 'More Details' }))] });
   }
-  return page({ title: 'Software Update', content: [settingsRows, body] });
+  // As iOS 27 shows an available update: the card holds Update Now and Update Tonight. After Update Now,
+  // the size line becomes the time left, with a progress bar under it (see iosDownload).
+  const card = h('div', { class: 'gm-group gm-swu-card' },
+    h('div', { class: 'gm-swu-head' },
+      h('img', { class: 'gm-swu-icon', src: IOS27_ICON, alt: '', width: 44, height: 44 }),
+      h('div', { class: 'gm-swu-meta' },
+        h('b', { text: 'iOS 27.2.1' }),
+        h('span', { class: 'gm-swu-size', text: '1.4 GB' }),
+        h('span', { class: 'gm-prog gm-swu-bar', hidden: true }, h('i')))),
+    h('p', { text: 'This update provides important bug fixes and security updates for your iPhone.' }),
+    h('span', { class: 'gm-link', text: 'Learn more…' }),
+    h('div', { class: 'gm-swu-actions', dataset: { k: 'actions' } },
+      h('span', { class: 'gm-pill gm-pill--blue', dataset: { k: 'update' }, text: 'Update Now' }),
+      h('span', { class: 'gm-swu-tonight', text: 'Update Tonight' })));
+  const foot = h('div', { class: 'gm-foot gm-swu-foot', text: 'If you select Update Tonight, iPhone will try to update when the device is locked and the battery has enough charge.' });
+  return page({ title: 'Software Update', content: [settingsRows, card, foot] });
 }
 
-function notificationsPage(alertsOn) {
+const APPLE_LOGO = F('M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z');
+
+/** The restart while installing: black screen, logo, progress bar (see iosRestart). */
+function restartPage() {
+  return h('div', { class: 'gm-page gm-boot' },
+    h('span', { class: 'gm-boot-logo' }, svg(APPLE_LOGO)),
+    h('span', { class: 'gm-boot-bar' }, h('i')));
+}
+
+function updateDonePage() {
+  return h('div', { class: 'gm-page gm-swdone' },
+    h('div', { class: 'gm-swdone-body' },
+      h('b', { text: 'Software Update Complete' }),
+      h('p', { text: 'Your iPhone has been updated to iOS 27.2.1.' })),
+    h('span', { class: 'gm-pill gm-pill--blue gm-swdone-btn', dataset: { k: 'continue' }, text: 'Continue' }));
+}
+
+function notificationsPage(alertsOn, v = {}) {
   const mini = (label, sel, bars) => h('div', { class: 'gm-disp' + (sel ? ' gm-disp--sel' : '') },
     h('span', { class: 'gm-disp-phone' }, h('i', { text: '09:41' }), ...bars.map((cls) => h('b', { class: cls }))),
     h('span', { class: 'gm-disp-label', text: label }));
@@ -285,14 +544,16 @@ function notificationsPage(alertsOn) {
     title: 'Notifications',
     content: [
       header('Display As'),
-      h('div', { class: 'gm-group gm-disp-row' }, mini('Count', false, []), mini('Stack', true, ['s']), mini('List', false, ['l', 'l', 'l'])),
+      // The SE draws its own Display As phones, with a Home button.
+      h('div', { class: 'gm-group gm-disp-row' + (v.se ? ' gm-disp-row--se' : '') }, mini('Count', false, ['c']), mini('Stack', true, ['s']), mini('List', false, ['l', 'l', 'l'])),
       h('div', { class: 'gm-foot', text: 'Choose the default for how notifications appear.' }),
       group([
         row({ label: 'Scheduled Summary', value: 'Off' }),
         row({ label: 'Show Previews', value: 'Always' }),
         row({ label: 'Screen Sharing', value: 'Notifications Off' }),
       ]),
-      group([
+      // The SE has no Apple Intelligence options (Prioritise or Summarise), and no Announce Notifications row.
+      v.se ? group([row({ label: 'Suggestion Notifications', value: 'On' })]) : group([
         row({ label: 'Announce Notifications', value: 'Off' }),
         row({ label: 'Prioritize Notifications', value: 'On' }),
         row({ label: 'Summarize Notifications', value: 'Off' }),
@@ -318,7 +579,9 @@ const PAGES = {
   general: generalPage,
   swu: () => softwareUpdatePage('current'),
   swuAvail: () => softwareUpdatePage('available'),
-  notif: () => notificationsPage(true),
+  notif: (v) => notificationsPage(true, v),
+  restart: restartPage,
+  done: updateDonePage,
 };
 
 /* ------------------------------------------------------------------ the iPhone tree */
@@ -351,10 +614,12 @@ const IPHONE = {
         { page: 'settings', scroll: 'general', tap: 'general', say: 'Tap General.' },
         { page: 'general', tap: 'swu', say: 'Tap Software Update.' },
         { page: 'swuAvail', tap: 'update', say: 'Tap Update Now. Connect to Wi-Fi and a charger first.' },
-        { page: 'swuAvail', action: 'download', say: 'Wait for the download. Your iPhone restarts by itself to install it.' },
+        { page: 'swuAvail', action: 'download', ms: 7600, say: 'Wait while the update downloads. The time left counts down.' },
+        { page: 'restart', action: 'restart', ms: 5600, say: 'Your iPhone restarts by itself to install the update. Keep it charging, as this can take a while.' },
+        { page: 'done', tap: 'continue', say: 'When it says Software Update Complete, tap Continue.' },
       ],
       end: {
-        q: 'After it restarts, turn on Emergency Alerts.',
+        q: 'Your iPhone is up to date. Now check Emergency Alerts.',
         note: 'No update offered and still below iOS 27.2? Your iPhone may be too old: MySiren alerts need an iPhone 11 or newer.',
         options: [{ label: 'Next: check Emergency Alerts', go: 'alerts' }],
       },
@@ -619,10 +884,12 @@ function ensureCss() {
 /**
  * A drawn phone that plays one demo from a brand's tree. The Guide page drives it (js/pages/guide.js):
  * it owns the step text, buttons and overlays; this module owns the screens and their animations.
+ * opts.frame: the phone's body (see frameFor in js/pages/guide.js). 'se' draws the iPhone SE screens.
  * @returns {null | { el: HTMLElement, screen: HTMLElement, demo: object, i: number,
- *   start(key: string, at?: number): void, go(n: number, animate?: boolean): void, advance(): void, stop(): void }}
+ *   start(key: string, at?: number): void, go(n: number, animate?: boolean): void, advance(): void, stop(): void,
+ *   destroy(): void }}
  */
-export function createPhone(brand, demoKey) {
+export function createPhone(brand, demoKey, opts = {}) {
   const tree = TREES[brand];
   if (!tree || !tree.demos[demoKey]) return null;
   ensureCss();
@@ -633,9 +900,13 @@ export function createPhone(brand, demoKey) {
   const later = (fn, ms) => timers.push(setTimeout(fn, reduced ? 0 : ms));
   const stop = () => { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(frame); };
 
+  const ios = tree.skin === 'ios';
+  const v = { se: ios && opts.frame === 'se' };
   const stage = h('div', { class: 'gm-stage' });
-  const screen = h('div', { class: 'gm-screen' }, stage, statusBar(), h('div', { class: 'gm-island' }), h('div', { class: 'gm-homebar' }));
-  const el = h('div', { class: `gm-phone gm--${tree.skin}`, 'aria-hidden': 'true' }, screen);
+  const screen = h('div', { class: 'gm-screen' }, stage, statusBar(v, ios), h('div', { class: 'gm-island' }), h('div', { class: 'gm-homebar' }));
+  const el = h('div', { class: `gm-phone gm--${tree.skin}`, 'aria-hidden': 'true', dataset: opts.frame ? { frame: opts.frame } : undefined }, screen);
+  // The iPhone keeps the visitor's time, date and battery current while it is on the page.
+  const stopLive = ios ? startLive(el) : () => {};
 
   let demo = null; let i = 0; let current = null;
 
@@ -666,10 +937,13 @@ export function createPhone(brand, demoKey) {
     const prev = demo.steps[i - 1];
     const samePage = animate && current && prev && prev.page === step.page;
     if (!samePage) {
-      const next = tree.pages[step.page]();
+      const next = tree.pages[step.page](v);
+      if (ios) paintLive(next);
       if (animate && current && !reduced) {
         const old = current;
-        const kind = prev && prev.page === 'home' ? 'zoom' : 'push';
+        // Into and out of the restart, the screen fades; from the home screen an app zooms open.
+        const boot = ['restart', 'done'].includes(step.page) || (prev && prev.page === 'restart');
+        const kind = boot ? 'fade' : prev && prev.page === 'home' ? 'zoom' : 'push';
         next.classList.add(`gm-${kind}-in`);
         old.classList.add(`gm-${kind}-out`);
         later(() => old.remove(), 450);
@@ -678,7 +952,8 @@ export function createPhone(brand, demoKey) {
         stage.replaceChildren(next);
       }
       current = next;
-      screen.classList.toggle('gm-screen--dark', tree.skin === 'xiaomi' || step.page === 'home');
+      screen.classList.toggle('gm-screen--dark', tree.skin === 'xiaomi' || step.page === 'home' || step.page === 'restart');
+      screen.classList.toggle('gm-screen--boot', step.page === 'restart'); // no status bar while restarting
     }
     const pg = current;
     const delay = samePage || !animate ? 150 : 480;
@@ -687,7 +962,8 @@ export function createPhone(brand, demoKey) {
     const after = delay + (step.scroll && animate ? 1100 : 0);
     later(() => highlight(pg, step), after);
     if (step.action === 'switches') later(() => (step.flip ? flipSwitches(pg, step.flip) : checkSwitches(pg, step.check || [])), after);
-    if (step.action === 'download') later(() => download(pg), after);
+    if (step.action === 'download') later(() => (ios ? iosDownload(pg) : download(pg)), after);
+    if (step.action === 'restart') iosRestart(pg, after);
     if (!samePage && !step.scroll && pg.scroller && step.page === 'notif') pg.scroller.scrollTop = 0;
   }
 
@@ -737,6 +1013,35 @@ export function createPhone(brand, demoKey) {
     });
   }
 
+  /** iOS: the size line counts down the time left while the bar fills, then Preparing and Verifying. */
+  function iosDownload(pg) {
+    const meta = pg.querySelector('.gm-swu-size');
+    const bar = pg.querySelector('.gm-swu-bar');
+    if (!meta || !bar) return;
+    pg.querySelector('.gm-swu-actions').hidden = true;
+    pg.querySelector('.gm-swu-foot').hidden = true;
+    bar.hidden = false;
+    const fill = bar.firstChild;
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+    meta.textContent = 'About 15 minutes remaining';
+    later(() => { fill.style.transition = reduced ? 'none' : 'width 5.6s linear'; fill.style.width = '100%'; }, 60);
+    for (let m = 14; m >= 1; m--) later(() => { meta.textContent = `About ${m} minute${m > 1 ? 's' : ''} remaining`; }, 60 + (15 - m) * 380);
+    later(() => { meta.textContent = 'Preparing Update…'; }, 5900);
+    later(() => { meta.textContent = 'Verifying Update…'; }, 6800);
+  }
+
+  /** The restart: the logo appears on black, then the install bar fills. */
+  function iosRestart(pg, after) {
+    const logo = pg.querySelector('.gm-boot-logo');
+    const bar = pg.querySelector('.gm-boot-bar');
+    const fill = bar.firstChild;
+    logo.classList.remove('on'); bar.classList.remove('on');
+    fill.style.transition = 'none'; fill.style.width = '0%';
+    later(() => logo.classList.add('on'), after + 500);
+    later(() => { bar.classList.add('on'); fill.style.transition = reduced ? 'none' : 'width 3.6s cubic-bezier(.4,0,.6,1)'; fill.style.width = '100%'; }, after + 1100);
+  }
+
   function download(pg) {
     const actions = pg.querySelector('.gm-swu-actions');
     const prog = pg.querySelector('.gm-swu-progress');
@@ -751,5 +1056,6 @@ export function createPhone(brand, demoKey) {
   }
 
   start(demoKey, 0);
-  return { el, screen, start, go, advance, stop, get i() { return i; }, get demo() { return demo; } };
+  const destroy = () => { stop(); stopLive(); };
+  return { el, screen, start, go, advance, stop, destroy, get i() { return i; }, get demo() { return demo; } };
 }

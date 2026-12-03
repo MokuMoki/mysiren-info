@@ -31,10 +31,10 @@ The mockup is a drawing, never the screenshot itself. Before drawing anything, r
 - **Apps:** draw only apps that ship with the phone (Settings, Phone, Messages, Camera, Gallery, Clock, Calendar, Weather, the store, the browser). Replace third-party apps (banking, chat, games, work) with a generic system app, or a plain coloured tile with a neutral letter.
 - **Names and accounts:** no owner name, Apple ID or Mi or Samsung account, email, phone number or avatar. The account row at the top of Settings becomes a grey circle with the words "Your name" and "Account".
 - **Device details:** no device name, IMEI, serial number, Wi-Fi network name, Bluetooth device names or SIM labels. Show "Wi-Fi: On" or "Connected", not the network.
-- **Wallpaper and widgets:** use a plain gradient wallpaper. Widgets show neutral content (a clock at 9:41, a "Sunny 31°" weather widget), never real calendar events, photos, locations or reminders.
-- **Status bar:** fixed at 9:41, full signal, Wi-Fi and battery. No carrier name, no notification icons.
+- **Wallpaper and widgets:** use a plain gradient wallpaper (the iPhone home screen uses a dark one). Widgets show neutral content, never real calendar events, photos, locations or reminders. The iPhone mockup is the one exception that shows live details, and only ones from the visitor's own browser: see "Live details" below.
+- **Status bar:** full signal and Wi-Fi. No real carrier name (the iPhone SE shows the word "Carrier") and no notification icons. Xiaomi stays at 9:41 and 100.
 - **Badges and banners:** no notification counts, no "Software update available" badge unless it is part of the step, and no "Finish setting up" prompts.
-- **Brand marks:** draw generic icons (simple SVG glyphs) in the system's style. Don't copy the vendor's icon artwork, logos or wallpapers. Row labels and menu names are copied word for word, because users need to match them.
+- **Brand marks:** draw generic icons (simple SVG glyphs) in the system's style. Don't copy the vendor's icon artwork, logos or wallpapers. The two exceptions, at the owner's request, are the iOS 27 icon on the iPhone update card (`assets/guide/ios-27.png`) and the Apple logo on the iPhone restart screen, because users need to recognise those screens. Row labels and menu names are copied word for word, because users need to match them.
 
 If you're unsure about something, leave it out. The walkthrough only needs the rows near the path the user takes.
 
@@ -54,6 +54,10 @@ If you're unsure about something, leave it out. The walkthrough only needs the r
 - No pixel-perfect fonts. Use the system UI font at the phone's proportions.
 - The phone frame is generic (rounded rectangle, notch or island, or a punch-hole for Android), not a specific model.
 
+**Live details (iPhone only):** one shared 1 s ticker (`startLive(root)` in `js/guide-mockup.js`) paints every `[data-live]` element: the status-bar clock, the Calendar icon and widget (weekday and date), and the battery. The Clock icon's hands rotate to the current time and keep turning with a CSS animation (static under reduced motion). The battery uses `navigator.getBattery()` where the browser has it (Chromium); elsewhere it shows a full icon with no number. The weather widget asks `/cdn-cgi/trace` for the Cloudflare data centre (`colo`), maps a Malaysian one to its city (`MY_COLOS`), and falls back to Kuala Lumpur; then it fetches Open-Meteo (keyless, listed in the `_headers` CSP and credited on the About page). Browser geolocation is never used. If anything fails, the widget keeps its neutral fallback text.
+
+**iPhone SE differences:** the `se` frame changes more than the body. Its status bar has signal, "Carrier" and Wi-Fi on the left, the time in the middle and the battery with the percentage outside the icon on the right. The dock is a full-width square glass strip. Settings has the Home-button rows (Touch ID & Passcode, no Action Button, "Mobile Service", "Control Centre"). Notifications has the SE's own Display As picture and only the Suggestion Notifications row. In the dark theme its pages are near-black (#0c0c0d, groups #1c1c1e) instead of pure OLED black.
+
 ## 4. The decision tree
 
 The questions are asked **on the phone mockup itself**, as iOS-style list screens. The answers so far are listed beside the phone ("Your phone"), and tapping one goes back to that question. A detected brand prefills the answers, marked "(guessed)".
@@ -70,7 +74,7 @@ Do you know your {OS} version?   (sub: "MySiren alerts need {min} or later.")
   └─ No, I'm not sure      (Show me how to check)          → Demo: Check version ─┬─ "{min} or newer" → Turn on alerts
                                                                                   └─ "Older / update offered" → Update (from its update step)
 Update ends with "Next: check Emergency Alerts" → Turn on alerts.
-Turn on alerts ends with "You're set." + link to History, shown only after the last step has played. The demo then stops; it does not replay.
+Turn on alerts ends with "Keep these alerts on…" + "View past alerts" (History), shown only after the last step has played. The demo then stops; it does not replay.
 ```
 
 The phone's body changes with the answers (`data-frame` on `.gm-phone`, set by `frameFor(path)` in `js/pages/guide.js`), and the browser morphs one shape into the next:
@@ -88,7 +92,7 @@ The demo and static-guide phones keep the same frame. The static guide starts as
 The three demos are also tabs above the phone (Turn on alerts · Check version · Update), and "Change phone" starts the questions again. The URL becomes `#/guide?brand=<key>` once a demo opens, and that link skips straight to the OS question.
 
 - **Check version:** Home → Settings → path to the screen that shows the version → box the version.
-- **Update:** the same path → the update screen with an update offered → tap Update → progress. Ends with a note for phones that are too old to get the update.
+- **Update:** the same path → the update screen with an update offered → tap Update → progress. Ends with a note for phones that are too old to get the update. On the iPhone this follows Apple's flow: the card with the iOS 27 icon (`assets/guide/ios-27.png`), Update Now and Update Tonight → a progress bar under the version with "About N minutes remaining" counting down, then Preparing and Verifying → a black restart screen with the Apple logo and its own bar → "Software Update Complete" → Continue.
 - **Turn on alerts:** Home → Settings → alert settings → scroll to the switches → check or turn on each required switch.
 - **iOS:** AMBER, Emergency and Exercise Alert are drawn **on** (the iOS defaults). The red box walks down them one at a time, then frames all three, with the caption "Check that … are on". No finger taps.
 - **Xiaomi:** every type except Test is drawn **off**, and the finger turns each on in turn.
@@ -100,12 +104,14 @@ The three demos are also tabs above the phone (Turn on alerts · Check version �
 
 The phone lives in `js/guide-mockup.js` and `css/guide-mockup.css`. The questions, step list, controls and overlays (red box, finger dot, Optional tag) live in `js/pages/guide.js` and `css/guide.css`. Brands with a demo are the keys of `TREES` in `js/guide-mockup.js` and of `CHAPTERS` in `js/pages/guide.js`; brands without one get a menu path in `PATHS`.
 
-`createPhone(brand, demoKey)` returns `{ el, screen, start(key, at), go(n, animate), advance(), stop(), i, demo }`, or `null` if the brand has no tree. The page drives it; the phone never advances by itself.
+`createPhone(brand, demoKey, { frame })` returns `{ el, screen, start(key, at), go(n, animate), advance(), stop(), destroy(), i, demo }`, or `null` if the brand has no tree. `frame` sets `data-frame` (and the iPhone SE variant of each page). `destroy()` stops the demo and the live ticker; call it when the view goes away. The page drives the phone; it never advances by itself.
+
+Page builders take `v` (`{ se }`) so one tree serves both iPhone frames. Screens change with a push, a zoom (from Home) or a fade (into and out of the restart screen).
 
 To add a brand:
 
 1. In `js/guide-mockup.js`, add the brand's tree next to `IPHONE` and `XIAOMI`: `skin`, `pages` (page builders, built with `h()`, no `innerHTML`), and `demos.check / update / alerts`. Each demo has `title`, `steps` and `end`.
-   - A step is `{ page, scroll?, tap?, mark?, action?, flip?, check?, optional?, say }`. `tap` and `mark` name a `data-k` on the page; `action: 'switches'` with `flip: [...]` turns those switches on one by one (draw them off), or with `check: [...]` walks the red box down switches that are already on (draw them on). `optional` names the switch that gets the "Optional" tag.
+   - A step is `{ page, scroll?, tap?, mark?, action?, flip?, check?, optional?, ms?, say }`. `ms` adds the step's own animation time to how long autoplay waits on it (the iPhone `download` and `restart` actions). `tap` and `mark` name a `data-k` on the page; `action: 'switches'` with `flip: [...]` turns those switches on one by one (draw them off), or with `check: [...]` walks the red box down switches that are already on (draw them on). `optional` names the switch that gets the "Optional" tag.
    - `end` is `{ q, note?, link?, options: [{ label, go, at? }] }`.
    - Register the tree in `TREES`.
 2. Brand styles go in `css/guide-mockup.css`, scoped under `.gm--<skin>`. The phone's body (corners, bezels, camera, rail colour) is a frame: add `.gm-phone[data-frame="<brand>"]` rules in the Frames section, and the key to `ANDROID_FRAMES` in `js/pages/guide.js`. Use real colours where they help recognition: the HyperOS blue, the One UI blue, the iOS switch green.
