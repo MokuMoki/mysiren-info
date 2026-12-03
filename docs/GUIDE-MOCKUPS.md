@@ -6,23 +6,7 @@ The first finished example is the iPhone (iOS 27.2) in `js/guide-mockup.js` and 
 
 ## 1. What the owner supplies
 
-Send portrait screenshots from one phone with the system language set to English. Light mode is preferred.
-
-| Set | Screens | Used for |
-| --- | --- | --- |
-| **A. Home** | The home screen. Also the app drawer or App Library, if Settings isn't on the home screen. | The first step: find and tap Settings |
-| **B. Settings, top to bottom** | The whole Settings list, scrolled a screen at a time with some overlap, until the end. | The scrolling list and its row order |
-| **C. System update path** | Every screen from Settings to the "check for updates" button, plus the "About phone" or "Software version" screen showing the OS version. | The "Update your phone" step |
-| **D. Emergency alerts path** | Every screen from Settings to the Wireless emergency alerts switches. Scroll it fully, and add one screenshot with every switch on. | The main walkthrough |
-
-Name the files `<brand>-<set>-<n>` (for example `xiaomi-D-3.png`). Keep them out of the repo: put them in `evidence/raw/` or the scratchpad, since they contain personal apps and data.
-
-Note with them:
-
-- the phone model, OS and version, e.g. "Xiaomi 14T, HyperOS 3, Android 16";
-- the carrier;
-- the exact label of each switch, especially ones that differ from other brands (e.g. "Extreme threats", "Presidential alerts", "Test alerts");
-- whether the Settings search can find "emergency alerts". This can become a tip in the caption.
+See **`docs/MOCKUP-STANDARD.md`**: how to set the phone up, which screenshots to take (sets A to G, light and dark), the notes to send with them and how to name the files. It also sets the quality bar every mockup must meet, with the iPhone and Xiaomi mockups as the reference. Keep the screenshots out of the repo, in `evidence/raw/` or the scratchpad.
 
 ## 2. Privacy rules (always)
 
@@ -140,3 +124,4 @@ To add a brand:
 - [ ] `node --input-type=module --check < js/guide-mockup.js` passes, and the console is clean.
 - [ ] `python3 scripts/validate.py` passes.
 - [ ] The OS version in the guide text matches the screenshots (set C).
+- [ ] The acceptance list in `docs/MOCKUP-STANDARD.md` Part C is met.
