@@ -302,7 +302,7 @@ function notificationsPage(alertsOn) {
       group(apps),
       header('Government Alerts'),
       group([
-        // Demo: the three required switches start off and get turned on. Test Alert is optional.
+        // iOS defaults: AMBER, Emergency and Exercise on, Test off. The demo checks the three; Test Alert is optional.
         gov('AMBER Alert', alertsOn),
         gov('Emergency Alert', alertsOn),
         gov('Exercise Alert', alertsOn),
@@ -318,7 +318,7 @@ const PAGES = {
   general: generalPage,
   swu: () => softwareUpdatePage('current'),
   swuAvail: () => softwareUpdatePage('available'),
-  notif: () => notificationsPage(false),
+  notif: () => notificationsPage(true),
 };
 
 /* ------------------------------------------------------------------ the iPhone tree */
@@ -364,13 +364,13 @@ const IPHONE = {
       steps: [
         { page: 'home', tap: 'settings', say: 'Open Settings.' },
         { page: 'settings', scroll: 'notifications', tap: 'notifications', say: 'Scroll down and tap Notifications.' },
-        { page: 'notif', scroll: 'gov', mark: 'gov', say: 'Scroll to the bottom, to Government Alerts.' },
-        { page: 'notif', action: 'switches', flip: ['AMBER Alert', 'Emergency Alert', 'Exercise Alert'], optional: 'Test Alert', say: 'Turn on AMBER, Emergency and Exercise Alert if any is off. Test Alert is optional.' },
+        { page: 'notif', scroll: 'Test Alert', mark: 'gov', say: 'Scroll to the bottom, to Government Alerts.' },
+        { page: 'notif', scroll: 'Test Alert', action: 'switches', check: ['AMBER Alert', 'Emergency Alert', 'Exercise Alert'], optional: 'Test Alert', say: 'Check that AMBER, Emergency and Exercise Alert are on. They are on by default; turn on any that is off. Test Alert is optional.' },
       ],
       end: {
         q: 'You’re set.',
-        note: 'Keep these alerts on. After the next alert, check History to see if your phone received it.',
-        link: { href: '#/history?tier=Test+Alert', text: 'Open History' },
+        note: 'Keep these alerts on. Your phone should then receive any MySiren alert that the relevant agency sends to the area you’re in.',
+        link: { href: '#/history', text: 'View past alerts' },
         options: [],
       },
     },
@@ -596,7 +596,7 @@ const XIAOMI = {
       end: {
         q: 'You’re set.',
         note: 'Emergency alert history, at the bottom of this page, lists alerts your phone received. After the next test, compare it with History.',
-        link: { href: '#/history?tier=Test+Alert', text: 'Open History' },
+        link: { href: '#/history', text: 'View past alerts' },
         options: [],
       },
     },
@@ -686,7 +686,7 @@ export function createPhone(brand, demoKey) {
     if (step.scroll) later(() => scrollTo(pg, step.scroll, animate), delay);
     const after = delay + (step.scroll && animate ? 1100 : 0);
     later(() => highlight(pg, step), after);
-    if (step.action === 'switches') later(() => flipSwitches(pg, step.flip || []), after);
+    if (step.action === 'switches') later(() => (step.flip ? flipSwitches(pg, step.flip) : checkSwitches(pg, step.check || [])), after);
     if (step.action === 'download') later(() => download(pg), after);
     if (!samePage && !step.scroll && pg.scroller && step.page === 'notif') pg.scroller.scrollTop = 0;
   }
@@ -727,6 +727,13 @@ export function createPhone(brand, demoKey) {
   function flipSwitches(pg, keys) {
     keys.forEach((k, n) => {
       later(() => pg.querySelector(`.gm-sw[data-k="${k}"], .gm-msw[data-k="${k}"]`)?.classList.add('gm-on'), 700 + n * 900);
+    });
+  }
+
+  /** Switches that are already on: mark each as checked in turn, so the page's red box can walk down them. */
+  function checkSwitches(pg, keys) {
+    keys.forEach((k, n) => {
+      later(() => pg.querySelector(`.gm-sw[data-k="${k}"], .gm-msw[data-k="${k}"]`)?.classList.add('gm-seen'), 700 + n * 900);
     });
   }
 

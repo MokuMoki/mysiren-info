@@ -101,7 +101,7 @@ Nothing is stored or sent anywhere.
 
 1. **Check your software is up to date.** MCMC asks for the latest OS update, then a restart. Its preliminary minimums are iPhone 11 or newer on iOS 27.2+, Android 12+, and Huawei EMUI 16+.
 2. **Open the alert settings.** The menu path, with a screenshot of each screen.
-3. **Turn on the alert types.** Every type except Test Alert, which is optional.
+3. **Turn on the alert types.** Every type except Test Alert, which is optional. On iPhone, AMBER, Emergency and Exercise Alert are on by default, so the step is to check they are still on.
 4. **Confirm it worked.** Link to the latest test on History. Android users can also check the phone's alert history screen.
 
 | Brand | Menu path | Status |

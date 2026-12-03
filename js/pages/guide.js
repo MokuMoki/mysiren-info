@@ -240,7 +240,10 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     }
     const s = screenFor(path);
     askUI.phone.dataset.frame = frameFor(path); // morphs to the phone picked so far
-    askUI.left.replaceChildren(h('h3', { class: 'g-all-h', text: 'Your phone' }), answersList(!s.stop));
+    askUI.left.replaceChildren(
+      h('p', { class: 'g-summary' }, h('span', { class: 'g-summary-phone', text: 'Select your device information' })),
+      h('h3', { class: 'g-steps-h', text: 'Your phone' }),
+      answersList(!s.stop));
     showScreen(s, dir);
   }
 
@@ -250,8 +253,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       class: 'gm-row gm-row--plain g-pick-row', style: dir ? null : `animation-delay:${n * 40}ms`, role: 'button', tabindex: '0',
       on: { click: () => answer(r.id), keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); answer(r.id); } } },
     }, h('div', { class: 'gm-row-main' },
-      h('span', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: r.label }), r.sub ? h('span', { class: 'gm-row-sub', text: r.sub }) : null),
-      h('span', { class: 'g-chev', 'aria-hidden': 'true', text: '›' }))));
+      h('span', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: r.label }), r.sub ? h('span', { class: 'gm-row-sub', text: r.sub }) : null))));
     const pg = h('div', { class: 'g-pp' + (s.stop ? ' g-pp--stop' : '') },
       path.length ? h('button', { type: 'button', class: 'g-pp-back', on: { click: () => back(path.length - 1) } }, '‹ Back') : null,
       h('div', { class: 'g-pp-body' },
@@ -316,7 +318,8 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     const end = endBlock(P.demo.end);
 
     const prog = h('div', { class: 'g-prog', 'aria-hidden': 'true' }, steps.map(() => h('i', null, h('b'))));
-    const cap = h('p', { class: 'g-cap', 'aria-live': 'polite' });
+    // The step text is in the step list, so the caption is for screen readers only: it announces each step.
+    const cap = h('p', { class: 'sr-only', 'aria-live': 'polite' });
     const backBtn = h('button', { type: 'button', class: 'btn', on: { click: () => { pause(); if (P.i > 0) P.go(P.i - 1, false); } } }, '‹ Back');
     const playBtn = h('button', { type: 'button', class: 'btn g-play', on: { click: togglePlay } });
     const nextBtn = h('button', { type: 'button', class: 'btn', on: { click: () => { pause(); stepForward(); } } }, 'Next ›');
@@ -332,8 +335,8 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       h('div', { class: 'g-left' },
         summary(),
         tabs(brand),
-        h('h3', { class: 'g-all-h', text: 'All steps' }),
-        h('ol', { class: 'g-steps' }, items),
+        h('h3', { class: 'g-steps-h', text: 'All steps' }),
+        h('ol', { class: 'g-steps', 'aria-label': 'Steps' }, items),
         end),
       h('div', { class: 'g-right g-enter' },
         phoneBox(P.el), prog, cap,
@@ -344,7 +347,8 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     function dwell(n) {
       const st = steps[n];
       const moveIn = n === 0 || steps[n - 1].page !== st.page ? 480 : 150;
-      const flips = st.flip ? 700 + st.flip.length * 900 : 0;
+      const keys = st.flip || st.check;
+      const flips = keys ? 700 + keys.length * 900 : 0;
       return moveIn + (st.scroll ? 1100 : 0) + flips + (st.action === 'download' ? 2600 : 0) + Math.min(4200, Math.max(1800, st.say.length * 32));
     }
 
@@ -434,14 +438,19 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       }
       let target = null;
       let tapAt = null;
+      let rows = null;
       if (pg && st.action === 'switches') {
-        const sws = (st.flip || []).map((k) => pg.querySelector(`.gm-sw[data-k="${k}"], .gm-msw[data-k="${k}"]`)).filter(Boolean);
-        const on = sws.filter((e) => e.classList.contains('gm-on')).length;
-        if (on > flipped) { flipped = on; press(); }
-        const nextSw = sws.find((e) => !e.classList.contains('gm-on'));
-        tapAt = nextSw || null;
+        // flip: switches that start off; the finger turns each on. check: switches already on; the box walks down them.
+        const sws = (st.flip || st.check || []).map((k) => pg.querySelector(`.gm-sw[data-k="${k}"], .gm-msw[data-k="${k}"]`)).filter(Boolean);
+        const doneCls = st.flip ? 'gm-on' : 'gm-seen';
+        const done = sws.filter((e) => e.classList.contains(doneCls)).length;
+        if (st.flip && done > flipped) { flipped = done; press(); }
+        const nextSw = sws.find((e) => !e.classList.contains(doneCls));
+        tapAt = st.flip ? nextSw || null : null;
         const cur = nextSw || sws[sws.length - 1];
         target = cur && cur.closest('.gm-row, .gm-mrow');
+        // Once every switch is checked, one box frames them all.
+        if (st.check && !nextSw && sws.length) rows = [sws[0], sws[sws.length - 1]].map((e) => rectOf(e.closest('.gm-row, .gm-mrow')));
         const o = st.optional && pg.querySelector(`.gm-sw[data-k="${st.optional}"], .gm-msw[data-k="${st.optional}"]`);
         const orow = o && o.closest('.gm-row, .gm-mrow');
         const or = rectOf(orow);
@@ -467,7 +476,9 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
           tapAt = t || null;
         }
       }
-      const br = rectOf(target);
+      const br = rows && rows[0] && rows[1]
+        ? { x: Math.min(rows[0].x, rows[1].x), y: rows[0].y, w: Math.max(rows[0].w, rows[1].w), h: rows[1].y + rows[1].h - rows[0].y }
+        : rectOf(target);
       if (br) { place(box, br, 3); box.classList.add('on'); } else box.classList.remove('on');
       const tr = reduced ? null : rectOf(tapAt);
       if (!tr) { tap.classList.remove('on'); return; }
@@ -505,7 +516,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
         e.note ? h('p', { class: 'muted', text: e.note }) : null,
         e.link ? h('p', null, h('a', { href: e.link.href, text: e.link.text + ' ›' })) : null,
         done ? null : h('div', { class: 'g-end-opts' }, e.options.map((o) => h('button', {
-          type: 'button', class: 'btn', text: o.label + ' ›',
+          type: 'button', class: 'btn', text: o.label,
           on: { click: () => { startAt = o.at || 0; chapter = o.go; demo(); } },
         }))),
       ].filter(Boolean));
@@ -540,8 +551,8 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       h('div', { class: 'g-left' },
         summary(),
         h('p', { class: 'unverified', text: 'Not yet checked on a device' }),
-        h('h3', { class: 'g-all-h', text: 'All steps' }),
-        h('ol', { class: 'g-steps' }, steps.map((s, n) => h('li', { class: 'g-step' },
+        h('h3', { class: 'g-steps-h', text: 'All steps' }),
+        h('ol', { class: 'g-steps', 'aria-label': 'Steps' }, steps.map((s, n) => h('li', { class: 'g-step' },
           h('div', { class: 'g-row' }, h('span', { class: 'g-n', text: String(n + 1) }), h('span', { text: s }))))),
         h('div', { class: 'g-end on' },
           h('p', { class: 'g-end-q' }, h('strong', { text: 'Then confirm it worked.' })),

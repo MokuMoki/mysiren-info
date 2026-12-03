@@ -1,6 +1,6 @@
 # Guide mockups: how to build one for a phone brand
 
-The Guide page (`#/guide?brand=<key>`) can show an interactive phone instead of static screenshots. The user moves through it one step at a time. Each step plays a short animation on a drawn phone (tap, scroll, open a page, flip a switch) with a caption under it. Use this document every time a new brand or OS version gets a mockup.
+The Guide page (`#/guide?brand=<key>`) can show an interactive phone instead of static screenshots. The user moves through it one step at a time. Each step plays a short animation on a drawn phone (tap, scroll, open a page, flip a switch), and the step list beside it (below it on mobile) highlights the current step's caption. Use this document every time a new brand or OS version gets a mockup.
 
 The first finished example is the iPhone (iOS 27.2) in `js/guide-mockup.js` and `css/guide-mockup.css`.
 
@@ -89,8 +89,10 @@ The three demos are also tabs above the phone (Turn on alerts · Check version �
 
 - **Check version:** Home → Settings → path to the screen that shows the version → box the version.
 - **Update:** the same path → the update screen with an update offered → tap Update → progress. Ends with a note for phones that are too old to get the update.
-- **Turn on alerts:** Home → Settings → alert settings → scroll to the switches → turn them on one by one.
-- Draw every required alert switch **off**, then turn each on in turn, so the demo shows what to do whatever the phone's defaults are. **Test Alert is always optional**: it stays off and gets a dashed "Optional" tag. iOS turns on AMBER, Emergency and Exercise; Xiaomi turns on every type except Test.
+- **Turn on alerts:** Home → Settings → alert settings → scroll to the switches → check or turn on each required switch.
+- **iOS:** AMBER, Emergency and Exercise Alert are drawn **on** (the iOS defaults). The red box walks down them one at a time, then frames all three, with the caption "Check that … are on". No finger taps.
+- **Xiaomi:** every type except Test is drawn **off**, and the finger turns each on in turn.
+- **Test Alert is always optional**: it stays off and gets a dashed "Optional" tag.
 - The highlight is always a **red box** (`.g-box`) around the target row or icon, never a glow on the element. A finger dot shows each tap and each switch press.
 - Captions: one or two short sentences, with the exact menu labels.
 
@@ -103,13 +105,13 @@ The phone lives in `js/guide-mockup.js` and `css/guide-mockup.css`. The question
 To add a brand:
 
 1. In `js/guide-mockup.js`, add the brand's tree next to `IPHONE` and `XIAOMI`: `skin`, `pages` (page builders, built with `h()`, no `innerHTML`), and `demos.check / update / alerts`. Each demo has `title`, `steps` and `end`.
-   - A step is `{ page, scroll?, tap?, mark?, action?, flip?, optional?, say }`. `tap` and `mark` name a `data-k` on the page; `action: 'switches'` with `flip: [...]` turns those switches on one by one, and `optional` names the switch that gets the "Optional" tag.
+   - A step is `{ page, scroll?, tap?, mark?, action?, flip?, check?, optional?, say }`. `tap` and `mark` name a `data-k` on the page; `action: 'switches'` with `flip: [...]` turns those switches on one by one (draw them off), or with `check: [...]` walks the red box down switches that are already on (draw them on). `optional` names the switch that gets the "Optional" tag.
    - `end` is `{ q, note?, link?, options: [{ label, go, at? }] }`.
    - Register the tree in `TREES`.
 2. Brand styles go in `css/guide-mockup.css`, scoped under `.gm--<skin>`. The phone's body (corners, bezels, camera, rail colour) is a frame: add `.gm-phone[data-frame="<brand>"]` rules in the Frames section, and the key to `ANDROID_FRAMES` in `js/pages/guide.js`. Use real colours where they help recognition: the HyperOS blue, the One UI blue, the iOS switch green.
 3. In `js/pages/guide.js`, add the brand to `CHAPTERS` (tab labels), and to `osName` / `osMin` if its OS minimum differs. Remove it from `PATHS`.
 4. Respect `prefers-reduced-motion`: autoplay is off and the finger dot is hidden. The existing CSS handles the rest.
-5. Accessibility: the phone is `aria-hidden` during demos, and the caption, step list and Back / Next buttons carry the meaning. Every caption must make sense without seeing the phone. The question screens are real buttons and are keyboard-reachable.
+5. Accessibility: the phone is `aria-hidden` during demos, and the caption (a screen-reader-only `aria-live` line), step list and Back / Next buttons carry the meaning. Every caption must make sense without seeing the phone. The question screens are real buttons and are keyboard-reachable.
 
 ## 6. Checklist before showing it
 
