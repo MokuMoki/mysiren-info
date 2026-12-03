@@ -362,7 +362,7 @@ function settingsPage(v = {}) {
         row({ ico: 'airplane', label: 'Airplane Mode', toggle: sw(false) }),
         row({ ico: 'wifi', label: 'Wi-Fi', value: 'On' }),
         row({ ico: 'bluetooth', label: 'Bluetooth', value: 'On' }),
-        row({ ico: 'cellular', label: 'Cellular' }),
+        row({ ico: 'cellular', label: 'Mobile Service' }),
         row({ ico: 'hotspot', label: 'Personal Hotspot' }),
         row({ ico: 'battery', label: 'Battery' }),
         row({ ico: 'vpn', label: 'VPN', toggle: sw(false) }),
@@ -373,7 +373,7 @@ function settingsPage(v = {}) {
         row({ ico: 'action', label: 'Action Button' }),
         row({ ico: 'appearance', label: 'Appearance' }),
         row({ ico: 'camera', label: 'Camera' }),
-        row({ ico: 'control', label: 'Control Center' }),
+        row({ ico: 'control', label: 'Control Centre' }),
         row({ ico: 'display', label: 'Display & Brightness' }),
         row({ ico: 'homescreen', label: 'Home Screen & App Library' }),
         row({ ico: 'search', label: 'Search' }),
@@ -555,8 +555,8 @@ function notificationsPage(alertsOn, v = {}) {
       // The SE has no Apple Intelligence options (Prioritise or Summarise), and no Announce Notifications row.
       v.se ? group([row({ label: 'Suggestion Notifications', value: 'On' })]) : group([
         row({ label: 'Announce Notifications', value: 'Off' }),
-        row({ label: 'Prioritize Notifications', value: 'On' }),
-        row({ label: 'Summarize Notifications', value: 'Off' }),
+        row({ label: 'Prioritise Notifications', value: 'On' }),
+        row({ label: 'Summarise Notifications', value: 'Off' }),
         row({ label: 'Suggestion Notifications', value: 'On' }),
       ]),
       header('Notification Style'),
