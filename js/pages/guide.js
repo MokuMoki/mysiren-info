@@ -522,7 +522,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
         }))),
         e.help ? h('div', { class: 'g-end-help' },
           h('p', { class: 'g-end-q' }, h('span', { class: 'dot-help', 'aria-hidden': 'true', text: '?' }), h('strong', { text: e.help.q })),
-          h('ul', null, e.help.items.map((it) => {
+          h('ul', { class: 'muted' }, e.help.items.map((it) => {
             const [text, go] = [].concat(it);
             return h('li', null, text, go ? ' ' : null, go ? h('button', {
               type: 'button', class: 'g-link', text: go.label + ' ›',
