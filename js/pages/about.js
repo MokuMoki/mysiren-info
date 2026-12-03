@@ -35,7 +35,7 @@ function privacy(ctx) {
       'There are no accounts, cookies, analytics, trackers or ads.',
       'If you pick Light or Dark in the theme menu, your browser remembers it on your device. System, the default, saves nothing.',
       'The Guide guesses your phone brand from information your browser already shares. The guess stays in your browser and is never sent anywhere.',
-      ['The Guide\'s iPhone mockup shows your current time and, where your browser allows it, your battery level. Both stay in your browser. Its weather widget asks ', link('https://open-meteo.com', 'Open-Meteo'), ' for the weather in one Malaysian city: the one nearest the Cloudflare data centre that serves you, or Kuala Lumpur. Your browser\'s location is never used, but Open-Meteo sees your IP address, as any site your browser contacts does.'],
+      ['The Guide\'s iPhone and Android mockups show your current time and, where your browser allows it, your battery level. Both stay in your browser. Their weather widgets ask ', link('https://open-meteo.com', 'Open-Meteo'), ' for the weather in one Malaysian city: the one nearest the Cloudflare data centre that serves you, or Kuala Lumpur. Your browser\'s location is never used, but Open-Meteo sees your IP address, as any site your browser contacts does.'],
       ['"I got this too" asks for your state, then adds one to a public counter for that alert and state at ', link(ctx.config.abacus?.base_url || 'https://abacus.jasoncameron.dev', 'Abacus'), '. Nothing else about you is sent. Your browser also saves a small note that you reported it, so you are not asked again for 7 days. It stays on your device, and clearing this site\'s data removes it.'],
       ['The Submit forms are run by ', link('https://tally.so', 'Tally'), '. They collect only what you upload and type, including an optional email so I can follow up. Submissions are deleted from Tally within 30 days, including the original screenshot, the raw output and your email. Only the details published on the alert’s page are kept, and screenshots are cropped to the alert before anything is published.'],
       'Previewing an alert plays the sound and voice inside your browser. Nothing is sent.',
@@ -73,7 +73,7 @@ function attributions(ctx) {
     h('h3', { text: 'Map data' }),
     h('p', null, 'State boundaries from ', link('https://www.geoboundaries.org', 'geoBoundaries'), ' (OpenStreetMap), under the Open Database License 1.0. © OpenStreetMap contributors.'),
     h('h3', { text: 'Weather data' }),
-    h('p', null, 'The weather in the Guide\'s iPhone mockup is from ', link('https://open-meteo.com', 'Open-Meteo'), ', under CC BY 4.0.'),
+    h('p', null, 'The weather in the Guide\'s phone mockups is from ', link('https://open-meteo.com', 'Open-Meteo'), ', under CC BY 4.0.'),
     h('h3', { text: 'Licence' }),
     h('p', null, 'The alert log (', link(ctx.config.data_url, 'alerts.json'), ') is CC BY 4.0, and the site code is MIT. If you reuse the data, credit MySiren Info.'));
 }

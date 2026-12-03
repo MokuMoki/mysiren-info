@@ -82,6 +82,10 @@ const SRC = {
   aosp: 'https://source.android.com/docs/core/architecture/modular-system/cellbroadcast',
   thai: 'https://www.nationthailand.com/business/tech/40048664',
   thaiAis: 'https://www.nationthailand.com/pr-news/pr-news/40048944',
+  thaiTest: 'https://thepattayanews.com/2026/01/16/thailand-to-conduct-first-nationwide-test-of-cell-broadcast-emergency-alert-system-on-january-20th/',
+  ios16716: 'https://support.apple.com/127113',
+  norway: 'https://www.emergencyalert.no/who-can-receive-emergency-alerts/',
+  sgAlert: 'https://www.scdf.gov.sg/home/civil-defence-shelter/emergency-alert-%28sg-alert%29',
   hawaii: 'https://en.wikipedia.org/wiki/2018_Hawaii_false_missile_alert',
   ukTest: 'https://www.ispreview.co.uk/index.php/2023/04/three-uk-coughs-to-problems-with-emergency-alert-test.html',
 };
@@ -133,6 +137,10 @@ function iphoneVersion() {
       p('What is official: Apple says only that alerts work "when using a SIM card or eSIM from a supported network provider". It publishes no list of countries or minimum versions, and its iOS 27.2 notes do not mention Malaysia.', ...src(SRC.apple, 'Apple'), ' On Android, since Android 11 the alert receiver is a separate module that "can receive updates to functionality outside of the normal Android release cycle".', ...src(SRC.aosp, 'Android')),
       p('Thailand is the closest example. In 2025 Thai iPhones got alerts only after an Apple update for Thai SIMs, and only on iOS 18. iPhone X and older, which cannot run iOS 18, were left out.', ...src(SRC.thai, 'The Nation'), ...src(SRC.thaiAis, 'AIS')),
       p('Our reading, not confirmed by any source: iOS 27.2 is probably the first version Apple tested with Malaysia\'s networks. "iPhone 11 or newer" probably just means the models that can run iOS 27. Android 12 rather than 11 looks like a testing choice, not a technical limit.')),
+    faqRow('Will older iPhones get MySiren later through an update?',
+      p('Probably not. In Thailand, iPhones that cannot run iOS 18 (iPhone X and older) never got alerts. Apple still sends them security updates (iOS 16.7.x for iPhone 8 and X), but none mention alerts.', ...src(SRC.ios16716, 'Apple'), ' Thailand’s first nationwide test in January 2026 still said only iOS 18 or later would receive it.', ...src(SRC.thaiTest, 'Pattaya News'), ' Older iPhones there still rely on SMS warnings.'),
+      p('Older iOS versions can receive alerts: Norway supports the iPhone 8 on iOS 16.2.', ...src(SRC.norway, 'emergencyalert.no'), ' The limit comes from when Apple turns a country on. Each new country gets the iOS version that is current at launch: Thailand iOS 18 in 2025, Singapore iOS 26.4 in 2026.', ...src(SRC.sgAlert, 'SCDF')),
+      p('So an iPhone that cannot run iOS 27 will most likely never receive MySiren, and will keep getting flood warnings by SMS. This is our reading of the record, not an official statement.')),
   ];
 }
 
@@ -254,7 +262,7 @@ const group = (title, rows) => [h('h2', { text: title }), h('div', { class: 'faq
 // Six groups, ordered by what visitors most often come for. Rows are built
 // above and picked by their question text, so wording lives in one place.
 const GROUPS = [
-  ['Getting started', ['What is MySiren?', 'Do I need an app', 'Which phones can receive it?', 'How do I turn on emergency alerts?', 'Can tourists, roaming visitors', 'Why does an iPhone need iOS 27.2', 'Can I turn MySiren off?']],
+  ['Getting started', ['What is MySiren?', 'Do I need an app', 'Which phones can receive it?', 'How do I turn on emergency alerts?', 'Can tourists, roaming visitors', 'Why does an iPhone need iOS 27.2', 'Will older iPhones get MySiren later', 'Can I turn MySiren off?']],
   ['When an alert arrives', ['What should I do when I get an alert?', 'How can I tell a real alert from a test?', 'What do the alert types mean?', 'Why did it sound loudly', 'Why does my phone read alerts aloud', 'Why was the header in Malay', 'Why does the text have']],
   ['Not getting alerts', ['Why didn\'t my phone get the alert?', 'Why did others get an alert', 'Why didn\'t I get the test alert?', 'When will I not receive alerts?', 'Does it work on a dual SIM', 'What if my phone\'s software']],
   ['Myths and rumours', ['Does it track my location', 'Are WhatsApp, SMS or app messages', 'Was there a public test in four states', 'Won\'t the network be jammed']],

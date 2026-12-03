@@ -283,7 +283,7 @@
    iphone   iPhone with Dynamic Island (the default .gm-phone look)
    se       iPhone SE: thick top and bottom bezels, earpiece, Home button, square screen
    android  generic Android: centred punch-hole camera, gesture bar
-   <brand>  samsung, pixel, xiaomi, oppo, realme, vivo, honor, huawei
+   <brand>  samsung, xiaomi (Other Android uses android)
    Every value is a plain property, so the browser morphs one frame into the next. */
 .gm-phone { transition: border-radius .55s cubic-bezier(.3,.7,.2,1), background-color .55s, box-shadow .55s; }
 .gm-screen { transition: top .55s cubic-bezier(.3,.7,.2,1), right .55s cubic-bezier(.3,.7,.2,1), bottom .55s cubic-bezier(.3,.7,.2,1), left .55s cubic-bezier(.3,.7,.2,1), border-radius .55s cubic-bezier(.3,.7,.2,1); }
@@ -311,15 +311,11 @@
 .gm-phone[data-frame="se"] .gm-home { padding-top: 32px; }
 
 /* Android: a punch-hole camera instead of the island, a thinner gesture bar. */
-.gm-phone[data-frame="android"], .gm-phone[data-frame="samsung"], .gm-phone[data-frame="pixel"], .gm-phone[data-frame="xiaomi"],
-.gm-phone[data-frame="oppo"], .gm-phone[data-frame="realme"], .gm-phone[data-frame="vivo"], .gm-phone[data-frame="honor"], .gm-phone[data-frame="huawei"] { --hole: 11px; }
-.gm-phone[data-frame="android"] .gm-island, .gm-phone[data-frame="samsung"] .gm-island, .gm-phone[data-frame="pixel"] .gm-island,
-.gm-phone[data-frame="xiaomi"] .gm-island, .gm-phone[data-frame="oppo"] .gm-island, .gm-phone[data-frame="realme"] .gm-island, .gm-phone[data-frame="vivo"] .gm-island {
+.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"]) { --hole: 11px; }
+.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"]) .gm-island {
   width: var(--hole); height: var(--hole); margin-left: calc(var(--hole) / -2); top: 12px; border-radius: 50%;
 }
-.gm-phone[data-frame="android"] .gm-homebar, .gm-phone[data-frame="samsung"] .gm-homebar, .gm-phone[data-frame="pixel"] .gm-homebar,
-.gm-phone[data-frame="xiaomi"] .gm-homebar, .gm-phone[data-frame="oppo"] .gm-homebar, .gm-phone[data-frame="realme"] .gm-homebar,
-.gm-phone[data-frame="vivo"] .gm-homebar, .gm-phone[data-frame="honor"] .gm-homebar, .gm-phone[data-frame="huawei"] .gm-homebar {
+.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"]) .gm-homebar {
   width: 72px; height: 3px; margin-left: -36px; bottom: 5px;
 }
 
@@ -331,41 +327,10 @@
 .gm-phone[data-frame="samsung"] .gm-screen { top: 7px; right: 7px; bottom: 7px; left: 7px; border-radius: 13px; }
 .gm-phone[data-frame="samsung"] .gm-island { top: 10px; }
 
-/* Google Pixel: soft round corners, thicker bezel, polished rail. */
-.gm-phone[data-frame="pixel"] { border-radius: 44px; background: #26282b; box-shadow: inset 0 0 0 2.5px #b4b9bf, inset 0 0 0 5px #26282b; --hole: 12px; }
-.gm-phone[data-frame="pixel"] .gm-screen { top: 12px; right: 12px; bottom: 12px; left: 12px; border-radius: 33px; }
-.gm-phone[data-frame="pixel"] .gm-island { top: 13px; }
-
 /* Xiaomi: same shape as the Xiaomi demo (.gm--xiaomi). */
 .gm-phone[data-frame="xiaomi"] { border-radius: 40px; background: #1c1c1e; }
 .gm-phone[data-frame="xiaomi"] .gm-screen { top: 10px; right: 10px; bottom: 10px; left: 10px; border-radius: 31px; }
 .gm-phone[data-frame="xiaomi"] .gm-island { top: 13px; }
-
-/* OPPO: very thin bezels, green-tinted rail. */
-.gm-phone[data-frame="oppo"] { border-radius: 38px; background: #1d2321; box-shadow: inset 0 0 0 2px #6f8a7f, inset 0 0 0 4px #1d2321; }
-.gm-phone[data-frame="oppo"] .gm-screen { top: 6px; right: 6px; bottom: 6px; left: 6px; border-radius: 32px; }
-
-/* realme: camera in the top-left corner, yellow rail. */
-.gm-phone[data-frame="realme"] { border-radius: 32px; background: #1f1f1f; box-shadow: inset 0 0 0 2px #d6b43a, inset 0 0 0 4px #1f1f1f; }
-.gm-phone[data-frame="realme"] .gm-screen { top: 8px; right: 8px; bottom: 8px; left: 8px; border-radius: 25px; }
-.gm-phone[data-frame="realme"] .gm-island { left: 26px; top: 12px; }
-
-/* vivo: curved screen edges, blue rail. */
-.gm-phone[data-frame="vivo"] { border-radius: 40px; background: #1b2131; box-shadow: inset 0 0 0 2px #5d6f9e, inset 0 0 0 4px #1b2131; }
-.gm-phone[data-frame="vivo"] .gm-screen { top: 6px; right: 5px; bottom: 6px; left: 5px; border-radius: 34px; }
-
-/* Honor and Huawei: a pill-shaped camera cut-out and curved edges. */
-.gm-phone[data-frame="honor"] { border-radius: 40px; background: #241f2e; box-shadow: inset 0 0 0 2px #8a7fb0, inset 0 0 0 4px #241f2e; }
-.gm-phone[data-frame="honor"] .gm-screen { top: 6px; right: 5px; bottom: 6px; left: 5px; border-radius: 34px; }
-.gm-phone[data-frame="honor"] .gm-island { width: 40px; height: 13px; margin-left: -20px; top: 11px; border-radius: 7px; }
-.gm-phone[data-frame="huawei"] { border-radius: 38px; background: #1c1c1e; box-shadow: inset 0 0 0 2px #a68a5b, inset 0 0 0 4px #1c1c1e; }
-.gm-phone[data-frame="huawei"] .gm-screen { top: 7px; right: 6px; bottom: 7px; left: 6px; border-radius: 31px; }
-.gm-phone[data-frame="huawei"] .gm-island { width: 48px; height: 15px; margin-left: -24px; top: 11px; border-radius: 8px; }
-/* Curved edges: a soft highlight down both sides of the screen. */
-.gm-phone[data-frame="vivo"] .gm-screen::after, .gm-phone[data-frame="honor"] .gm-screen::after, .gm-phone[data-frame="huawei"] .gm-screen::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 45;
-  box-shadow: inset 5px 0 6px -4px rgba(0,0,0,.35), inset -5px 0 6px -4px rgba(0,0,0,.35);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .gm-phone, .gm-screen, .gm-island, .gm-homebar, .gm-phone::before, .gm-phone::after { transition: none; }
@@ -500,3 +465,133 @@
 :root[data-theme="dark"] .gm-phone[data-frame="se"] .gm-swu-card .gm-swu-actions { box-shadow: inset 0 .5px 0 #38383a; }
 :root[data-theme="dark"] .gm-phone[data-frame="se"] .gm-disp-row--se .gm-disp-phone { background: #0c0c0d; border-color: #636366; }
 :root[data-theme="dark"] .gm-phone[data-frame="se"] .gm-disp-row--se .gm-disp--sel .gm-disp-phone { background: #0a2a4d; border-color: #0a84ff; }
+
+/* ---------- Other Android: stock Android 16 (AOSP), Material 3 ----------
+   Colour roles from Material 3's baseline blue scheme; light or dark follows the site's theme. */
+.gm--aosp {
+  --a-bg: #f1f2f8; --a-card: #fff; --a-on: #191c20; --a-onv: #44474e; --a-pri: #415f91; --a-onpri: #fff;
+  --a-pc: #d6e3ff; --a-onpc: #001b3e; --a-out: #74777f; --a-trk: #e0e2ec; --a-press: #e1e2e9;
+}
+:root[data-theme="dark"] .gm--aosp {
+  --a-bg: #111318; --a-card: #1d2024; --a-on: #e2e2e9; --a-onv: #c4c6d0; --a-pri: #aac7ff; --a-onpri: #0a305f;
+  --a-pc: #284777; --a-onpc: #d6e3ff; --a-out: #8e9099; --a-trk: #33353a; --a-press: #2c3036;
+}
+.gm--aosp .gm-screen { background: var(--a-bg); color: var(--a-on); font-family: Roboto, "Google Sans Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
+.gm--aosp .gm-status { padding: 2px 20px 0 24px; font-weight: 500; color: var(--a-on); }
+.gm--aosp .gm-homebar { background: var(--a-on); opacity: .75; }
+.gm--aosp .gm-screen--dark .gm-status { color: #fff; }
+.gm--aosp .gm-screen--dark .gm-homebar { background: #fff; }
+.gm--aosp .gm-screen--boot .gm-homebar { opacity: 0; }
+.gm--aosp .gm-bat-ico .gm-bat-n { color: var(--a-bg); }
+.gm--aosp .gm-screen--dark .gm-bat-ico .gm-bat-n { color: #000; }
+
+/* Pages: back arrow in a round button, large title that gives way to a small one */
+.gm-apage { background: var(--a-bg); color: var(--a-on); }
+.gm-apage .gm-scroll { padding: 0 10px; }
+.gm-alarge { font-size: 25px; font-weight: 400; line-height: 1.2; margin: 0; padding: 82px 10px 18px; }
+.gm-aset .gm-alarge { padding-top: 60px; text-align: center; }
+.gm-abar { position: absolute; top: 0; left: 0; right: 0; height: 70px; z-index: 20; pointer-events: none; display: flex; align-items: flex-end; padding: 0 0 13px 52px; }
+.gm-abar::before { content: ''; position: absolute; inset: 0; background: var(--a-bg); opacity: 0; transition: opacity .2s; }
+.gm-abar.gm-bar--solid::before { opacity: 1; }
+.gm-abar .gm-bar-title { font-size: 15px; font-weight: 400; color: var(--a-on); }
+.gm-aset .gm-abar { justify-content: center; padding-left: 0; }
+.gm-aback { position: absolute; left: 10px; bottom: 7px; width: 32px; height: 32px; border-radius: 50%; background: var(--a-card); color: var(--a-on); display: flex; align-items: center; justify-content: center; z-index: 1; }
+.gm-aback svg { width: 17px; height: 17px; }
+.gm-asearchbox { display: flex; align-items: center; gap: 10px; height: 40px; border-radius: 20px; background: var(--a-card); color: var(--a-onv); padding: 0 14px; margin: 0 2px 14px; font-size: 13px; }
+.gm-asearchbox svg { width: 17px; height: 17px; }
+
+/* Android 16 cards: each row its own tile, rounded at the group's ends */
+.gm-agroup { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; }
+.gm-arow { background: var(--a-card); border-radius: 4px; padding-left: 12px; min-height: 46px; }
+.gm-arow--plain { padding-left: 16px; }
+.gm-agroup > .gm-arow:first-child { border-top-left-radius: 18px; border-top-right-radius: 18px; }
+.gm-agroup > .gm-arow:last-child { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+.gm-arow .gm-row-main, .gm-arow + .gm-arow .gm-row-main { box-shadow: none; padding: 9px 12px 9px 0; min-height: 46px; }
+.gm-aico + .gm-row-main { margin-left: 13px; }
+.gm-arow .gm-row-label { font-size: 13px; white-space: normal; }
+.gm-arow .gm-row-sub { font-size: 10.5px; color: var(--a-onv); margin-top: 1px; }
+.gm-arow .gm-row-sub:empty { display: none; }
+.gm--aosp .gm-row.gm-pressed { background: var(--a-press); }
+
+/* Tonal icons: a pale circle with a darker glyph (light), a deep circle with a pale glyph (dark) */
+.gm-aico { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--t-bg); color: var(--t-fg); }
+.gm-aico svg { width: 17px; height: 17px; }
+.gm-t-blue { --t-bg: #d6e3ff; --t-fg: #0b4a9a; } .gm-t-green { --t-bg: #c4eed0; --t-fg: #0d5223; }
+.gm-t-orange { --t-bg: #ffdcc2; --t-fg: #6e3900; } .gm-t-purple { --t-bg: #eaddff; --t-fg: #4f378b; }
+.gm-t-red { --t-bg: #ffdad6; --t-fg: #93000a; } .gm-t-teal { --t-bg: #c2ecf2; --t-fg: #004f57; }
+.gm-t-yellow { --t-bg: #f4e3a1; --t-fg: #574500; } .gm-t-grey { --t-bg: #e1e2ec; --t-fg: #44474e; }
+:root[data-theme="dark"] .gm--aosp .gm-t-blue { --t-bg: #284777; --t-fg: #d6e3ff; }
+:root[data-theme="dark"] .gm--aosp .gm-t-green { --t-bg: #1e4d2e; --t-fg: #c4eed0; }
+:root[data-theme="dark"] .gm--aosp .gm-t-orange { --t-bg: #5a3a12; --t-fg: #ffdcc2; }
+:root[data-theme="dark"] .gm--aosp .gm-t-purple { --t-bg: #4a3c6b; --t-fg: #eaddff; }
+:root[data-theme="dark"] .gm--aosp .gm-t-red { --t-bg: #73211b; --t-fg: #ffdad6; }
+:root[data-theme="dark"] .gm--aosp .gm-t-teal { --t-bg: #1c4c52; --t-fg: #c2ecf2; }
+:root[data-theme="dark"] .gm--aosp .gm-t-yellow { --t-bg: #4f4413; --t-fg: #f4e3a1; }
+:root[data-theme="dark"] .gm--aosp .gm-t-grey { --t-bg: #3a3d44; --t-fg: #e1e2ec; }
+
+/* Home: at-a-glance date and weather, themed icons, dock, search bar */
+.gm-ahome { padding: 50px 18px 0; color: #fff;
+  background: radial-gradient(70% 40% at 80% 20%, rgba(255,214,196,.85), transparent 70%), radial-gradient(80% 50% at 10% 70%, rgba(186,170,236,.9), transparent 70%), linear-gradient(165deg, #8fb0e6, #b9a9e3 55%, #efc1b2); }
+:root[data-theme="dark"] .gm--aosp .gm-ahome { background: radial-gradient(70% 40% at 80% 20%, rgba(120,72,96,.75), transparent 70%), radial-gradient(80% 50% at 10% 70%, rgba(70,58,128,.85), transparent 70%), linear-gradient(165deg, #1a2a4c, #2b2348 55%, #3d2a36); }
+.gm-glance { display: flex; flex-direction: column; gap: 3px; padding: 8px 4px 0; text-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.gm-glance-date { font-size: 19px; font-weight: 400; }
+.gm-glance-wx { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; }
+.gm-glance-ico svg { width: 16px; height: 16px; display: block; }
+.gm-agrid { position: absolute; left: 12px; right: 12px; bottom: 134px; display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 14px; justify-items: center; }
+.gm-adock { position: absolute; left: 12px; right: 12px; bottom: 70px; display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; }
+.gm-aapp { position: relative; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--t-bg); color: var(--t-fg); }
+.gm-aapp svg { width: 24px; height: 24px; }
+.gm-tile.gm-pressed .gm-aapp { filter: brightness(.8); }
+.gm-acal { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1.8px solid currentColor; border-radius: 5px; box-sizing: border-box; overflow: hidden; }
+.gm-acal i { width: 100%; height: 5px; background: currentColor; flex: none; }
+.gm-acal b { font-size: 10px; font-weight: 700; line-height: 1; margin-top: 1px; }
+.gm-asearch { position: absolute; left: 14px; right: 14px; bottom: 22px; height: 38px; border-radius: 19px; background: rgba(255,255,255,.86); color: #44474e; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+.gm-asearch span { flex: 1; }
+.gm-asearch svg { width: 18px; height: 18px; }
+:root[data-theme="dark"] .gm--aosp .gm-asearch { background: rgba(36,39,46,.9); color: #c4c6d0; }
+
+/* System update (generic design: AOSP leaves this screen to each phone maker) */
+.gm-asys .gm-scroll { padding: 0 18px; }
+.gm-asys-ico { width: 54px; height: 54px; border-radius: 50%; background: var(--a-pc); color: var(--a-onpc); display: flex; align-items: center; justify-content: center; margin: 84px 0 16px; }
+.gm-asys-ico svg { width: 30px; height: 30px; }
+.gm-asys-ico--ok { background: #c4eed0; color: #0d5223; }
+:root[data-theme="dark"] .gm--aosp .gm-asys-ico--ok { background: #1e4d2e; color: #c4eed0; }
+.gm-asys h3 { font-size: 22px; font-weight: 400; line-height: 1.25; margin: 0 0 4px; }
+.gm-asys p { font-size: 11.5px; line-height: 1.45; color: var(--a-onv); margin: 0 0 8px; }
+.gm-asys .gm-asys-meta { font-size: 12px; margin-bottom: 14px; }
+.gm-asys-tip { font-style: normal; }
+.gm-asys-prog { margin: 16px 0 0; display: flex; flex-direction: column; }
+.gm-asys-prog[hidden] { display: none; }
+.gm-asys-label { font-size: 12.5px; color: var(--a-on); }
+.gm-aprog { display: block; height: 4px; border-radius: 2px; background: var(--a-pc); margin: 9px 0 7px; overflow: hidden; }
+.gm-aprog i { display: block; height: 100%; width: 0; background: var(--a-pri); border-radius: 2px; }
+.gm-asys-sub { font-size: 10.5px; color: var(--a-onv); }
+.gm-abtn { position: absolute; right: 16px; bottom: 34px; z-index: 5; height: 40px; padding: 0 20px; border-radius: 20px; background: var(--a-pri); color: var(--a-onpri); font-size: 13px; font-weight: 500; display: flex; align-items: center; }
+.gm-abtn[hidden] { display: none; }
+.gm-abtn--tonal { background: var(--a-pc); color: var(--a-onpc); }
+.gm-abtn.gm-pressed { filter: brightness(.85); }
+.gm-asys-done { padding-bottom: 12px; }
+.gm-asys-done h3 { margin-bottom: 6px; }
+
+/* Restart: a plain boot animation on black, a light sweeping across the word */
+.gm-aboot { background: #000; }
+.gm-aboot-word { font-size: 24px; font-weight: 500; letter-spacing: .12em; color: transparent; opacity: 0; transition: opacity .6s;
+  background: linear-gradient(100deg, #55585e 35%, #fff 50%, #55585e 65%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; }
+.gm-aboot-word.on { opacity: 1; animation: gm-shine 1.8s linear infinite; }
+@keyframes gm-shine { from { background-position: 100% 0; } to { background-position: -60% 0; } }
+
+/* Wireless emergency alerts: the shared Material screen (see .gm-mallow etc. above) in this skin's colours */
+.gm--aosp .gm-awea .gm-alarge { font-size: 23px; }
+.gm--aosp .gm-mallow { background: var(--a-pc); color: var(--a-onpc); margin: 0 2px 16px; }
+.gm--aosp .gm-mhead { color: var(--a-pri); margin: 4px 12px 6px; }
+.gm--aosp .gm-mrow-label { color: var(--a-on); }
+.gm--aosp .gm-mrow-sub { color: var(--a-onv); }
+.gm--aosp .gm-msw { background: var(--a-trk); border-color: var(--a-out); }
+.gm--aosp .gm-msw::after { background: var(--a-out); }
+.gm--aosp .gm-msw.gm-on { background: var(--a-pri); border-color: var(--a-pri); }
+.gm--aosp .gm-msw.gm-on::after { background: var(--a-onpri); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-aboot-word.on { animation: none; background-position: 50% 0; }
+  .gm-aboot-word, .gm-aprog i { transition: none; }
+}

@@ -82,24 +82,24 @@ Rows are 70 px with a hairline between them, as in the reference. On mobile, eac
 
 ## Guide page (`#/guide`)
 
-The Guide page walks the visitor through setup on an animated phone mockup. It asks its questions on the phone itself: **Apple or Android**, then **which iPhone** (iPhone 11 series or later / iPhone SE (2020) or later / iPhone XS or older, which can't receive alerts) or **which brand**, then **"Do you know your iOS / Android version?"** (Yes, at the minimum or later → check alerts; Yes, older → update; No → check the version). The answers show beside the phone and each can be changed. Brands with a mockup (iPhone, Xiaomi) get three demos, shown as tabs in setup order: Check version, Update, Check alerts. Every alert type is drawn on except Test Alert, as on a new phone, and the demo has the visitor check they are still on. Other brands get a static guide with the menu path. The phone's body morphs with the answers (no phone, iPhone, iPhone SE, Android, brand). The iPhone mockup shows the visitor's real time, date and (in Chromium) battery level, and a weather widget for the Malaysian city nearest the Cloudflare data centre serving them (from `/cdn-cgi/trace`, else Kuala Lumpur), fetched from Open-Meteo. No browser location is used. Build details are in `docs/GUIDE-MOCKUPS.md`.
+The Guide page walks the visitor through setup on an animated phone mockup. It asks its questions on the phone itself: **Apple or Android**, then **which iPhone** (iPhone 11 series or later / iPhone SE (2020) or later / iPhone XS or older, which can't receive alerts) or **which brand**, then **"Do you know your iOS / Android version?"** (Yes, at the minimum or later → check alerts; Yes, older → update; No → check the version). The answers show beside the phone and each can be changed. Brands with a mockup (iPhone, Xiaomi / Redmi / POCO, and Other Android, drawn as stock Android 16 with a note that each maker may differ) get three demos, shown as tabs in setup order: Check version, Update, Check alerts. Every alert type is drawn on except Test Alert, as on a new phone, and the demo has the visitor check they are still on. Samsung gets a static guide with the menu path until its mockup is drawn. The phone's body morphs with the answers (no phone, iPhone, iPhone SE, Android, brand). The iPhone and Other Android mockups show the visitor's real time, date and (in Chromium) battery level, and a weather widget for the Malaysian city nearest the Cloudflare data centre serving them (from `/cdn-cgi/trace`, else Kuala Lumpur), fetched from Open-Meteo. No browser location is used. Build details are in `docs/GUIDE-MOCKUPS.md`.
 
 Detection only prefills the answers, marked "(guessed)". "Change phone" starts the questions again, so a wrong guess costs one tap.
 
 **Detection, in order:**
 
 1. `navigator.userAgent` contains `iPhone` → iPhone.
-2. Android on a Chromium browser: `navigator.userAgentData.getHighEntropyValues(["model"])` returns the model, such as `SM-S928B` or `Pixel 8`. A prefix table maps it to a brand: `SM-` Samsung, `Pixel` Google, `CPH` OPPO, `RMX` realme, `V2` vivo, Xiaomi and Redmi codes, and so on.
+2. Android on a Chromium browser: `navigator.userAgentData.getHighEntropyValues(["model"])` returns the model, such as `SM-S928B` or `Pixel 8`. A prefix table maps it to a brand: `SM-` Samsung, Xiaomi, Redmi and POCO codes to Xiaomi. Any other model is Other Android.
 3. Android where step 2 returns nothing (Firefox, some in-app browsers): Chrome now cuts the model from the user-agent string, so look for the model in the old UA string. If that fails, prefill Android and ask "Which brand?".
 4. Desktop → no guess; the phone starts at "Which phone do you have?".
 
 Nothing is stored or sent anywhere.
 
-**Brands** (Android list): Samsung, Google Pixel, Xiaomi / Redmi / POCO, OPPO, realme, vivo, Honor, Huawei, and Other Android.
+**Brands** (Android list): Samsung, Xiaomi / Redmi / POCO, and Other Android. Old `?brand=` links to Google Pixel, OPPO, realme, vivo, Honor and Huawei open Other Android.
 
 **Each guide follows the same template:**
 
-1. **Check your software is up to date.** MCMC asks for the latest OS update, then a restart. Its preliminary minimums are iPhone 11 or newer on iOS 27.2+, Android 12+, and Huawei EMUI 16+.
+1. **Check your software is up to date.** MCMC asks for the latest OS update, then a restart. Its preliminary minimums are iPhone 11 or newer on iOS 27.2+, Android 12+, and Huawei EMUI 16+. Huawei is no longer listed on its own: Huawei owners use Other Android, whose note says Huawei phones need EMUI 16 or later.
 2. **Open the alert settings.** The menu path, with a screenshot of each screen.
 3. **Check the alert types are on.** Every type except Test Alert, which is optional. They are on by default, so the step is to check they are still on and turn on any that is off.
 4. **Confirm it worked.** Link to the latest test on History. Android users can also check the phone's alert history screen.
@@ -108,9 +108,8 @@ Nothing is stored or sent anywhere.
 | --- | --- | --- |
 | iPhone | Settings → Notifications → scroll to the bottom → Government Alerts | Matches your screenshot. Toggles: AMBER, Emergency, Exercise and Test Alert. |
 | Samsung (One UI) | Settings → Safety and emergency → Wireless emergency alerts | Check on a device |
-| Google Pixel | Settings → Safety & emergency → Wireless emergency alerts | Check on a device |
 | Xiaomi (HyperOS 3) | Settings → Safety & emergency → Wireless emergency alerts | Mockup drawn from supplied screenshots |
-| OPPO, realme, vivo, Honor, Huawei | Varies by OS version | Capture on a real device before publishing |
+| Other Android (stock Android 16) | Settings → Safety & emergency → Wireless emergency alerts (some phones: Settings → Notifications → Wireless emergency alerts) | Mockup drawn from AOSP sources; makers may differ |
 
 Troubleshooting and "My phone reads alerts aloud" live in the FAQ, not on the Guide page.
 

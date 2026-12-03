@@ -116,8 +116,7 @@
 /* The clock follows the frame: none on the plain rectangle, centred on the SE, beside the camera on Android. */
 .gm-phone[data-frame="none"] .g-pick-time { opacity: 0; }
 .gm-phone[data-frame="se"] .g-pick-time { top: 4px; left: 50%; transform: translateX(-50%); font-size: 11px; }
-.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="pixel"], [data-frame="xiaomi"], [data-frame="oppo"], [data-frame="vivo"], [data-frame="honor"], [data-frame="huawei"]) .g-pick-time { left: 22px; top: 10px; font-weight: 500; }
-.gm-phone[data-frame="realme"] .g-pick-time { left: 42px; top: 10px; font-weight: 500; }
+.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"]) .g-pick-time { left: 22px; top: 10px; font-weight: 500; }
 .gm-phone:is([data-frame="none"], [data-frame="se"]) .g-pp-body { top: 52px; }
 .gm-phone:is([data-frame="none"], [data-frame="se"]) .g-pp-back { top: 20px; }
 .g-pp { position: absolute; inset: 0; background: #f2f2f7; overflow: hidden; }
@@ -163,7 +162,8 @@
   .g-left > .g-steps { margin-top: 0; }
   .g-right { order: 3; position: static; padding-top: 18px; }
   .g-tabs { display: flex; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 0; padding: 0 16px; }
-  .g-tabs button { flex: none; white-space: nowrap; }
+  .g-tabs { gap: 0; }
+  .g-tabs button { flex: none; white-space: nowrap; font-size: 13px; padding: 6px 8px; }
   .g-cap { display: block; text-align: center; min-height: 44px; margin: 10px 0 0; font-size: 15px; line-height: 1.45; max-width: 340px; }
   .g-ctrl { width: 100%; max-width: 360px; margin-top: 8px; }
   .g-ctrl .btn { flex: 1; min-height: 44px; font-size: 15px; }

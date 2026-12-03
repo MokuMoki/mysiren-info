@@ -108,6 +108,8 @@ function paintLive(root) {
     else if (k === 'dow') el.textContent = DAYS[d.getDay()].slice(0, 3);
     else if (k === 'weekday') el.textContent = DAYS[d.getDay()].toUpperCase();
     else if (k === 'date') el.textContent = String(d.getDate());
+    else if (k === 'glance') el.textContent = `${DAYS[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    else if (k === 'batpct') el.textContent = batt ? `${Math.round(batt.level * 100)}%` : '';
     else if (k === 'bat') {
       const lvl = batt ? Math.round(batt.level * 100) : null;
       el.style.setProperty('--lvl', `${lvl ?? 100}%`);
@@ -877,8 +879,366 @@ const XIAOMI = {
   },
 };
 
+/* ------------------------------------------------------------------ Other Android: stock Android 16 (AOSP), Material 3 */
+// Drawn from AOSP's Settings and Wireless emergency alerts layouts and the paths in Google's Android Help. Labels are
+// stock Android's (English, UK); phone makers rename and move them. AOSP has no update screen of its own (each maker
+// supplies one), so System update is a generic design. Follows the site's light or dark theme, like the iPhone.
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Glyphs drawn in currentColor, so one icon serves light and dark.
+const G = (d, w = 1.8) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const GF = (d) => `<path d="${d}" fill="currentColor"/>`;
+const GC = (cx, cy, r, w = 1.8) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" stroke-width="${w}"/>`;
+const GD = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor"/>`;
+const A_GLYPH = {
+  network: G('M3.5 9a12 12 0 0 1 17 0M6.5 12.2a7.6 7.6 0 0 1 11 0M9.5 15.4a3.4 3.4 0 0 1 5 0') + GD(12, 18.6, 1.4),
+  devices: G('M4 6.5h11v8H4zM2.5 17.5h14') + G('M18 9h3.5v9.5H18z', 1.6),
+  apps: GC(7.5, 7.5, 2.6) + GC(16.5, 7.5, 2.6) + GC(7.5, 16.5, 2.6) + GC(16.5, 16.5, 2.6),
+  notif: G('M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4'),
+  sound: G('M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'),
+  display: GC(12, 12, 3.6) + G('M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M6 18l1.4-1.4M16.6 7.4L18 6'),
+  wallpaper: G('M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.5-1-2.6 0-1 .8-1.7 1.8-1.7h2a3.9 3.9 0 0 0 3.9-3.9C20.5 6.6 16.7 3.5 12 3.5z') + GD(7.8, 11, 1.2) + GD(10, 7.6, 1.2) + GD(14.2, 7.6, 1.2),
+  storage: G('M4 6h16M4 12h16M4 18h10'),
+  battery: G('M9 4.5h6M8 6h8a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z') + GF('M8.8 12h6.4v6.2H8.8z'),
+  system: GC(12, 12, 8.5) + G('M12 11v5.5') + GD(12, 8, 1.2),
+  about: G('M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5zM10.5 17.5h3'),
+  security: G('M12 3.5l7 2.8V11c0 4.3-3 7.7-7 9-4-1.3-7-4.7-7-9V6.3z'),
+  location: G('M12 20.5s-6-6.2-6-10.8a6 6 0 0 1 12 0c0 4.6-6 10.8-6 10.8z') + GC(12, 9.7, 2.2),
+  accounts: GC(9, 9, 3.2) + G('M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M15.5 6.5a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.7 2.1 3 4.4'),
+  emergency: G('M12 4v16M5.1 8l13.8 8M5.1 16l13.8-8', 2.2),
+  access: GD(12, 5, 1.8) + G('M5 9l7 1.5L19 9M12 10.5V15l-3 5M12 15l3 5'),
+  update: G('M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5zM12 8v6.5M9.3 12l2.7 2.7 2.7-2.7'),
+  play: G('M6.5 4.5l12 7.5-12 7.5z'),
+  done: GC(12, 12, 8.5) + G('M8.2 12.3l2.6 2.6 5-5.2'),
+  search: GC(10.5, 10.5, 5.8, 2) + G('M15 15l5 5', 2.2),
+  mic: G('M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6A2.5 2.5 0 0 1 12 3.5zM7 11a5 5 0 0 0 10 0M12 16v4'),
+};
+const aIcon = (key, tone) => h('span', { class: `gm-aico gm-t-${tone}` }, svg(A_GLYPH[key]));
+
+function aRow({ k, ico, tone = 'blue', label, sub, toggle, liveSub }) {
+  return h('div', { class: 'gm-row gm-arow' + (ico ? '' : ' gm-arow--plain'), dataset: k ? { k } : undefined },
+    ico ? aIcon(ico, tone) : null,
+    h('div', { class: 'gm-row-main' },
+      h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: label }),
+        sub != null || liveSub ? h('span', { class: 'gm-row-sub', text: sub || '', dataset: liveSub ? { live: liveSub } : undefined }) : null),
+      toggle || null));
+}
+/** Android 16 groups rows into a card: rounded ends, small gaps between rows. */
+const aGroup = (rows, k) => h('div', { class: 'gm-agroup', dataset: k ? { k } : undefined }, rows);
+const aBack = () => h('span', { class: 'gm-aback' }, svg(G('M19 12H5.5M11 6l-6 6 6 6', 2)));
+
+/** A Settings page: back arrow, large title that gives way to a small one on scroll. */
+function aPage({ title, back = true, content, cls = '' }) {
+  const scroller = h('div', { class: 'gm-scroll' }, h('h2', { class: 'gm-alarge', text: title }), content, h('div', { class: 'gm-bottom-space' }));
+  const bar = h('div', { class: 'gm-abar' }, back ? aBack() : null, h('span', { class: 'gm-bar-title', text: title }));
+  scroller.addEventListener('scroll', () => bar.classList.toggle('gm-bar--solid', scroller.scrollTop > 40));
+  const el = h('div', { class: 'gm-page gm-apage ' + cls }, scroller, bar);
+  el.scroller = scroller;
+  return el;
+}
+
+/** Launcher icons: themed (one tone, like Material You's themed icons), so no maker's artwork is copied. */
+function aApp(k, label, tone, glyph) {
+  return h('div', { class: 'gm-tile', dataset: { k } }, h('span', { class: `gm-aapp gm-t-${tone}` }, glyph), label ? h('span', { class: 'gm-tile-label', text: label }) : null);
+}
+function aClockGlyph() {
+  const d = new Date();
+  const hr = ((d.getHours() % 12) + d.getMinutes() / 60) * 30; const mn = d.getMinutes() * 6;
+  return svg(GC(12, 12, 8) + `<g transform="rotate(${hr} 12 12)">${G('M12 12V8', 2)}</g><g transform="rotate(${mn} 12 12)">${G('M12 12V6', 1.6)}</g>` + GD(12, 12, 1.1));
+}
+function aHome() {
+  const d = new Date();
+  const temp = h('span', { text: '31°C' });
+  const wxIco = h('span', { class: 'gm-glance-ico' }, svg(WX_ICON.cloud));
+  loadWeather().then((r) => {
+    if (r.temp === undefined) return;
+    temp.textContent = `${r.temp}°C`;
+    wxIco.replaceChildren(svg(WX_ICON[wx(r.code, r.day)[1]]));
+  });
+  const cal = h('span', { class: 'gm-acal' }, h('i'), h('b', { dataset: { live: 'date' }, text: String(d.getDate()) }));
+  return h('div', { class: 'gm-page gm-home gm-ahome' },
+    h('div', { class: 'gm-glance' },
+      h('span', { class: 'gm-glance-date', dataset: { live: 'glance' }, text: `${DAYS[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS[d.getMonth()]}` }),
+      h('span', { class: 'gm-glance-wx' }, wxIco, temp)),
+    h('div', { class: 'gm-agrid' },
+      aApp('clock', 'Clock', 'grey', aClockGlyph()),
+      aApp('calendar', 'Calendar', 'blue', cal),
+      aApp('gallery', 'Gallery', 'teal', svg(G('M4.5 5.5h15v13h-15z') + G('M4.5 16l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5') + GD(15.5, 9, 1.4))),
+      aApp('files', 'Files', 'yellow', svg(G('M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z'))),
+      aApp('contacts', 'Contacts', 'orange', svg(GC(12, 9, 3.4) + G('M5.5 19c1-3.2 3.6-5 6.5-5s5.5 1.8 6.5 5'))),
+      aApp('calc', 'Calculator', 'purple', svg(G('M8 5v6M5 8h6M13.5 8h5.5M5.5 15.5l4 4M9.5 15.5l-4 4M13.5 15.5h5.5M13.5 19h5.5'))),
+      aApp('recorder', 'Recorder', 'red', svg(GD(12, 12, 4) + GC(12, 12, 7.5))),
+      aApp('settings', 'Settings', 'grey', svg(GEAR('currentColor')))),
+    h('div', { class: 'gm-adock' },
+      aApp('phone', null, 'green', svg(G('M7.2 4.5l2.4 2.9-1.4 2a10.5 10.5 0 0 0 6.4 6.4l2-1.4 2.9 2.4-1.4 2.4C11.5 19.6 4.4 12.5 4.8 5.9z'))),
+      aApp('msg', null, 'blue', svg(G('M5 5.5h14a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9l-4 3.5V6.5a1 1 0 0 1 1-1z'))),
+      aApp('browser', null, 'teal', svg(GC(12, 12, 8) + G('M4 12h16M12 4c2.6 2.6 2.6 13.4 0 16M12 4c-2.6 2.6-2.6 13.4 0 16'))),
+      aApp('cam', null, 'grey', svg(G('M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z') + GC(12, 13, 3.4)))),
+    h('div', { class: 'gm-asearch' }, svg(A_GLYPH.search), h('span'), svg(A_GLYPH.mic)));
+}
+
+function aSettings() {
+  return aPage({
+    title: 'Settings', back: false, cls: 'gm-aset',
+    content: [
+      h('div', { class: 'gm-asearchbox' }, svg(A_GLYPH.search), h('span', { text: 'Search Settings' })),
+      aGroup([
+        aRow({ ico: 'network', tone: 'blue', label: 'Network & internet', sub: 'Mobile, Wi‑Fi, hotspot' }),
+        aRow({ ico: 'devices', tone: 'teal', label: 'Connected devices', sub: 'Bluetooth, pairing' }),
+      ]),
+      aGroup([
+        aRow({ ico: 'apps', tone: 'orange', label: 'Apps', sub: 'Recent apps, default apps' }),
+        aRow({ ico: 'notif', tone: 'red', label: 'Notifications', sub: 'Notification history, conversations' }),
+        aRow({ ico: 'sound', tone: 'purple', label: 'Sound & vibration', sub: 'Volume, haptics, Do Not Disturb' }),
+        aRow({ ico: 'display', tone: 'yellow', label: 'Display', sub: 'Dark theme, font size, brightness' }),
+        aRow({ ico: 'wallpaper', tone: 'purple', label: 'Wallpaper & style', sub: 'Colours, themed icons, app grid' }),
+      ]),
+      aGroup([
+        aRow({ ico: 'storage', tone: 'teal', label: 'Storage', sub: '45% used · 70 GB free' }),
+        aRow({ ico: 'battery', tone: 'green', label: 'Battery', liveSub: 'batpct' }),
+        aRow({ k: 'system', ico: 'system', tone: 'grey', label: 'System', sub: 'Languages, gestures, time, backup' }),
+        aRow({ k: 'about', ico: 'about', tone: 'blue', label: 'About phone', sub: 'Android phone' }),
+      ]),
+      aGroup([
+        aRow({ ico: 'security', tone: 'green', label: 'Security & privacy', sub: 'App security, device lock, permissions' }),
+        aRow({ ico: 'location', tone: 'teal', label: 'Location', sub: 'On' }),
+        aRow({ ico: 'accounts', tone: 'orange', label: 'Passwords & accounts', sub: 'Saved passwords, autofill, synced accounts' }),
+        aRow({ k: 'emergency', ico: 'emergency', tone: 'red', label: 'Safety & emergency', sub: 'Emergency SOS, medical info, alerts' }),
+      ]),
+      aGroup([aRow({ ico: 'access', tone: 'purple', label: 'Accessibility', sub: 'Display, interaction, audio' })]),
+    ],
+  });
+}
+
+// About phone: no phone number, IMEI or addresses are drawn (see docs/GUIDE-MOCKUPS.md, privacy rules).
+function aAbout() {
+  return aPage({
+    title: 'About phone',
+    content: [
+      aGroup([aRow({ label: 'Device name', sub: 'Android phone' })]),
+      aGroup([aRow({ label: 'Legal information' }), aRow({ label: 'Regulatory labels' }), aRow({ label: 'Safety & regulatory manual' })]),
+      aGroup([
+        aRow({ label: 'SIM status', sub: 'Carrier' }),
+        aRow({ label: 'Model', sub: 'Android phone' }),
+        aRow({ k: 'androidv', label: 'Android version', sub: '16' }),
+        aRow({ label: 'Battery information' }),
+      ]),
+      aGroup([aRow({ label: 'Build number', sub: 'BP4A.251105.006' })]),
+    ],
+  });
+}
+
+function aVersion() {
+  return aPage({
+    title: 'Android version',
+    content: [
+      aGroup([
+        aRow({ k: 'ver', label: 'Android version', sub: '16' }),
+        aRow({ label: 'Android security update', sub: '5 November 2026' }),
+        aRow({ label: 'Google Play system update', sub: '1 November 2026' }),
+        aRow({ label: 'Baseband version', sub: 'g5400-00123-251020' }),
+        aRow({ label: 'Kernel version', sub: '6.6.56-android16-11' }),
+        aRow({ label: 'Build number', sub: 'BP4A.251105.006' }),
+      ]),
+    ],
+  });
+}
+
+function aSystem() {
+  return aPage({
+    title: 'System',
+    content: [
+      aGroup([
+        aRow({ label: 'Languages', sub: 'System languages, app languages, speech' }),
+        aRow({ label: 'Keyboard', sub: 'On-screen keyboard, tools' }),
+        aRow({ label: 'Gestures' }),
+        aRow({ label: 'Date & time', sub: 'GMT+08:00 Malaysia Time' }),
+      ]),
+      aGroup([aRow({ k: 'swup', ico: 'update', tone: 'blue', label: 'Software updates', sub: 'Update available' })]),
+      aGroup([aRow({ label: 'Multiple users' }), aRow({ label: 'Reset options' })]),
+    ],
+  });
+}
+
+function aSwUpdates() {
+  return aPage({
+    title: 'Software updates',
+    content: [aGroup([
+      aRow({ k: 'sysupd', label: 'System update', sub: 'Update available' }),
+      aRow({ label: 'Google Play system update', sub: '1 November 2026' }),
+    ])],
+  });
+}
+
+/**
+ * System update, in a generic design. States: 'avail' (Download and install), 'ready' (installed, Restart now).
+ * The download action (aospDownload) moves 'avail' to 'ready' in place; a jump lands on the step's own state.
+ */
+function aSysUpdate(v, step = {}) {
+  const head = h('h3', { text: 'Update available' });
+  const meta = h('p', { class: 'gm-asys-meta', text: 'Android 16 · 1.2 GB' });
+  const label = h('span', { class: 'gm-asys-label', text: 'Downloading update… 0%' });
+  const bar = h('span', { class: 'gm-aprog' }, h('i'));
+  const sub = h('span', { class: 'gm-asys-sub', text: 'You can keep using your phone.' });
+  const prog = h('div', { class: 'gm-asys-prog', hidden: true }, label, bar, sub);
+  const dl = h('span', { class: 'gm-abtn', dataset: { k: 'dl' }, text: 'Download and install' });
+  const rs = h('span', { class: 'gm-abtn', dataset: { k: 'restart' }, text: 'Restart now', hidden: true });
+  const scroller = h('div', { class: 'gm-scroll' },
+    h('span', { class: 'gm-asys-ico' }, svg(A_GLYPH.update)),
+    head, meta,
+    h('p', { text: 'This update brings the latest Android features and security fixes. Your phone restarts to finish installing it.' }),
+    h('p', { class: 'gm-asys-tip', text: 'Connect to Wi‑Fi and keep your phone charged.' }),
+    prog, h('div', { class: 'gm-bottom-space' }));
+  const el = h('div', { class: 'gm-page gm-apage gm-asys' }, scroller, h('div', { class: 'gm-abar' }, aBack()), dl, rs);
+  el.scroller = scroller;
+  el.parts = { head, meta, label, bar, sub, prog, dl, rs };
+  el.setState = (s) => {
+    const ready = s === 'ready';
+    dl.hidden = ready; rs.hidden = !ready; prog.hidden = !ready;
+    if (ready) {
+      head.textContent = 'Restart to finish';
+      label.textContent = 'Update installed';
+      bar.firstChild.style.transition = 'none'; bar.firstChild.style.width = '100%';
+      sub.textContent = 'Restart your phone to finish installing the update.';
+    }
+  };
+  if (step.state) el.setState(step.state);
+  return el;
+}
+
+/** The restart: a plain boot animation on black (no maker's logo). */
+function aRestart() {
+  return h('div', { class: 'gm-page gm-boot gm-aboot' }, h('span', { class: 'gm-aboot-word', text: 'ANDROID' }));
+}
+
+function aDone() {
+  const scroller = h('div', { class: 'gm-scroll' },
+    h('div', { dataset: { k: 'uptodate' }, class: 'gm-asys-done' },
+      h('span', { class: 'gm-asys-ico gm-asys-ico--ok' }, svg(A_GLYPH.done)),
+      h('h3', { text: 'Your system is up to date' })),
+    aGroup([
+      aRow({ label: 'Android version', sub: '16' }),
+      aRow({ label: 'Android security update', sub: '5 December 2026' }),
+      aRow({ label: 'Last checked for update', sub: 'Just now' }),
+    ]),
+    h('div', { class: 'gm-bottom-space' }));
+  const el = h('div', { class: 'gm-page gm-apage gm-asys' }, scroller, h('div', { class: 'gm-abar' }, aBack()),
+    h('span', { class: 'gm-abtn gm-abtn--tonal', text: 'Check for update' }));
+  el.scroller = scroller;
+  return el;
+}
+
+function aEmergency() {
+  return aPage({
+    title: 'Safety & emergency',
+    content: [
+      aGroup([aRow({ label: 'Medical information', sub: 'Name, blood type and more' }), aRow({ label: 'Emergency contacts', sub: 'Add contacts' })]),
+      aGroup([aRow({ label: 'Emergency SOS' }), aRow({ label: 'Emergency Location Service', sub: 'On' })]),
+      aGroup([aRow({ label: 'Earthquake alerts', sub: 'On' }), aRow({ label: 'Crisis alerts' })]),
+      aGroup([aRow({ k: 'wea', label: 'Wireless emergency alerts' })]),
+    ],
+  });
+}
+
+// The alert types are the ones a Malaysian Android phone lists (from a supplied Xiaomi screen; the same Wireless
+// emergency alerts module runs on every Android phone). On by default except Test Alert.
+function aWea() {
+  const msw = (key, on) => h('span', { class: 'gm-msw' + (on ? ' gm-on' : ''), dataset: { k: key } });
+  const r = (label, sub, on = true) => h('div', { class: 'gm-mrow' },
+    h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null), msw(label, on));
+  const link = (label, sub) => h('div', { class: 'gm-mrow gm-mrow--link' },
+    h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null));
+  return aPage({
+    title: 'Wireless emergency alerts', cls: 'gm-awea',
+    content: [
+      h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, h('span', { text: 'Allow alerts' }), msw('allow', true)),
+      h('div', { class: 'gm-mhead', text: 'Alerts' }),
+      h('div', { dataset: { k: 'types' } },
+        r('Severe Alert', 'Severe threats to life and property'),
+        r('Amber Alert', 'Missing person alerts'),
+        r('Active Shooter Alert', 'Active shooter threats'),
+        r('Test Alert', 'Receive carrier tests and monthly tests from the safety alert system', false),
+        r('Exercise Alert', 'Receive notifications on exercises conducted'),
+        r('Informational - All Clear Alert', 'Receive all clear alert notifications')),
+      link('Emergency alert history'),
+      h('div', { class: 'gm-mhead', text: 'Alert preferences' }),
+      r('Vibration', null),
+      link('Alert reminder', 'Once'),
+      r('Speak alert message', 'Use text-to-speech to speak wireless emergency alert messages', false),
+    ],
+  });
+}
+
+const AOSP = {
+  skin: 'aosp',
+  pages: {
+    home: aHome, settings: aSettings, about: aAbout, version: aVersion, system: aSystem, swup: aSwUpdates,
+    sysupd: aSysUpdate, restart: aRestart, done: aDone, emergency: aEmergency, wea: aWea,
+  },
+  demos: {
+    check: {
+      title: 'Check your Android version',
+      steps: [
+        { page: 'home', tap: 'settings', say: 'Open Settings.' },
+        { page: 'settings', scroll: 'about', tap: 'about', say: 'Scroll down and tap About phone.' },
+        { page: 'about', scroll: 'androidv', tap: 'androidv', say: 'Tap Android version.' },
+        { page: 'version', mark: 'ver', say: 'Android version shows your version, e.g. 16. Only the first number counts.' },
+      ],
+      end: {
+        q: 'What does Android version show?',
+        options: [
+          { label: '12 or higher', go: 'alerts' },
+          { label: '11 or lower', go: 'update', at: 1 },
+        ],
+      },
+    },
+    update: {
+      title: 'Update your phone',
+      steps: [
+        { page: 'home', tap: 'settings', say: 'Open Settings.' },
+        { page: 'settings', scroll: 'system', tap: 'system', say: 'Scroll down and tap System.' },
+        { page: 'system', tap: 'swup', say: 'Tap Software updates.' },
+        { page: 'swup', tap: 'sysupd', say: 'Tap System update.' },
+        { page: 'sysupd', tap: 'dl', say: 'If an update is available, tap Download and install. Connect to Wi‑Fi and a charger first.' },
+        { page: 'sysupd', action: 'download', ms: 8600, say: 'Wait while the update downloads and installs. You can keep using your phone.' },
+        { page: 'sysupd', state: 'ready', tap: 'restart', say: 'Tap Restart now to finish.' },
+        { page: 'restart', action: 'restart', ms: 3800, say: 'Your phone restarts. This can take a few minutes.' },
+        { page: 'done', mark: 'uptodate', say: 'Open System update again. It should say Your system is up to date.' },
+      ],
+      end: {
+        q: 'Your phone is up to date. Now check Wireless emergency alerts.',
+        note: 'No update offered and still below Android 12? Your phone may be too old to receive MySiren alerts.',
+        options: [{ label: 'Next: check Wireless emergency alerts', go: 'alerts' }],
+      },
+    },
+    alerts: {
+      title: 'Check Wireless emergency alerts',
+      steps: [
+        { page: 'home', tap: 'settings', say: 'Open Settings.' },
+        { page: 'settings', scroll: 'emergency', tap: 'emergency', say: 'Scroll down and tap Safety & emergency.' },
+        { page: 'emergency', scroll: 'wea', tap: 'wea', say: 'Tap Wireless emergency alerts.' },
+        { page: 'wea', mark: 'allow', say: 'Make sure Allow alerts is on.' },
+        { page: 'wea', scroll: 'types', action: 'switches', check: ['Severe Alert', 'Amber Alert', 'Active Shooter Alert', 'Exercise Alert', 'Informational - All Clear Alert'], optional: 'Test Alert', say: 'Check that every alert type is on. They are on by default; turn on any that is off. Test Alert is optional.' },
+      ],
+      end: {
+        q: 'You’re set.',
+        note: 'Keep these alerts on. Your phone should then receive any MySiren alert that the relevant agency sends to the area you’re in.',
+        link: { href: '#/history', text: 'View past alerts' },
+        options: [],
+        help: {
+          q: 'Don’t see Wireless emergency alerts?',
+          items: [
+            'Phone makers move it. Try Settings → Notifications → Wireless emergency alerts, or search Settings for “emergency alerts”.',
+            ['Check that your phone is on Android 12 or later.', { label: 'Check Android version', go: 'check' }],
+          ],
+        },
+      },
+    },
+  },
+};
+
 IPHONE.pages = PAGES;
-const TREES = { iphone: IPHONE, xiaomi: XIAOMI };
+const TREES = { iphone: IPHONE, xiaomi: XIAOMI, other: AOSP };
 
 /* ------------------------------------------------------------------ player */
 
@@ -910,12 +1270,14 @@ export function createPhone(brand, demoKey, opts = {}) {
   const stop = () => { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(frame); };
 
   const ios = tree.skin === 'ios';
+  const aosp = tree.skin === 'aosp';
+  const live = ios || aosp;
   const v = { se: ios && opts.frame === 'se' };
   const stage = h('div', { class: 'gm-stage' });
-  const screen = h('div', { class: 'gm-screen' }, stage, statusBar(v, ios), h('div', { class: 'gm-island' }), h('div', { class: 'gm-homebar' }));
+  const screen = h('div', { class: 'gm-screen' }, stage, statusBar(v, live), h('div', { class: 'gm-island' }), h('div', { class: 'gm-homebar' }));
   const el = h('div', { class: `gm-phone gm--${tree.skin}`, 'aria-hidden': 'true', dataset: opts.frame ? { frame: opts.frame } : undefined }, screen);
-  // The iPhone keeps the visitor's time, date and battery current while it is on the page.
-  const stopLive = ios ? startLive(el) : () => {};
+  // The iPhone and stock Android keep the visitor's time, date and battery current while they are on the page.
+  const stopLive = live ? startLive(el) : () => {};
 
   let demo = null; let i = 0; let current = null;
 
@@ -946,13 +1308,19 @@ export function createPhone(brand, demoKey, opts = {}) {
     const prev = demo.steps[i - 1];
     const samePage = animate && current && prev && prev.page === step.page;
     if (!samePage) {
-      const next = tree.pages[step.page](v);
-      if (ios) paintLive(next);
+      const next = tree.pages[step.page](v, step);
+      if (live) paintLive(next);
       if (animate && current && !reduced) {
         const old = current;
         // Into and out of the restart, the screen fades; from the home screen an app zooms open.
         const boot = ['restart', 'done'].includes(step.page) || (prev && prev.page === 'restart');
         const kind = boot ? 'fade' : prev && prev.page === 'home' ? 'zoom' : 'push';
+        // The app opens from its own icon.
+        const icon = kind === 'zoom' && prev.tap && old.querySelector(`[data-k="${prev.tap}"]`);
+        if (icon) {
+          const a = icon.getBoundingClientRect(); const b = old.getBoundingClientRect();
+          if (b.width) next.style.transformOrigin = `${((a.left + a.width / 2 - b.left) / b.width) * 100}% ${((a.top + a.height / 2 - b.top) / b.height) * 100}%`;
+        }
         next.classList.add(`gm-${kind}-in`);
         old.classList.add(`gm-${kind}-out`);
         later(() => old.remove(), 450);
@@ -965,14 +1333,16 @@ export function createPhone(brand, demoKey, opts = {}) {
       screen.classList.toggle('gm-screen--boot', step.page === 'restart'); // no status bar while restarting
     }
     const pg = current;
+    // A step can name a state of the page it stays on (stock Android's System update: 'ready' after the install).
+    if (samePage && step.state && pg.setState) pg.setState(step.state);
     const delay = samePage || !animate ? 150 : 480;
     // Back and jumps land on the end state of the step's scroll, without playing it.
     if (step.scroll) later(() => scrollTo(pg, step.scroll, animate), delay);
     const after = delay + (step.scroll && animate ? 1100 : 0);
     later(() => highlight(pg, step), after);
     if (step.action === 'switches') later(() => (step.flip ? flipSwitches(pg, step.flip) : checkSwitches(pg, step.check || [])), after);
-    if (step.action === 'download') later(() => (ios ? iosDownload(pg) : download(pg)), after);
-    if (step.action === 'restart') iosRestart(pg, after);
+    if (step.action === 'download') later(() => (ios ? iosDownload(pg) : aosp ? aospDownload(pg) : download(pg)), after);
+    if (step.action === 'restart') (aosp ? aospRestart : iosRestart)(pg, after);
     if (!samePage && !step.scroll && pg.scroller && step.page === 'notif') pg.scroller.scrollTop = 0;
   }
 
@@ -1049,6 +1419,34 @@ export function createPhone(brand, demoKey, opts = {}) {
     fill.style.transition = 'none'; fill.style.width = '0%';
     later(() => logo.classList.add('on'), after + 500);
     later(() => { bar.classList.add('on'); fill.style.transition = reduced ? 'none' : 'width 3.6s cubic-bezier(.4,0,.6,1)'; fill.style.width = '100%'; }, after + 1100);
+  }
+
+  /** Stock Android: download with a percentage, then two install stages, then Restart now. */
+  function aospDownload(pg) {
+    const p = pg.parts;
+    if (!p) return;
+    const fill = p.bar.firstChild;
+    p.dl.hidden = true; p.rs.hidden = true; p.prog.hidden = false;
+    p.head.textContent = 'Update available';
+    p.sub.textContent = 'You can keep using your phone.';
+    const fillTo = (pct, ms) => { fill.style.transition = reduced || !ms ? 'none' : `width ${ms}ms linear`; fill.style.width = `${pct}%`; };
+    fillTo(0, 0);
+    p.label.textContent = 'Downloading update… 0%';
+    later(() => fillTo(100, 3900), 60);
+    for (let n = 1; n <= 20; n++) later(() => { p.label.textContent = `Downloading update… ${n * 5}%`; }, 60 + n * 195);
+    later(() => { fillTo(0, 0); p.label.textContent = 'Installing update… (Step 1 of 2)'; }, 4300);
+    later(() => fillTo(100, 1700), 4360);
+    later(() => { fillTo(0, 0); p.label.textContent = 'Installing update… (Step 2 of 2)'; }, 6200);
+    later(() => fillTo(100, 1500), 6260);
+    later(() => pg.setState('ready'), 7900);
+  }
+
+  /** Stock Android restart: the boot animation fades in on black. */
+  function aospRestart(pg, after) {
+    const word = pg.querySelector('.gm-aboot-word');
+    if (!word) return;
+    word.classList.remove('on');
+    later(() => word.classList.add('on'), after + 400);
   }
 
   function download(pg) {

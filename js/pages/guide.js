@@ -8,15 +8,11 @@ import { createPhone, startLive } from '../guide-mockup.js';
 export const BRANDS = [
   { key: 'iphone', label: 'iPhone' },
   { key: 'samsung', label: 'Samsung' },
-  { key: 'pixel', label: 'Google Pixel' },
   { key: 'xiaomi', label: 'Xiaomi / Redmi / POCO' },
-  { key: 'oppo', label: 'OPPO' },
-  { key: 'realme', label: 'realme' },
-  { key: 'vivo', label: 'vivo' },
-  { key: 'honor', label: 'Honor' },
-  { key: 'huawei', label: 'Huawei' },
   { key: 'other', label: 'Other Android' },
 ];
+// Brands that had their own entry before: their phones and old links now get Other Android (stock Android).
+const FOLDED = new Set(['pixel', 'oppo', 'realme', 'vivo', 'honor', 'huawei']);
 
 const LABEL = Object.fromEntries(BRANDS.map((b) => [b.key, b.label]));
 
@@ -24,14 +20,8 @@ const LABEL = Object.fromEntries(BRANDS.map((b) => [b.key, b.label]));
 // navigator.userAgentData.getHighEntropyValues(['model']) or the old UA string.
 const MODEL_RULES = [
   [/^(SM-|Samsung)/i, 'samsung'],
-  [/^Pixel/i, 'pixel'],
-  [/^(CPH|OPPO)/i, 'oppo'],
-  [/^(RMX|realme)/i, 'realme'],
-  [/^(vivo|V\d{4})/i, 'vivo'],
   [/^(Redmi|POCO|Xiaomi|Mi\s)/i, 'xiaomi'],
   [/^2[2-5]\d{2}[A-Z0-9]+$/i, 'xiaomi'],
-  [/^(Honor|ANY-|NTH-|ELP-|BRQ-|LGE-|FNE-|ALI-|REA-|HEY-|WKG-)/i, 'honor'],
-  [/^(Huawei|VOG-|LYA-|ELS-|NOH-|ANA-|BAL-|CLT-|JLN-|ALN-|DCO-|NCO-|MAR-|LNA-|ELE-|TAS-)/i, 'huawei'],
 ];
 
 /** Brand key for a model string, or null. */
@@ -63,9 +53,13 @@ export async function detectBrand() {
 
     // Fallback for browsers without userAgentData: the model may still be in the UA string.
     const m = ua.match(/Android\s[\d.]+;\s*([^;)]+?)\s*(?:Build\/|\))/);
-    const fromUa = brandFromModel(m ? m[1] : '');
+    const uaModel = m ? m[1].trim() : '';
+    const fromUa = brandFromModel(uaModel);
     if (fromUa) return { brand: fromUa, source: 'your phone model', platform: 'android' };
 
+    // A real model that is neither Samsung nor Xiaomi: stock Android is the closest demo. Chrome's reduced
+    // UA string says "K" instead of the model, which tells us nothing.
+    if ((model && model !== 'K') || (uaModel && uaModel !== 'K')) return { brand: 'other', source: 'your phone model', platform: 'android' };
     return { brand: null, source: 'android', platform: 'android' };
   }
 
@@ -79,11 +73,13 @@ const CHAPTERS = {
   // Tab order follows the setup sequence: check the version, update it, then the alerts.
   iphone: [['check', 'Check iOS version'], ['update', 'Update iOS'], ['alerts', 'Check alerts']],
   xiaomi: [['check', 'Check Android version'], ['update', 'Update Android'], ['alerts', 'Check alerts']],
+  other: [['check', 'Check Android version'], ['update', 'Update Android'], ['alerts', 'Check alerts']],
 };
+// Shown under the phone's name for demos drawn from a generic OS rather than the visitor's own make.
+const DEMO_NOTE = { other: 'Shown on stock Android. Your phone maker may name or place these menus differently. Huawei phones need EMUI 16 or later.' };
 // Menu paths for brands without a demo. Not yet checked on a device.
 const PATHS = {
   samsung: ['Settings', 'Safety and emergency', 'Wireless emergency alerts'],
-  pixel: ['Settings', 'Safety & emergency', 'Wireless emergency alerts'],
 };
 const MODELS = [
   { id: 'm11', label: 'iPhone 11 series or later' },
@@ -91,8 +87,8 @@ const MODELS = [
   { id: 'old', label: 'iPhone XS or older' },
 ];
 // MCMC preliminary minimums.
-const osName = (brand) => (brand === 'iphone' ? 'iOS' : brand === 'huawei' ? 'EMUI' : 'Android');
-const osMin = (brand) => (brand === 'iphone' ? 'iOS 27.2' : brand === 'huawei' ? 'EMUI 16' : 'Android 12');
+const osName = (brand) => (brand === 'iphone' ? 'iOS' : 'Android');
+const osMin = (brand) => (brand === 'iphone' ? 'iOS 27.2' : 'Android 12');
 
 /* ------------------------------------------------------------------ the questions */
 
@@ -105,7 +101,7 @@ function screenFor(p) {
   if (!p.length) {
     return {
       ask: 'Phone', q: 'Which phone do you have?', sub: 'Tap your answer to start the demo.',
-      rows: [{ id: 'apple', label: 'Apple', sub: 'iPhone' }, { id: 'android', label: 'Android', sub: 'Samsung, Xiaomi, Google Pixel, OPPO and others' }],
+      rows: [{ id: 'apple', label: 'Apple', sub: 'iPhone' }, { id: 'android', label: 'Android', sub: 'Samsung, Xiaomi and others' }],
     };
   }
   if (p[0] === 'apple' && p.length === 1) {
@@ -139,7 +135,7 @@ function answerLabel(p, n) {
 }
 
 /** The phone's body for the answers so far: a plain rectangle until the visitor picks a phone. */
-const ANDROID_FRAMES = new Set(['samsung', 'pixel', 'xiaomi', 'oppo', 'realme', 'vivo', 'honor', 'huawei']);
+const ANDROID_FRAMES = new Set(['samsung', 'xiaomi']);
 function frameFor(path) {
   if (path[0] === 'apple') return path[1] === 'se' ? 'se' : path[1] === 'old' ? 'none' : 'iphone';
   if (path[0] === 'android') return ANDROID_FRAMES.has(path[1]) ? path[1] : 'android';
@@ -181,7 +177,8 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
   fit();
 
   // A shared link (#/guide?brand=<key>) answers the phone questions for the visitor.
-  const linked = ctx?.query?.get?.('brand');
+  const query = ctx?.query?.get?.('brand');
+  const linked = FOLDED.has(query) ? 'other' : query;
   if (linked === 'iphone') path = ['apple'];
   else if (LABEL[linked]) path = ['android', linked];
   if (path.length === 2 && !CHAPTERS[linked]) staticGuide(); else ask();
@@ -336,6 +333,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     body.replaceChildren(h('div', { class: 'g-main' },
       h('div', { class: 'g-left' },
         summary(),
+        DEMO_NOTE[brand] ? h('p', { class: 'unverified', text: DEMO_NOTE[brand] }) : null,
         tabs(brand),
         h('h3', { class: 'g-steps-h', text: 'All steps' }),
         h('ol', { class: 'g-steps', 'aria-label': 'Steps' }, items),
