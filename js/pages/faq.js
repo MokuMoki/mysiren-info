@@ -43,7 +43,7 @@ function buildFaq(ctx) {
     faqRow('How fast is it updated?',
       'By hand, usually within an hour. It is not a warning service, so rely on your phone\'s alert.'),
     faqRow('Why didn\'t my phone get the alert?',
-      'Check the setup guide for your phone on the ', link('#/guide', 'Guide'), ' page.'),
+      p('The most common reasons: the phone is older than the minimums, it has not been updated, emergency alerts are turned off, there was no mobile signal, or you were outside the area the alert was sent to. The questions below cover each one, and the ', link('#/guide', 'Guide'), ' shows the settings for your phone.')),
     faqRow('What do the alert types mean?', ...tierRows),
     faqRow('Is the message text exact?',
       'Yes. It is copied as displayed, including odd characters such as "?". Rows marked unverified have not yet been checked character by character.'),
@@ -157,12 +157,15 @@ function otherCountries() {
 // Moved from the Guide page; to be reworked.
 function commonProblems() {
   return [
-    faqRow('No alert while others got one', 'The alert may be aimed at certain areas, or your phone may be on a different cell. Check History to see which states it reached.'),
-    faqRow('Airplane mode, or no Malaysian SIM signal', "Wi-Fi alone doesn't receive cell broadcast. Turn off Airplane mode and make sure a Malaysian network shows."),
-    faqRow('Dual SIM', 'Some Android phones only listen for alerts on the primary SIM. Check which SIM is set as primary in your phone settings.'),
-    faqRow('The OS is too old', 'Update to the latest software, then restart the phone.'),
-    faqRow('Test alerts are off', 'Some phones keep test alerts off by default. Turn on Test Alert and Exercise in the alert settings to receive them.'),
-    faqRow('My phone reads alerts aloud',
+    faqRow('Why did others get an alert when I didn\'t?', p('The alert may have been sent only to certain areas, or your phone may have been connected to a mast outside the area. Check ', link('#/history', 'History'), ' to see which states it reached.')),
+    faqRow('Can I get alerts in Airplane mode or on Wi-Fi only?', p("No. Alerts come from mobile network masts, so Wi-Fi alone does not receive them. Turn off Airplane mode and make sure a Malaysian network shows.")),
+    faqRow('Does it work on a dual SIM phone?', p('Usually yes, but some Android phones only listen for alerts on the primary SIM. Check which SIM is set as primary in your phone settings.')),
+    faqRow('What if my phone\'s software is too old?', p('Update to the latest software, then restart the phone. If your phone cannot reach the minimum version, it will keep getting flood warnings by SMS instead.', ...src(SRC.fahmi, 'The Star'))),
+    faqRow('Why didn\'t I get the test alert? Should I turn test alerts on?',
+      p('Many phones keep Test Alert and Exercise switched off by default, so test messages such as the 26 and 28 Nov technical tests may not show.'),
+      p('Turning them on is optional, and you do not need to. Test alerts are not real warnings, can arrive at any time, and need no action. Leaving them off does not block real alerts: those use separate settings. The 29 Nov nationwide test was sent as a National Alert, so it reached phones even with test alerts off.'),
+      p('Turn test alerts on only if you want to help check the system, for example to send a screenshot to the ', link('#/submit', 'Submit'), ' page.')),
+    faqRow('Why does my phone read alerts aloud, and can I stop it?',
       h('p', { text: 'On some Android phones the alert is also read aloud. If your phone shows the option, turn it off at Settings → Safety & emergency → Wireless emergency alerts → Speak alert message.' }),
       h('p', { text: "If that setting is missing, the phone maker has hidden it. This is the phone maker's behaviour, not MySiren's, so MySiren can't change it." })),
   ];
@@ -170,6 +173,17 @@ function commonProblems() {
 
 
 const ul = (...items) => h('ul', { class: 'about-list' }, items.map((i) => h('li', null, ...[].concat(i))));
+
+function newRows() {
+  return [
+    faqRow('What should I do when I get an alert?',
+      p('Read the whole message and follow its instructions, for example to move to higher ground or to an evacuation centre. Officials stress that early warnings exist to give you time to act.', ...src(SRC.nstOct, 'NST')),
+      p('Then check official sources such as NADMA, the police, and the fire and rescue department for updates. If the message says it is a test or that no action is needed, you can dismiss it.')),
+    faqRow('How can I tell a real alert from a test?',
+      p('Tests say so in the text. The 29 Nov nationwide test began "MySiren UJIAN" ("MySiren TEST" in the English part) and said no action was needed. The 26 and 28 Nov technical tests came under the Test Alert type.'),
+      p('Real alerts name a place and tell you what to do, like the Severe alert about the east Sabah power outage on 26 Nov. Every alert received so far, test or real, is listed in ', link('#/history', 'History'), '.')),
+  ];
+}
 
 // One row open at a time, with height animation. Native <details> still works
 // without JS; here the summary click is taken over so closing can animate too.
@@ -223,15 +237,31 @@ function accordion(scope) {
 
 const group = (title, rows) => [h('h2', { text: title }), h('div', { class: 'faq-list' }, rows)];
 
+// Six groups, ordered by what visitors most often come for. Rows are built
+// above and picked by their question text, so wording lives in one place.
+const GROUPS = [
+  ['Getting started', ['What is MySiren?', 'Do I need an app', 'Which phones can receive it?', 'Why does an iPhone need iOS 27.2', 'Can I turn MySiren off?']],
+  ['When an alert arrives', ['What should I do when I get an alert?', 'How can I tell a real alert from a test?', 'What do the alert types mean?', 'Why did it sound loudly', 'Why does my phone read alerts aloud', 'Why was the header in Malay', 'Why does the text have']],
+  ['Not getting alerts', ['Why didn\'t my phone get the alert?', 'Why did others get an alert', 'Why didn\'t I get the test alert?', 'Can I get alerts in Airplane mode', 'Does it work on a dual SIM', 'What if my phone\'s software']],
+  ['Myths and rumours', ['Does it track my location', 'Are WhatsApp, SMS or app messages', 'Was there a public test in four states', 'Won\'t the network be jammed']],
+  ['Background and the world', ['How did MySiren come about?', 'What is it used for', 'Does it replace river sirens', 'Do other countries have this?', 'What went wrong elsewhere']],
+  ['About this site', ['Is this an official government site?', 'How do you know where an alert was sent?', 'How fast is it updated?', 'Is the message text exact?', 'Can I send in an alert I received?', 'Can I use the data?', 'Does this site track me?']],
+];
+
 export function render(root, ctx) {
   setTitle('FAQ');
+  const all = [...aboutMySiren(), ...iphoneVersion(), ...otherCountries(), ...commonProblems(), ...newRows(), ...buildFaq(ctx)];
+  const used = new Set();
+  const pick = (start) => {
+    const row = all.find((r) => r.querySelector('summary').textContent.startsWith(start));
+    if (!row) throw new Error('FAQ row not found: ' + start);
+    used.add(row);
+    return row;
+  };
   const page = h('div', { class: 'wrap faq-page' },
     pageHead('Frequently asked questions', 'About MySiren, how it works on your phone, and this site.'),
-    group('About MySiren', aboutMySiren()),
-    group('iPhone and Android', iphoneVersion()),
-    group('Around the world', otherCountries()),
-    group('Common problems', commonProblems()),
-    group('About this site', buildFaq(ctx)));
+    ...GROUPS.flatMap(([title, starts]) => group(title, starts.map(pick))));
+  if (used.size !== all.length) console.warn('FAQ rows not placed in any group:', all.filter((r) => !used.has(r)).map((r) => r.querySelector('summary').textContent));
   accordion(page);
   root.replaceChildren(page);
 }
