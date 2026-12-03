@@ -69,12 +69,12 @@ Which phone do you have?   → Apple (iPhone) / Android (Samsung, Xiaomi, Google
 [Android] Which brand?     → a brand with a demo → OS question
                            → any other brand → static guide (menu path, "Not yet checked on a device")
 Do you know your {OS} version?   (sub: "MySiren alerts need {min} or later.")
-  ├─ Yes, {min} or later   (Show me how to turn on alerts) → Demo: Turn on alerts
+  ├─ Yes, {min} or later   (Show me how to check alerts)   → Demo: Check alerts
   ├─ Yes, older than {min} (Show me how to update)         → Demo: Update
-  └─ No, I'm not sure      (Show me how to check)          → Demo: Check version ─┬─ "{min} or newer" → Turn on alerts
+  └─ No, I'm not sure      (Show me how to check)          → Demo: Check version ─┬─ "{min} or newer" → Check alerts
                                                                                   └─ "Older / update offered" → Update (from its update step)
-Update ends with "Next: check Emergency Alerts" → Turn on alerts.
-Turn on alerts ends with "Keep these alerts on…" + "View past alerts" (History), shown only after the last step has played. The demo then stops; it does not replay.
+Update ends with "Next: check Emergency Alerts" → Check alerts.
+Check alerts ends with "Keep these alerts on…" + "View past alerts" (History), shown only after the last step has played. The demo then stops; it does not replay.
 ```
 
 The phone's body changes with the answers (`data-frame` on `.gm-phone`, set by `frameFor(path)` in `js/pages/guide.js`), and the browser morphs one shape into the next:
@@ -89,13 +89,12 @@ The phone's body changes with the answers (`data-frame` on `.gm-phone`, set by `
 
 The demo and static-guide phones keep the same frame. The static guide starts as `android` and morphs into the brand.
 
-The three demos are also tabs above the phone (Turn on alerts · Check version · Update), and "Change phone" starts the questions again. The URL becomes `#/guide?brand=<key>` once a demo opens, and that link skips straight to the OS question.
+The three demos are also tabs above the phone, in setup order (Check version · Update · Check alerts), and "Change phone" starts the questions again. The URL becomes `#/guide?brand=<key>` once a demo opens, and that link skips straight to the OS question.
 
 - **Check version:** Home → Settings → path to the screen that shows the version → box the version.
 - **Update:** the same path → the update screen with an update offered → tap Update → progress. Ends with a note for phones that are too old to get the update. On the iPhone this follows Apple's flow: the card with the iOS 27 icon (`assets/guide/ios-27.png`), Update Now and Update Tonight → a progress bar under the version with "About N minutes remaining" counting down, then Preparing and Verifying → a black restart screen with the Apple logo and its own bar → "Software Update Complete" → Continue.
-- **Turn on alerts:** Home → Settings → alert settings → scroll to the switches → check or turn on each required switch.
-- **iOS:** AMBER, Emergency and Exercise Alert are drawn **on** (the iOS defaults). The red box walks down them one at a time, then frames all three, with the caption "Check that … are on". No finger taps.
-- **Xiaomi:** every type except Test is drawn **off**, and the finger turns each on in turn.
+- **Check alerts:** Home → Settings → alert settings → scroll to the switches → check each required switch is on.
+- **Every alert type is drawn on, except Test Alert** (the default on iPhone and Android). The goal is for the visitor to check they are still on, not to switch them on: the red box walks down them one at a time, then frames them all, with a caption like "Check that … are on. They are on by default; turn on any that is off." No finger taps. Use `check`, not `flip`, for new brands.
 - **Test Alert is always optional**: it stays off and gets a dashed "Optional" tag.
 - The highlight is always a **red box** (`.g-box`) around the target row or icon, never a glow on the element. A finger dot shows each tap and each switch press.
 - Captions: one or two short sentences, with the exact menu labels.
@@ -111,8 +110,8 @@ Page builders take `v` (`{ se }`) so one tree serves both iPhone frames. Screens
 To add a brand:
 
 1. In `js/guide-mockup.js`, add the brand's tree next to `IPHONE` and `XIAOMI`: `skin`, `pages` (page builders, built with `h()`, no `innerHTML`), and `demos.check / update / alerts`. Each demo has `title`, `steps` and `end`.
-   - A step is `{ page, scroll?, tap?, mark?, action?, flip?, check?, optional?, ms?, say }`. `ms` adds the step's own animation time to how long autoplay waits on it (the iPhone `download` and `restart` actions). `tap` and `mark` name a `data-k` on the page; `action: 'switches'` with `flip: [...]` turns those switches on one by one (draw them off), or with `check: [...]` walks the red box down switches that are already on (draw them on). `optional` names the switch that gets the "Optional" tag.
-   - `end` is `{ q, note?, link?, options: [{ label, go, at? }] }`.
+   - A step is `{ page, scroll?, tap?, mark?, action?, flip?, check?, optional?, ms?, say }`. `ms` adds the step's own animation time to how long autoplay waits on it (the iPhone `download` and `restart` actions). `tap` and `mark` name a `data-k` on the page; `action: 'switches'` with `check: [...]` walks the red box down switches that are already on (draw them on). `flip: [...]` still exists and turns switches on one by one (draw them off), but no demo uses it: alerts are on by default. `optional` names the switch that gets the "Optional" tag.
+   - `end` is `{ q, note?, link?, options: [{ label, go, at? }], help? }`. `help` is `{ q, items }`: a troubleshooting list under the end, headed by an orange question-mark circle. Each item is text, or `[text, { label, go }]`, where `go` opens that demo. The iPhone's Check alerts demo uses it for "Don't see Government Alerts?".
    - Register the tree in `TREES`.
 2. Brand styles go in `css/guide-mockup.css`, scoped under `.gm--<skin>`. The phone's body (corners, bezels, camera, rail colour) is a frame: add `.gm-phone[data-frame="<brand>"]` rules in the Frames section, and the key to `ANDROID_FRAMES` in `js/pages/guide.js`. Use real colours where they help recognition: the HyperOS blue, the One UI blue, the iOS switch green.
 3. In `js/pages/guide.js`, add the brand to `CHAPTERS` (tab labels), and to `osName` / `osMin` if its OS minimum differs. Remove it from `PATHS`.

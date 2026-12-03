@@ -76,8 +76,9 @@ export async function detectBrand() {
 
 // Brands with a drawn demo (js/guide-mockup.js), and the tabs that switch between their demos.
 const CHAPTERS = {
-  iphone: [['alerts', 'Turn on alerts'], ['check', 'Check iOS version'], ['update', 'Update iOS']],
-  xiaomi: [['alerts', 'Turn on alerts'], ['check', 'Check Android version'], ['update', 'Update Android']],
+  // Tab order follows the setup sequence: check the version, update it, then the alerts.
+  iphone: [['check', 'Check iOS version'], ['update', 'Update iOS'], ['alerts', 'Check alerts']],
+  xiaomi: [['check', 'Check Android version'], ['update', 'Update Android'], ['alerts', 'Check alerts']],
 };
 // Menu paths for brands without a demo. Not yet checked on a device.
 const PATHS = {
@@ -124,7 +125,7 @@ function screenFor(p) {
   return {
     ask: `${os} version`, q: `Do you know your ${os} version?`, sub: `MySiren alerts need ${min} or later.`,
     rows: [
-      { id: 'alerts', label: `Yes, ${min} or later`, sub: 'Show me how to turn on alerts' },
+      { id: 'alerts', label: `Yes, ${min} or later`, sub: 'Show me how to check alerts' },
       { id: 'update', label: `Yes, older than ${min}`, sub: 'Show me how to update' },
       { id: 'check', label: 'No, I’m not sure', sub: 'Show me how to check' },
     ],
@@ -521,6 +522,15 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
           type: 'button', class: 'btn', text: o.label,
           on: { click: () => { startAt = o.at || 0; chapter = o.go; demo(); } },
         }))),
+        e.help ? h('div', { class: 'g-end-help' },
+          h('p', { class: 'g-end-q' }, h('span', { class: 'dot-help', 'aria-hidden': 'true', text: '?' }), h('strong', { text: e.help.q })),
+          h('ul', null, e.help.items.map((it) => {
+            const [text, go] = [].concat(it);
+            return h('li', null, text, go ? ' ' : null, go ? h('button', {
+              type: 'button', class: 'g-link', text: go.label + ' ›',
+              on: { click: () => { startAt = 0; chapter = go.go; demo(); } },
+            }) : null);
+          }))) : null,
       ].filter(Boolean));
       return el;
     }
@@ -536,7 +546,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     const steps = [
       `Update your phone to the latest software, then restart it. MySiren alerts need ${osMin(brand)} or later.`,
       menu ? `Open ${menu.join(' → ')}.` : 'Open Settings and search for “emergency alerts”. The menu differs by model and OS version.',
-      'Turn on every alert type. Test Alert is optional.',
+      'Check that every alert type is on, and turn on any that is off. Test Alert is optional.',
     ];
     const rows = (menu || ['Settings', 'Search “emergency alerts”']).map((t, n) => h('div', { class: 'gm-row gm-row--plain', style: `animation-delay:${n * 0.9 + 0.4}s` },
       h('div', { class: 'gm-row-main' }, h('span', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: t })))));

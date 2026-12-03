@@ -625,7 +625,7 @@ const IPHONE = {
       },
     },
     alerts: {
-      title: 'Turn on Emergency Alerts',
+      title: 'Check Emergency Alerts',
       steps: [
         { page: 'home', tap: 'settings', say: 'Open Settings.' },
         { page: 'settings', scroll: 'notifications', tap: 'notifications', say: 'Scroll down and tap Notifications.' },
@@ -637,6 +637,14 @@ const IPHONE = {
         note: 'Keep these alerts on. Your phone should then receive any MySiren alert that the relevant agency sends to the area you’re in.',
         link: { href: '#/history', text: 'View past alerts' },
         options: [],
+        // Troubleshooting under the end. An item is text, or [text, { label, go }] where go opens that demo.
+        help: {
+          q: 'Don’t see Government Alerts?',
+          items: [
+            ['Check that your iPhone is on iOS 27.2 or later.', { label: 'Check iOS version', go: 'check' }],
+            'Make sure your iPhone has a SIM card (or eSIM) and is connected to a mobile network. Government Alerts only appears once it has connected to one.',
+          ],
+        },
       },
     },
   },
@@ -797,7 +805,8 @@ function xSafety() {
 
 function xWea() {
   const msw = (key, on = false) => h('span', { class: 'gm-msw' + (on ? ' gm-on' : ''), dataset: { k: key } });
-  const r = (label, sub) => h('div', { class: 'gm-mrow' }, h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null), msw(label));
+  // Every type is drawn on (the default) except Test Alert. The demo checks them; Test Alert is optional.
+  const r = (label, sub) => h('div', { class: 'gm-mrow' }, h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null), msw(label, label !== 'Test Alert'));
   return xPage({
     title: 'Wireless emergency alerts', cls: 'gm-wea',
     content: [
@@ -856,7 +865,7 @@ const XIAOMI = {
         { page: 'settings', scroll: 'safety', tap: 'safety', say: 'Scroll down and tap Safety & emergency.' },
         { page: 'safety', scroll: 'wea', tap: 'wea', say: 'Scroll to the bottom and tap Wireless emergency alerts.' },
         { page: 'wea', mark: 'allow', say: 'Make sure Allow alerts is on.' },
-        { page: 'wea', scroll: 'types', action: 'switches', flip: ['Severe Alert', 'Amber Alert', 'Active Shooter Alert', 'Exercise Alert', 'Informational - All Clear Alert'], optional: 'Test Alert', say: 'Turn on every alert type if it is off. Test Alert is optional.' },
+        { page: 'wea', scroll: 'types', action: 'switches', check: ['Severe Alert', 'Amber Alert', 'Active Shooter Alert', 'Exercise Alert', 'Informational - All Clear Alert'], optional: 'Test Alert', say: 'Check that every alert type is on. They are on by default; turn on any that is off. Test Alert is optional.' },
       ],
       end: {
         q: 'You’re set.',

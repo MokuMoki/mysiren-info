@@ -82,7 +82,7 @@ Rows are 70 px with a hairline between them, as in the reference. On mobile, eac
 
 ## Guide page (`#/guide`)
 
-The Guide page walks the visitor through setup on an animated phone mockup. It asks its questions on the phone itself: **Apple or Android**, then **which iPhone** (iPhone 11 series or later / iPhone SE (2020) or later / iPhone XS or older, which can't receive alerts) or **which brand**, then **"Do you know your iOS / Android version?"** (Yes, at the minimum or later → turn on alerts; Yes, older → update; No → check). The answers show beside the phone and each can be changed. Brands with a mockup (iPhone, Xiaomi) get three demos, shown as tabs: Turn on alerts, Check version, Update. Other brands get a static guide with the menu path. The phone's body morphs with the answers (no phone, iPhone, iPhone SE, Android, brand). The iPhone mockup shows the visitor's real time, date and (in Chromium) battery level, and a weather widget for the Malaysian city nearest the Cloudflare data centre serving them (from `/cdn-cgi/trace`, else Kuala Lumpur), fetched from Open-Meteo. No browser location is used. Build details are in `docs/GUIDE-MOCKUPS.md`.
+The Guide page walks the visitor through setup on an animated phone mockup. It asks its questions on the phone itself: **Apple or Android**, then **which iPhone** (iPhone 11 series or later / iPhone SE (2020) or later / iPhone XS or older, which can't receive alerts) or **which brand**, then **"Do you know your iOS / Android version?"** (Yes, at the minimum or later → check alerts; Yes, older → update; No → check the version). The answers show beside the phone and each can be changed. Brands with a mockup (iPhone, Xiaomi) get three demos, shown as tabs in setup order: Check version, Update, Check alerts. Every alert type is drawn on except Test Alert, as on a new phone, and the demo has the visitor check they are still on. Other brands get a static guide with the menu path. The phone's body morphs with the answers (no phone, iPhone, iPhone SE, Android, brand). The iPhone mockup shows the visitor's real time, date and (in Chromium) battery level, and a weather widget for the Malaysian city nearest the Cloudflare data centre serving them (from `/cdn-cgi/trace`, else Kuala Lumpur), fetched from Open-Meteo. No browser location is used. Build details are in `docs/GUIDE-MOCKUPS.md`.
 
 Detection only prefills the answers, marked "(guessed)". "Change phone" starts the questions again, so a wrong guess costs one tap.
 
@@ -101,7 +101,7 @@ Nothing is stored or sent anywhere.
 
 1. **Check your software is up to date.** MCMC asks for the latest OS update, then a restart. Its preliminary minimums are iPhone 11 or newer on iOS 27.2+, Android 12+, and Huawei EMUI 16+.
 2. **Open the alert settings.** The menu path, with a screenshot of each screen.
-3. **Turn on the alert types.** Every type except Test Alert, which is optional. On iPhone, AMBER, Emergency and Exercise Alert are on by default, so the step is to check they are still on.
+3. **Check the alert types are on.** Every type except Test Alert, which is optional. They are on by default, so the step is to check they are still on and turn on any that is off.
 4. **Confirm it worked.** Link to the latest test on History. Android users can also check the phone's alert history screen.
 
 | Brand | Menu path | Status |
