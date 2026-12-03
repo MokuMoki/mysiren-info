@@ -84,7 +84,7 @@ function row({ k, ico, label, sub, value, toggle, chev = true }) {
 const group = (rows, k) => h('div', { class: 'gm-group', dataset: k ? { k } : undefined }, rows);
 const header = (text) => h('div', { class: 'gm-sec', text });
 
-/* ------------------------------------------------------------------ live details (iPhone): time, date, battery, weather */
+/* ------------------------------------------------------------------ live details: time, date, battery, weather */
 
 // 12- or 24-hour clock, as the visitor's device prefers. The 12-hour iOS status bar shows no AM/PM.
 const HOUR12 = (() => { try { return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 !== false; } catch { return true; } })();
@@ -108,6 +108,7 @@ function paintLive(root) {
     else if (k === 'dow') el.textContent = DAYS[d.getDay()].slice(0, 3);
     else if (k === 'weekday') el.textContent = DAYS[d.getDay()].toUpperCase();
     else if (k === 'date') el.textContent = String(d.getDate());
+    else if (k === 'xdate') el.textContent = xDate(d);
     else if (k === 'glance') el.textContent = `${DAYS[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
     else if (k === 'batpct') el.textContent = batt ? `${Math.round(batt.level * 100)}%` : '';
     else if (k === 'bat') {
@@ -203,12 +204,12 @@ const SIG = () => svg('<rect x="1" y="15" width="3.6" height="5" rx="1"/><rect x
 const WIFI = () => svg('<path d="M12 19.5l-3.3-3.6a4.8 4.8 0 0 1 6.6 0zM5.3 12.4a9.6 9.6 0 0 1 13.4 0l-2 2.1a6.8 6.8 0 0 0-9.4 0zM1.8 8.8a14.6 14.6 0 0 1 20.4 0l-2 2.1a11.8 11.8 0 0 0-16.4 0z"/>', 'gm-sb-wifi');
 
 /**
- * Status bar. iPhone: the visitor's time and battery (see startLive). v.se: the iPhone SE layout, with the
- * carrier, signal and Wi-Fi on the left, the time in the middle, and the battery percentage outside the icon.
- * Xiaomi (live: false) keeps a fixed 9:41 and a full battery.
+ * Status bar: the visitor's time and battery (see startLive). v.se: the iPhone SE layout, with the carrier, signal
+ * and Wi-Fi on the left, the time in the middle, and the battery percentage outside the icon. v.pct: the percentage
+ * beside an outlined icon (HyperOS).
  */
-function statusBar(v = {}, live = true) {
-  const time = h('span', { class: 'gm-time', text: live ? clockText() : '9:41', dataset: live ? { live: 'time' } : undefined });
+function statusBar(v = {}) {
+  const time = h('span', { class: 'gm-time', text: clockText(), dataset: { live: 'time' } });
   if (v.se) {
     return h('div', { class: 'gm-status gm-status--se' },
       h('span', { class: 'gm-sb-left' }, h('span', { class: 'gm-sb-dots' }, h('i'), h('i'), h('i'), h('i')), h('span', { class: 'gm-sb-carrier', text: 'Carrier' }), WIFI()),
@@ -216,7 +217,7 @@ function statusBar(v = {}, live = true) {
       h('span', { class: 'gm-sb-right' }, battery(true)));
   }
   return h('div', { class: 'gm-status' }, time,
-    h('span', { class: 'gm-sb-right' }, SIG(), WIFI(), live ? battery(false) : h('span', { class: 'gm-sb-bat' }, h('span', { text: '100' }))));
+    h('span', { class: 'gm-sb-right' }, SIG(), WIFI(), battery(!!v.pct)));
 }
 
 /** Battery: the real level where the browser shares it, else a full battery with no number. */
@@ -651,10 +652,16 @@ const IPHONE = {
     },
   },
 };
-/* ------------------------------------------------------------------ Xiaomi HyperOS 3 (dark, as supplied) */
+/* ------------------------------------------------------------------ Xiaomi / Redmi / POCO: HyperOS 3 */
+// Drawn from screenshots of a Xiaomi phone on HyperOS 3 (Android 16, Malaysia, December 2026), and of the update
+// screen on HyperOS 1, supplied for this site. Light or dark follows the site's theme. Nothing personal is drawn (no
+// account name, Wi-Fi name or contacts) and no app artwork: the wallpaper is a plain gradient, other apps' icons are
+// generic, and "Xiaomi HyperOS" is set as text. After the download, Installing and Restart now are not from a
+// screenshot: one Japanese carrier manual (SoftBank) shows download and install, then restart now; the English
+// labels and the button's "Installing N%" are unconfirmed.
 
-const xIcon = (key, bg) => h('span', { class: 'gm-ico gm-ico--x', style: `background:${bg}` }, svg(ICONS[key] ? ICONS[key][0] : key));
 const X_GLYPH = {
+  phone: S('M8.5 4h7a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 18.5v-13A1.5 1.5 0 0 1 8.5 4z', 2),
   updater: F('M12 4.5l6 6.5h-3.8V19H9.8v-8H6z'),
   mobile: S('M9 19V6M6.5 8.5L9 6l2.5 2.5M15 5v13M12.5 15.5L15 18l2.5-2.5', 2.2),
   inter: C(8.5, 10, 3, '#7b6cf6') + C(15.5, 11, 2, '#3ec46d') + C(10.5, 15.5, 1.8, '#ff6b6b'),
@@ -667,8 +674,16 @@ const X_GLYPH = {
   safety: F('M12 4.5a6 6 0 0 1 6 6V17h1.2v2.5H4.8V17H6v-6.5a6 6 0 0 1 6-6z'),
   shield: F('M12 3.5l7 2.8V11c0 4.3-3 7.7-7 9-4-1.3-7-4.7-7-9V6.3z') + S('M9 11.8l2.2 2.2 4-4.2', 1.8).replaceAll('#fff', '#2fbf4f'),
   appsx: F('M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5z') + C(12, 12, 2.6, '#2b7df5'),
+  batteryx: F('M5 8h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z') + F('M20 10.5h1.5v3H20z'),
+  wellbeing: C(12, 7.5, 3) + F('M12 20.5l-4.8-4.4a2.8 2.8 0 0 1 4.8-2.6 2.8 2.8 0 0 1 4.8 2.6z'),
+  account: C(12, 8.8, 3.4) + F('M5.5 19.2c.8-3.4 3.4-5.3 6.5-5.3s5.7 1.9 6.5 5.3z'),
+  more: C(7.5, 12, 1.6) + C(12, 12, 1.6) + C(16.5, 12, 1.6),
+  feedback: F('M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z') + S('M10 9.3a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1v.4', 1.6).replaceAll('#fff', '#2b7df5') + C(12, 14.2, .9, '#2b7df5'),
 };
-const xi = (k, bg) => xIcon(X_GLYPH[k] || k, bg);
+const xIcon = (glyph, bg) => h('span', { class: 'gm-ico gm-xico', style: `background:${bg}` }, svg(glyph));
+const xi = (k, bg) => xIcon(X_GLYPH[k] || (ICONS[k] ? ICONS[k][0] : k), bg);
+const XDOTS = () => svg(C(12, 5.5, 1.7, 'currentColor') + C(12, 12, 1.7, 'currentColor') + C(12, 18.5, 1.7, 'currentColor'), 'gm-xdots');
+const XCHEV = () => svg(S('M9.5 6l6 6-6 6', 1.6).replaceAll('#fff', 'currentColor'), 'gm-chev');
 
 function xRow({ k, ico, bg, label, sub, value, toggle, chev = true }) {
   return h('div', { class: 'gm-row gm-xrow' + (ico ? '' : ' gm-row--plain'), dataset: k ? { k } : undefined },
@@ -676,64 +691,90 @@ function xRow({ k, ico, bg, label, sub, value, toggle, chev = true }) {
     h('div', { class: 'gm-row-main' },
       h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: label }), sub ? h('span', { class: 'gm-row-sub', text: sub }) : null),
       value ? h('span', { class: 'gm-row-val', text: value }) : null,
-      toggle != null ? toggle : (chev ? CHEV() : null)));
+      toggle != null ? toggle : (chev ? XCHEV() : null)));
 }
-const xBack = () => h('span', { class: 'gm-xback' }, svg(S('M19 12H5.5M11 6l-6 6 6 6', 1.8).replaceAll('#fff', 'currentColor')));
+/** HyperOS draws each card on its own, with rows inside it and no dividers. */
+const xGroup = (rows, k) => h('div', { class: 'gm-xgroup', dataset: k ? { k } : undefined }, rows);
+const xBack = () => h('span', { class: 'gm-xback' }, svg(S('M20 12H5M10.5 6.5L5 12l5.5 5.5', 1.7).replaceAll('#fff', 'currentColor')));
 
-/** HyperOS page: arrow back, large left title that becomes a small bar title on scroll. */
-function xPage({ title, back = true, center = false, content, cls = '' }) {
-  const scroller = h('div', { class: 'gm-scroll' },
-    title ? h('h2', { class: 'gm-xlarge', text: title }) : h('div', { class: 'gm-xspace' }),
-    content, h('div', { class: 'gm-bottom-space' }));
-  const bar = h('div', { class: 'gm-xbar' + (center ? ' gm-xbar--center' : '') }, back ? xBack() : null, h('span', { class: 'gm-bar-title', text: title || '' }));
-  scroller.addEventListener('scroll', () => bar.classList.toggle('gm-bar--solid', scroller.scrollTop > 44));
+/**
+ * HyperOS page: arrow back, a large title on the left that gives way to a small centred one on scroll.
+ * large: false for pages that open on a picture instead (About phone); solidAt: where the small title appears.
+ */
+function xPage({ title, back = true, large = true, solidAt = 44, content, cls = '' }) {
+  const big = large ? h('h2', { class: 'gm-xlarge', text: title }) : null;
+  const scroller = h('div', { class: 'gm-scroll' }, big, content, h('div', { class: 'gm-bottom-space' }));
+  const bar = h('div', { class: 'gm-xbar' }, back ? xBack() : null, h('span', { class: 'gm-bar-title', text: title || '' }));
+  scroller.addEventListener('scroll', () => {
+    bar.classList.toggle('gm-bar--solid', scroller.scrollTop > solidAt);
+    if (big) big.style.opacity = String(Math.max(0, 1 - scroller.scrollTop / 50)); // the large title fades as it collapses
+  });
   const el = h('div', { class: 'gm-page gm-xpage ' + cls }, scroller, bar);
   el.scroller = scroller;
   return el;
 }
 
+/** The home screen's date, as HyperOS writes it: "Thursday, Dec 3". */
+const xDate = (d) => `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+
 function xHome() {
+  const d = new Date();
+  const temp = h('span', { text: '31°C' });
+  const wxIco = h('span', { class: 'gm-xwx-ico' }, svg(WX_ICON.partsun));
+  loadWeather().then((r) => {
+    if (r.temp === undefined) return;
+    temp.textContent = `${r.temp}°C`;
+    wxIco.replaceChildren(svg(WX_ICON[wx(r.code, r.day)[1]]));
+  });
   const folder = (k, label, colors) => h('div', { class: 'gm-tile', dataset: { k } },
     h('span', { class: 'gm-app gm-xfolder' }, colors.map((c) => h('i', { style: `background:${c}` }))),
     h('span', { class: 'gm-tile-label', text: label }));
   const app = (k, label, node) => h('div', { class: 'gm-tile', dataset: { k } }, node, label ? h('span', { class: 'gm-tile-label', text: label }) : null);
   const gallery = h('span', { class: 'gm-app gm-app--white' }, svg(['#ff9500', '#ffcc00', '#34c759', '#5ac8fa', '#0a84ff', '#af52de', '#ff2d55', '#ff3b30'].map((c, i) => `<ellipse cx="12" cy="7.5" rx="2.8" ry="4.6" fill="${c}" opacity=".9" transform="rotate(${i * 45} 12 12)"/>`).join(''), 'gm-app-g'));
-  const settings = h('span', { class: 'gm-app', style: 'background:linear-gradient(#e5e5ea,#a8a8ad)' }, svg(GEAR('#3a3a3c').replace('stroke="#fff"', 'stroke="#3a3a3c"'), 'gm-app-g'));
+  const settings = h('span', { class: 'gm-app gm-xset-ico' }, svg(GEAR('#3a3a3c').replace('stroke="#fff"', 'stroke="#3a3a3c"'), 'gm-app-g'));
   const phoneApp = h('span', { class: 'gm-app gm-app--white' }, svg(F('M7.2 4.5l2.4 2.9-1.4 2a10.5 10.5 0 0 0 6.4 6.4l2-1.4 2.9 2.4-1.4 2.4C11.5 19.6 4.4 12.5 4.8 5.9z', '#2b7df5'), 'gm-app-g'));
   const msg = h('span', { class: 'gm-app gm-app--white' }, svg(F('M12 5c4.4 0 8 2.8 8 6.3s-3.6 6.3-8 6.3c-1 0-2-.1-2.9-.4L5 19l1.2-3.4A6 6 0 0 1 4 11.3C4 7.8 7.6 5 12 5z', '#3a7ff6'), 'gm-app-g'));
-  const browser = h('span', { class: 'gm-app gm-app--white' }, svg(C(12, 12, 8, '#3a7ff6') + F('M15.5 8.5l-2 5-5 2 2-5z', '#fff'), 'gm-app-g'));
-  const cam = h('span', { class: 'gm-app', style: 'background:linear-gradient(#e5e5ea,#b8b8bd)' }, svg(F('M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z', '#1c1c1e') + C(12, 13, 3.8, '#3b3b7a') + C(12, 13, 2, '#14142e'), 'gm-app-g'));
+  const browser = h('span', { class: 'gm-app gm-app--white' }, svg(CS(12, 12, 7.5, 1.6, '#3a7ff6') + S('M4.5 12h15M12 4.5c2.6 2.6 2.6 12.4 0 15M12 4.5c-2.6 2.6-2.6 12.4 0 15', 1.4).replaceAll('#fff', '#3a7ff6'), 'gm-app-g'));
+  const cam = h('span', { class: 'gm-app gm-xset-ico' }, svg(F('M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z', '#1c1c1e') + C(12, 13, 3.8, '#3b3b7a') + C(12, 13, 2, '#14142e'), 'gm-app-g'));
+  const glyph = (d, w = 1.9) => svg(S(d, w).replaceAll('#fff', 'currentColor'));
   return h('div', { class: 'gm-page gm-home gm-xhome' },
-    h('div', { class: 'gm-xdate' }, h('span', { text: 'Wednesday, Dec 2' }), h('span', { class: 'gm-xweather', text: '29°C' })),
-    h('div', { class: 'gm-xsearch' }, h('b', { text: 'G' }), h('span')),
-    h('div', { class: 'gm-grid' },
-      folder('f1', 'Google', ['#ea4335', '#fbbc05', '#34a853', '#4285f4', '#ea4335', '#4285f4', '#fbbc05', '#34a853', '#4285f4']),
+    h('div', { class: 'gm-xglance' },
+      h('span', { class: 'gm-xglance-date', dataset: { live: 'xdate' }, text: xDate(d) }),
+      XDOTS(),
+      h('span', { class: 'gm-xglance-wx' }, wxIco, temp)),
+    h('div', { class: 'gm-xsearch' },
+      glyph('M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM15 15l4.5 4.5', 2.1), h('span'),
+      glyph('M12 4a2.5 2.5 0 0 1 2.5 2.5v4.5a2.5 2.5 0 0 1-5 0V6.5A2.5 2.5 0 0 1 12 4zM7 11a5 5 0 0 0 10 0M12 16v3.5'),
+      glyph('M4.5 8.5v-2a2 2 0 0 1 2-2h2M15.5 4.5h2a2 2 0 0 1 2 2v2M19.5 15.5v2a2 2 0 0 1-2 2h-2M8.5 19.5h-2a2 2 0 0 1-2-2v-2M12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z')),
+    h('div', { class: 'gm-xgrid' },
+      folder('f1', 'Tools', ['#4285f4', '#ea4335', '#fbbc05', '#34a853', '#ff9500', '#5ac8fa', '#af52de', '#ff2d55', '#8e8e93']),
       folder('f2', 'System apps', ['#3a7ff6', '#fff', '#ffb020', '#2fbf4f', '#ffcc00', '#ff3b30', '#e5e5ea', '#1c1c1e', '#1c1c1e']),
       app('gallery', 'Gallery', gallery),
       app('settings', 'Settings', settings)),
-    h('div', { class: 'gm-xchev' }, '⌃'),
-    h('div', { class: 'gm-dock gm-xdock' }, app('phone', null, phoneApp), app('msg', null, msg), app('browser', null, browser), app('cam', null, cam)));
+    h('div', { class: 'gm-xchev' }, glyph('M7 14l5-4.5 5 4.5', 1.8)),
+    h('div', { class: 'gm-xdock' }, app('phone', null, phoneApp), app('msg', null, msg), app('browser', null, browser), app('cam', null, cam)));
 }
 
 function xSettings() {
+  const W = 'var(--x-ico-w)'; // white icon tiles, which turn grey in dark mode
   return xPage({
-    title: 'Settings', back: false, center: true,
+    title: 'Settings', back: false,
     content: [
       h('div', { class: 'gm-xsearchbox' }, svg(CS(10.5, 10.5, 6, 1.8, 'currentColor') + S('M15 15l5 5', 1.8).replaceAll('#fff', 'currentColor')), h('span', { text: 'Search settings' })),
-      group([
-        xRow({ k: 'about', ico: 'about', bg: '#9aa3b0', label: 'About phone' }),
+      xGroup([
+        xRow({ k: 'about', ico: 'phone', bg: '#8d97a5', label: 'About phone' }),
         xRow({ ico: 'updater', bg: '#2b7df5', label: 'System apps updater' }),
       ]),
-      group([
-        xRow({ ico: 'wifi', bg: '#2b7df5', label: 'Wi-Fi', value: 'On' }),
+      xGroup([
+        xRow({ ico: 'wifi', bg: '#2b7df5', label: 'Wi‑Fi' }),
         xRow({ ico: 'bluetooth', bg: '#2b7df5', label: 'Bluetooth', value: 'Off' }),
         xRow({ ico: 'mobile', bg: '#2fbf4f', label: 'Mobile networks' }),
-        xRow({ ico: 'inter', bg: '#fff', label: 'Interconnectivity' }),
+        xRow({ ico: 'inter', bg: W, label: 'Interconnectivity' }),
         xRow({ ico: 'vpn', bg: '#2b7df5', label: 'VPN' }),
-        xRow({ ico: 'hotspot', bg: '#9aa3b0', label: 'More connectivity options' }),
+        xRow({ ico: 'hotspot', bg: '#8d97a5', label: 'More connectivity options' }),
       ]),
-      group([xRow({ ico: 'hyperai', bg: '#fff', label: 'Xiaomi HyperAI' })]),
-      group([
+      xGroup([xRow({ ico: 'hyperai', bg: W, label: 'Xiaomi HyperAI' })]),
+      xGroup([
         xRow({ ico: 'lock', bg: '#2fbf4f', label: 'Lock screen' }),
         xRow({ ico: 'notifx', bg: '#f5453d', label: 'Notifications & status bar' }),
         xRow({ ico: 'home', bg: '#2b7df5', label: 'Home screen' }),
@@ -741,101 +782,163 @@ function xSettings() {
         xRow({ ico: 'sounds', bg: '#f5453d', label: 'Sound & vibration' }),
         xRow({ ico: 'brush', bg: '#7b6cf6', label: 'Personalization' }),
       ]),
-      group([
+      xGroup([
         xRow({ ico: 'finger', bg: '#2fbf4f', label: 'Fingerprints, face data, and screen lock' }),
         xRow({ k: 'safety', ico: 'safety', bg: '#f5453d', label: 'Safety & emergency' }),
         xRow({ ico: 'shield', bg: '#2fbf4f', label: 'Security & privacy' }),
         xRow({ ico: 'appsx', bg: '#2b7df5', label: 'Apps' }),
-        xRow({ ico: 'battery', bg: '#2fbf4f', label: 'Battery' }),
+        xRow({ ico: 'batteryx', bg: '#2fbf4f', label: 'Battery' }),
       ]),
-      group([
+      xGroup([
+        xRow({ ico: 'wellbeing', bg: '#ffb020', label: 'Digital Wellbeing & parental controls' }),
+        xRow({ ico: 'account', bg: '#ff6a1a', label: 'Xiaomi Account' }),
         xRow({ ico: 'access', bg: '#2b7df5', label: 'Accessibility' }),
-        xRow({ ico: 'location', bg: '#2b7df5', label: 'Additional settings' }),
+        xRow({ ico: 'more', bg: '#8d97a5', label: 'Additional settings' }),
+      ]),
+      xGroup([
+        xRow({ ico: 'location', bg: '#2b7df5', label: 'Location' }),
+        xRow({ ico: 'feedback', bg: '#2b7df5', label: 'Feedback' }),
       ]),
     ],
   });
 }
 
+// About phone: a made-up device name and storage, no phone number, IMEI or addresses (docs/GUIDE-MOCKUPS.md §2).
 function xAbout() {
   return xPage({
-    title: '', cls: 'gm-xabout',
+    title: 'About phone', large: false, solidAt: 100, cls: 'gm-xabout',
     content: [
-      h('div', { class: 'gm-xbrand', dataset: { k: 'hyperos' } }, h('span', { class: 'gm-xword', text: 'Xiaomi HyperOS' }), h('span', { class: 'gm-xver', text: '3.0.305.0' })),
-      group([
-        xRow({ label: 'Device name', value: 'Xiaomi phone' }),
-        xRow({ label: 'Storage', value: '120GB/256GB' }),
-      ]),
-      group([xRow({ label: 'OS version', value: '3.0.305.0', chev: false })]),
-      group([xRow({ k: 'android', label: 'Android version', value: '16', chev: false })], 'androidv'),
-      group([xRow({ label: 'Android security update', value: '2026-10-01', chev: false })]),
-      group([xRow({ label: 'Detailed info and specs' })]),
+      h('div', { class: 'gm-xhero' },
+        h('div', { class: 'gm-xmark', dataset: { k: 'hyperos' } },
+          h('span', { class: 'gm-xword gm-xword--hero', text: 'Xiaomi HyperOS' }),
+          h('span', { class: 'gm-xver', text: '3.0.305.0' }))),
+      xGroup([xRow({ label: 'Device name', value: 'Xiaomi phone' }), xRow({ label: 'Storage', value: '98.4GB/256GB' })]),
+      xGroup([xRow({ label: 'OS version', value: '3.0.305.0.WOAMIXM.C11', chev: false })]),
+      xGroup([xRow({ label: 'Android version', value: '16 BP2A.250605.031.A3', chev: false })], 'androidv'),
+      xGroup([xRow({ label: 'Android security update', value: '2026-10-01', chev: false })]),
+      xGroup(['Detailed info and specs', 'Back up and restore', 'Support', 'Repair mode', 'Factory reset'].map((label) => xRow({ label }))),
+      xGroup([xRow({ label: 'Certification' })]),
     ],
   });
 }
 
-function xUpdater() {
-  return xPage({
-    title: '', cls: 'gm-xupd',
-    content: [
-      h('div', { class: 'gm-xbrand gm-xbrand--upd' }, h('span', { class: 'gm-xword', text: 'Xiaomi HyperOS' }), h('span', { class: 'gm-xver', text: 'New version available' })),
-      h('div', { class: 'gm-xnotes' },
-        h('b', { text: 'System' }),
-        h('p', { text: 'Updated the security patch. Increased system security.' }),
-        h('b', { class: 'gm-xatt', text: 'Attention' }),
-        h('p', { text: '• System updates won’t delete any of your data, but it’s a good idea to back it up before updating, just in case.' })),
-      h('div', { class: 'gm-swu-actions gm-xactions' }, h('span', { class: 'gm-xbtn', dataset: { k: 'download' }, text: 'Download update' })),
-      h('div', { class: 'gm-swu-progress gm-xprog', hidden: true },
-        h('span', { class: 'gm-prog-label', text: 'Downloading…' }),
-        h('span', { class: 'gm-prog' }, h('i')),
-        h('span', { class: 'gm-row-sub gm-prog-sub', text: 'Keep your phone charged.' })),
-    ],
-  });
+/**
+ * "An update is available": the blue card, then Download update. States: 'avail' and 'ready' (Restart now).
+ * The download action (xiaomiDownload) shrinks the card's wordmark and fills the button with the progress.
+ */
+function xUpdate(v, step = {}) {
+  const card = h('div', { class: 'gm-xcard' },
+    svg(CS(300, 30, 146, 1.4, 'rgba(255,255,255,.2)') + CS(196, 134, 25, 1.8, 'rgba(255,255,255,.28)'), 'gm-xcard-deco', '0 0 240 330'),
+    h('span', { class: 'gm-xcard-word', text: 'Xiaomi HyperOS' }),
+    h('span', { class: 'gm-xcard-ver', text: '3.0.306.0.WOAMIXM 1.2 GB' }),
+    h('b', { class: 'gm-xcard-apps', text: 'Updated apps' }),
+    h('span', { class: 'gm-xcard-icons' },
+      h('i', { style: 'background:linear-gradient(#4fd88e,#22b46a)' }, svg(F('M7.5 5h7l3 3v11h-10z') + F('M14.5 5v3h3z', '#bff0d4'))),
+      h('i', { style: 'background:linear-gradient(#ffb347,#ff7a2f)' }, svg([0, 72, 144, 216, 288].map((a) => `<ellipse cx="12" cy="8" rx="2.4" ry="4" fill="#fff" opacity=".92" transform="rotate(${a} 12 12)"/>`).join('')))),
+    h('span', { class: 'gm-xcard-more' }, 'Learn what’s new', XCHEV()));
+  const fill = h('i');
+  const label = h('span', { text: 'Downloading 0%' });
+  const dl = h('span', { class: 'gm-xbtn', dataset: { k: 'dl' }, text: 'Download update' });
+  const prog = h('span', { class: 'gm-xbtn gm-xbtn--prog', hidden: true }, fill, label);
+  const rs = h('span', { class: 'gm-xbtn', dataset: { k: 'restart' }, text: 'Restart now', hidden: true });
+  const scroller = h('div', { class: 'gm-scroll' }, h('h2', { class: 'gm-xupd-title', text: 'An update is available' }), card, h('div', { class: 'gm-bottom-space' }));
+  const el = h('div', { class: 'gm-page gm-xpage gm-xupd' }, scroller, h('div', { class: 'gm-xbar' }, xBack(), XDOTS()), dl, prog, rs);
+  el.scroller = scroller;
+  el.parts = { card, fill, label, dl, prog, rs };
+  el.setState = (s) => {
+    const ready = s === 'ready';
+    dl.hidden = ready; prog.hidden = true; rs.hidden = !ready;
+    card.classList.toggle('gm-xcard--small', ready);
+  };
+  if (step.state) el.setState(step.state);
+  return el;
+}
+
+/** The restart: "Xiaomi HyperOS" fades in on black (set as text, not the logo artwork). */
+function xRestart() {
+  return h('div', { class: 'gm-page gm-boot gm-xboot' }, h('span', { class: 'gm-xboot-word', text: 'Xiaomi HyperOS' }));
+}
+
+/** After the restart, tapping the banner again: the new version's notes, and no update offered. */
+function xDone() {
+  const scroller = h('div', { class: 'gm-scroll' },
+    h('div', { class: 'gm-xcur' },
+      h('div', { class: 'gm-xmark', dataset: { k: 'uptodate' } },
+        h('span', { class: 'gm-xword gm-xword--cur' }, 'Xiaomi Hyper', h('em', { text: 'OS' })),
+        h('span', { class: 'gm-xver', text: '3.0.306.0.WOAMIXM.C11' }))),
+    h('div', { class: 'gm-xnotes' },
+      h('b', { text: 'System' }),
+      h('p', { text: 'Updated the security patch. Increased system security.' }),
+      h('span', { class: 'gm-xatt', text: 'Attention' }),
+      h('p', { text: '• System updates won’t delete any of your data, but it’s a good idea to back it up before updating, just in case.' }),
+      h('p', { text: '• The software update package will be deleted once the update is complete and won’t occupy storage space on your device.' })),
+    h('div', { class: 'gm-bottom-space' }));
+  const el = h('div', { class: 'gm-page gm-xpage gm-xupd gm-xupd--done' }, scroller, h('div', { class: 'gm-xbar' }, xBack(), XDOTS()),
+    h('span', { class: 'gm-xbtn gm-xbtn--grey', text: 'Xiaomi Community' }));
+  el.scroller = scroller;
+  return el;
 }
 
 function xSafety() {
+  const card = (label, sub, k) => xGroup([xRow({ label, sub })], k);
   return xPage({
     title: 'Safety & emergency',
     content: [
-      h('span', { class: 'gm-xchip' }, h('i'), 'Open Personal Safety'),
-      ...[['Medical information', 'Name, blood type and more'], ['Emergency contacts', 'Add contacts'], ['Emergency SOS', 'On'], ['Emergency Location Service', 'On'], ['Crisis Alerts', null], ['Earthquake alerts', 'On'], ['Unknown tracker alerts', null], ['Silence notifications while driving', 'Off']]
-        .map(([l, s]) => group([xRow({ label: l, sub: s })])),
-      group([xRow({ k: 'wea', label: 'Wireless emergency alerts' })]),
-      h('div', { class: 'gm-xspacer' }),
+      h('span', { class: 'gm-xchip' }, h('i', null, svg(F('M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z', '#e8453c'))), 'Open Personal Safety'),
+      card('Medical information', 'Name, blood type and more'),
+      card('Emergency contacts', 'Add contacts'),
+      card('Emergency SOS', 'On'),
+      card('Emergency Location Service', 'On'),
+      card('Crisis Alerts'),
+      card('Earthquake alerts', 'On'),
+      card('Unknown tracker alerts'),
+      card('Silence notifications while driving', 'Off'),
+      card('Wireless emergency alerts', null, 'wea'),
     ],
   });
 }
 
+/**
+ * Wireless emergency alerts: Google's Material module, the same on Xiaomi and stock Android, as on the supplied
+ * Malaysian screen. Every type is on by default except Test Alert.
+ */
+function weaContent() {
+  const msw = (key, on) => h('span', { class: 'gm-msw' + (on ? ' gm-on' : ''), dataset: { k: key } });
+  const text = (label, sub) => h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null);
+  const r = (label, sub, on = true) => h('div', { class: 'gm-mrow' }, text(label, sub), msw(label, on));
+  const link = (label, sub) => h('div', { class: 'gm-mrow gm-mrow--link' }, text(label, sub));
+  return [
+    h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, h('span', { text: 'Allow alerts' }), msw('allow', true)),
+    h('div', { class: 'gm-mhead', text: 'Alerts' }),
+    h('div', { dataset: { k: 'types' } },
+      r('Severe Alert', 'Severe threats to life and property'),
+      r('Amber Alert', 'Missing person alerts'),
+      r('Active Shooter Alert', 'Active shooter threats'),
+      r('Test Alert', 'Receive carrier tests and monthly tests from the safety alert system', false),
+      r('Exercise Alert', 'Receive notifications on exercises conducted'),
+      r('Informational - All Clear Alert', 'Receive all clear alert notifications')),
+    link('Emergency alert history'),
+    h('div', { class: 'gm-mhead', text: 'Alert preferences' }),
+    r('Vibration', null),
+    link('Alert reminder', 'Never'),
+    r('Always alert at full volume', 'Ignore Do Not Disturb & other volume settings. When turned off, the most critical alerts may still sound at full volume.', false),
+  ];
+}
+
 function xWea() {
-  const msw = (key, on = false) => h('span', { class: 'gm-msw' + (on ? ' gm-on' : ''), dataset: { k: key } });
-  // Every type is drawn on (the default) except Test Alert. The demo checks them; Test Alert is optional.
-  const r = (label, sub) => h('div', { class: 'gm-mrow' }, h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null), msw(label, label !== 'Test Alert'));
-  return xPage({
-    title: 'Wireless emergency alerts', cls: 'gm-wea',
-    content: [
-      h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, h('span', { text: 'Allow alerts' }), msw('allow', true)),
-      h('div', { class: 'gm-mhead', text: 'Alerts' }),
-      h('div', { dataset: { k: 'types' } },
-        r('Severe Alert', 'Severe threats to life and property'),
-        r('Amber Alert', 'Missing person alerts'),
-        r('Active Shooter Alert', 'Active shooter threats'),
-        r('Test Alert', 'Receive carrier tests and monthly tests from the safety alert system'),
-        r('Exercise Alert', 'Receive notifications on exercises conducted'),
-        r('Informational - All Clear Alert', 'Receive all clear alert notifications')),
-      h('div', { class: 'gm-mrow gm-mrow--link' }, h('span', { class: 'gm-mrow-label', text: 'Emergency alert history' })),
-    ],
-  });
+  return aPage({ title: 'Wireless emergency alerts', cls: 'gm-awea gm-xwea', content: weaContent() });
 }
 
 const XIAOMI = {
   skin: 'xiaomi',
-  pages: { home: xHome, settings: xSettings, about: xAbout, updater: xUpdater, safety: xSafety, wea: xWea },
+  pages: { home: xHome, settings: xSettings, about: xAbout, updater: xUpdate, restart: xRestart, done: xDone, safety: xSafety, wea: xWea },
   demos: {
     check: {
       title: 'Check your Android version',
       steps: [
         { page: 'home', tap: 'settings', say: 'Open Settings.' },
         { page: 'settings', tap: 'about', say: 'Tap About phone, at the top.' },
-        { page: 'about', scroll: 'androidv', mark: 'androidv', say: 'Android version shows your version. Only the first number counts, e.g. 16. (OS version is the HyperOS version, not the Android one.)' },
+        { page: 'about', scroll: 'androidv', mark: 'androidv', say: 'Android version shows your version. Only the first number counts, e.g. 16. OS version is the HyperOS version, not the Android one.' },
       ],
       end: {
         q: 'What does Android version show?',
@@ -849,13 +952,16 @@ const XIAOMI = {
       title: 'Update your phone',
       steps: [
         { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', tap: 'about', say: 'Tap About phone.' },
-        { page: 'about', tap: 'hyperos', say: 'Tap the Xiaomi HyperOS banner to check for updates.' },
-        { page: 'updater', tap: 'download', say: 'If an update is available, tap Download update. Connect to Wi-Fi and a charger first.' },
-        { page: 'updater', action: 'download', say: 'Wait for the download. Your phone restarts by itself to install it.' },
+        { page: 'settings', tap: 'about', say: 'Tap About phone, at the top.' },
+        { page: 'about', tap: 'hyperos', say: 'Tap the Xiaomi HyperOS banner. Your phone checks for updates.' },
+        { page: 'updater', tap: 'dl', say: 'If an update is available, tap Download update. Connect to Wi‑Fi and a charger first.' },
+        { page: 'updater', action: 'download', ms: 7600, say: 'Wait while the update downloads and installs. You can keep using your phone.' },
+        { page: 'updater', state: 'ready', tap: 'restart', say: 'Tap Restart now to finish.' },
+        { page: 'restart', action: 'restart', ms: 3800, say: 'Your phone restarts. This can take a few minutes.' },
+        { page: 'done', mark: 'uptodate', say: 'Tap the Xiaomi HyperOS banner again. It shows the new version, and no update is offered.' },
       ],
       end: {
-        q: 'After it restarts, check Wireless emergency alerts.',
+        q: 'Your phone is up to date. Now check Wireless emergency alerts.',
         note: 'No update offered and still below Android 12? Your phone may be too old to receive MySiren alerts.',
         options: [{ label: 'Next: check Wireless emergency alerts', go: 'alerts' }],
       },
@@ -871,9 +977,16 @@ const XIAOMI = {
       ],
       end: {
         q: 'You’re set.',
-        note: 'Emergency alert history, at the bottom of this page, lists alerts your phone received. After the next test, compare it with History.',
+        note: 'Keep these alerts on. Your phone should then receive any MySiren alert that the relevant agency sends to the area you’re in.',
         link: { href: '#/history', text: 'View past alerts' },
         options: [],
+        help: {
+          q: 'Don’t see Wireless emergency alerts?',
+          items: [
+            'Search Settings for “emergency alerts”.',
+            ['Check that your phone is on Android 12 or later.', { label: 'Check Android version', go: 'check' }],
+          ],
+        },
       },
     },
   },
@@ -929,9 +1042,13 @@ const aBack = () => h('span', { class: 'gm-aback' }, svg(G('M19 12H5.5M11 6l-6 6
 
 /** A Settings page: back arrow, large title that gives way to a small one on scroll. */
 function aPage({ title, back = true, content, cls = '' }) {
-  const scroller = h('div', { class: 'gm-scroll' }, h('h2', { class: 'gm-alarge', text: title }), content, h('div', { class: 'gm-bottom-space' }));
+  const big = h('h2', { class: 'gm-alarge', text: title });
+  const scroller = h('div', { class: 'gm-scroll' }, big, content, h('div', { class: 'gm-bottom-space' }));
   const bar = h('div', { class: 'gm-abar' }, back ? aBack() : null, h('span', { class: 'gm-bar-title', text: title }));
-  scroller.addEventListener('scroll', () => bar.classList.toggle('gm-bar--solid', scroller.scrollTop > 40));
+  scroller.addEventListener('scroll', () => {
+    bar.classList.toggle('gm-bar--solid', scroller.scrollTop > 40);
+    big.style.opacity = String(Math.max(0, 1 - scroller.scrollTop / 60)); // the large title fades as it collapses
+  });
   const el = h('div', { class: 'gm-page gm-apage ' + cls }, scroller, bar);
   el.scroller = scroller;
   return el;
@@ -1140,33 +1257,9 @@ function aEmergency() {
   });
 }
 
-// The alert types are the ones a Malaysian Android phone lists (from a supplied Xiaomi screen; the same Wireless
-// emergency alerts module runs on every Android phone). On by default except Test Alert.
+// Wireless emergency alerts: the same Material module as on the Xiaomi screen (see weaContent).
 function aWea() {
-  const msw = (key, on) => h('span', { class: 'gm-msw' + (on ? ' gm-on' : ''), dataset: { k: key } });
-  const r = (label, sub, on = true) => h('div', { class: 'gm-mrow' },
-    h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null), msw(label, on));
-  const link = (label, sub) => h('div', { class: 'gm-mrow gm-mrow--link' },
-    h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null));
-  return aPage({
-    title: 'Wireless emergency alerts', cls: 'gm-awea',
-    content: [
-      h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, h('span', { text: 'Allow alerts' }), msw('allow', true)),
-      h('div', { class: 'gm-mhead', text: 'Alerts' }),
-      h('div', { dataset: { k: 'types' } },
-        r('Severe Alert', 'Severe threats to life and property'),
-        r('Amber Alert', 'Missing person alerts'),
-        r('Active Shooter Alert', 'Active shooter threats'),
-        r('Test Alert', 'Receive carrier tests and monthly tests from the safety alert system', false),
-        r('Exercise Alert', 'Receive notifications on exercises conducted'),
-        r('Informational - All Clear Alert', 'Receive all clear alert notifications')),
-      link('Emergency alert history'),
-      h('div', { class: 'gm-mhead', text: 'Alert preferences' }),
-      r('Vibration', null),
-      link('Alert reminder', 'Once'),
-      r('Speak alert message', 'Use text-to-speech to speak wireless emergency alert messages', false),
-    ],
-  });
+  return aPage({ title: 'Wireless emergency alerts', cls: 'gm-awea', content: weaContent() });
 }
 
 const AOSP = {
@@ -1271,13 +1364,13 @@ export function createPhone(brand, demoKey, opts = {}) {
 
   const ios = tree.skin === 'ios';
   const aosp = tree.skin === 'aosp';
-  const live = ios || aosp;
-  const v = { se: ios && opts.frame === 'se' };
+  const xiaomi = tree.skin === 'xiaomi';
+  const v = { se: ios && opts.frame === 'se', pct: xiaomi };
   const stage = h('div', { class: 'gm-stage' });
-  const screen = h('div', { class: 'gm-screen' }, stage, statusBar(v, live), h('div', { class: 'gm-island' }), h('div', { class: 'gm-homebar' }));
+  const screen = h('div', { class: 'gm-screen' }, stage, statusBar(v), h('div', { class: 'gm-island' }), h('div', { class: 'gm-homebar' }));
   const el = h('div', { class: `gm-phone gm--${tree.skin}`, 'aria-hidden': 'true', dataset: opts.frame ? { frame: opts.frame } : undefined }, screen);
-  // The iPhone and stock Android keep the visitor's time, date and battery current while they are on the page.
-  const stopLive = live ? startLive(el) : () => {};
+  // Every phone keeps the visitor's time, date and battery current while they are on the page.
+  const stopLive = startLive(el);
 
   let demo = null; let i = 0; let current = null;
 
@@ -1309,7 +1402,7 @@ export function createPhone(brand, demoKey, opts = {}) {
     const samePage = animate && current && prev && prev.page === step.page;
     if (!samePage) {
       const next = tree.pages[step.page](v, step);
-      if (live) paintLive(next);
+      paintLive(next);
       if (animate && current && !reduced) {
         const old = current;
         // Into and out of the restart, the screen fades; from the home screen an app zooms open.
@@ -1329,11 +1422,11 @@ export function createPhone(brand, demoKey, opts = {}) {
         stage.replaceChildren(next);
       }
       current = next;
-      screen.classList.toggle('gm-screen--dark', tree.skin === 'xiaomi' || step.page === 'home' || step.page === 'restart');
+      screen.classList.toggle('gm-screen--dark', step.page === 'home' || step.page === 'restart');
       screen.classList.toggle('gm-screen--boot', step.page === 'restart'); // no status bar while restarting
     }
     const pg = current;
-    // A step can name a state of the page it stays on (stock Android's System update: 'ready' after the install).
+    // A step can name a state of the page it stays on (the Android update screens: 'ready' after the install).
     if (samePage && step.state && pg.setState) pg.setState(step.state);
     const delay = samePage || !animate ? 150 : 480;
     // Back and jumps land on the end state of the step's scroll, without playing it.
@@ -1341,8 +1434,8 @@ export function createPhone(brand, demoKey, opts = {}) {
     const after = delay + (step.scroll && animate ? 1100 : 0);
     later(() => highlight(pg, step), after);
     if (step.action === 'switches') later(() => (step.flip ? flipSwitches(pg, step.flip) : checkSwitches(pg, step.check || [])), after);
-    if (step.action === 'download') later(() => (ios ? iosDownload(pg) : aosp ? aospDownload(pg) : download(pg)), after);
-    if (step.action === 'restart') (aosp ? aospRestart : iosRestart)(pg, after);
+    if (step.action === 'download') later(() => (ios ? iosDownload(pg) : aosp ? aospDownload(pg) : xiaomiDownload(pg)), after);
+    if (step.action === 'restart') (ios ? iosRestart : androidRestart)(pg, after);
     if (!samePage && !step.scroll && pg.scroller && step.page === 'notif') pg.scroller.scrollTop = 0;
   }
 
@@ -1441,25 +1534,29 @@ export function createPhone(brand, demoKey, opts = {}) {
     later(() => pg.setState('ready'), 7900);
   }
 
-  /** Stock Android restart: the boot animation fades in on black. */
-  function aospRestart(pg, after) {
-    const word = pg.querySelector('.gm-aboot-word');
+  /** Xiaomi: the wordmark shrinks to the card's corner and the button fills: Downloading, Installing, Restart now. */
+  function xiaomiDownload(pg) {
+    const p = pg.parts;
+    if (!p) return;
+    p.dl.hidden = true; p.rs.hidden = true; p.prog.hidden = false;
+    p.card.classList.add('gm-xcard--small');
+    const fillTo = (pct, ms) => { p.fill.style.transition = reduced || !ms ? 'none' : `width ${ms}ms linear`; p.fill.style.width = `${pct}%`; };
+    fillTo(0, 0);
+    p.label.textContent = 'Downloading 0%';
+    later(() => fillTo(100, 4000), 60);
+    for (let n = 1; n <= 20; n++) later(() => { p.label.textContent = `Downloading ${n * 5}%`; }, 60 + n * 200);
+    later(() => { fillTo(0, 0); p.label.textContent = 'Installing 0%'; }, 4400);
+    later(() => fillTo(100, 2400), 4460);
+    for (let n = 1; n <= 10; n++) later(() => { p.label.textContent = `Installing ${n * 10}%`; }, 4460 + n * 240);
+    later(() => pg.setState('ready'), 7100);
+  }
+
+  /** Android restart: the boot word fades in on black. */
+  function androidRestart(pg, after) {
+    const word = pg.querySelector('.gm-aboot-word, .gm-xboot-word');
     if (!word) return;
     word.classList.remove('on');
     later(() => word.classList.add('on'), after + 400);
-  }
-
-  function download(pg) {
-    const actions = pg.querySelector('.gm-swu-actions');
-    const prog = pg.querySelector('.gm-swu-progress');
-    if (!actions || !prog) return;
-    actions.hidden = true; prog.hidden = false;
-    const bar = prog.querySelector('.gm-prog i');
-    const label = prog.querySelector('.gm-prog-label');
-    const sub = prog.querySelector('.gm-prog-sub');
-    bar.style.width = '0%';
-    later(() => { bar.style.width = '100%'; }, 100);
-    later(() => { label.textContent = 'Preparing Update…'; sub.textContent = tree.skin === 'ios' ? 'Your iPhone will restart to install it.' : 'Your phone will restart to install it.'; }, 2600);
   }
 
   start(demoKey, 0);

@@ -200,83 +200,155 @@
   .gm-sw, .gm-sw::after, .gm-prog i { transition: none; }
 }
 
-/* ---------- Xiaomi HyperOS 3 (dark) ---------- */
-.gm--xiaomi { border-radius: 40px; }
-.gm--xiaomi .gm-screen { border-radius: 31px; background: #000; color: #fff; font-family: "MiSans", Roboto, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
-.gm--xiaomi .gm-island { width: 11px; height: 11px; margin-left: -5.5px; top: 13px; }
-.gm--xiaomi .gm-status { padding: 2px 22px 0 24px; }
-.gm--xiaomi .gm-homebar { background: #bbb; }
-.gm-xpage { background: #000; color: #fff; }
-.gm-xpage .gm-scroll { padding: 0 8px; }
-.gm-xlarge { font-size: 23px; font-weight: 400; margin: 0; padding: 72px 10px 14px; }
-.gm-xspace { height: 70px; }
-.gm-xbar { position: absolute; top: 0; left: 0; right: 0; height: 66px; z-index: 20; pointer-events: none; display: flex; align-items: flex-end; padding: 0 0 12px 46px; }
-.gm-xbar::before { content: ''; position: absolute; inset: 0; background: #0d0d0d; opacity: 0; transition: opacity .2s; }
+/* ---------- Xiaomi / Redmi / POCO: HyperOS 3, light and dark (follows the site's theme) ----------
+   Sizes are the supplied 900 px-wide screenshots × 0.311. --x-* are HyperOS colours; --a-* are the Material colours
+   of the Wireless emergency alerts screen, which is Google's module on Xiaomi too. */
+.gm--xiaomi {
+  --x-bg: #f7f7f7; --x-card: #fff; --x-on: #000; --x-sub: #8c8c8c; --x-sub2: #666; --x-chev: #bdbdbd; --x-line: #e3e3e3;
+  --x-search: #e9e9e9; --x-search-on: #999; --x-press: #ececec; --x-bar: #f7f7f7; --x-ico-w: #fff;
+  --x-blue: #0d72e8; --x-btn-grey: #e9e9e9; --x-track: #c4c4c4; --x-chip: #3e5c94; --x-chip-on: #fff;
+  --a-bg: #f1f2f8; --a-card: #fff; --a-on: #191c20; --a-onv: #44474e; --a-pri: #415f91; --a-onpri: #fff;
+  --a-pc: #d6e3ff; --a-onpc: #001b3e; --a-out: #74777f; --a-trk: #e0e2ec; --a-press: #e1e2e9; --a-bar: #dde2ee;
+  border-radius: 40px;
+}
+:root[data-theme="dark"] .gm--xiaomi {
+  --x-bg: #000; --x-card: #1c1c1c; --x-on: #fff; --x-sub: #8c8c8c; --x-sub2: #a6a6a6; --x-chev: #555; --x-line: #2a2a2a;
+  --x-search: #1c1c1c; --x-search-on: #7d7d7d; --x-press: #2c2c2c; --x-bar: #000; --x-ico-w: #2c2c2c;
+  --x-blue: #1a7cf0; --x-btn-grey: #262626; --x-track: #5a5a5a; --x-chip: #2c4a7c; --x-chip-on: #d6e3ff;
+  --a-bg: #111318; --a-card: #1d2024; --a-on: #e2e2e9; --a-onv: #c4c6d0; --a-pri: #aac7ff; --a-onpri: #0a305f;
+  --a-pc: #284777; --a-onpc: #d6e3ff; --a-out: #8e9099; --a-trk: #33353a; --a-press: #2c3036; --a-bar: #1d2024;
+}
+.gm--xiaomi .gm-screen { background: var(--x-bg); color: var(--x-on); font-family: "MiSans", Roboto, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
+.gm--xiaomi .gm-status { padding: 2px 18px 0 21px; color: var(--x-on); }
+.gm--xiaomi .gm-screen--dark .gm-status { color: #fff; }
+.gm--xiaomi .gm-homebar { background: var(--x-on); opacity: .7; }
+.gm--xiaomi .gm-screen--dark .gm-homebar { background: #fff; }
+.gm--xiaomi .gm-screen--boot .gm-homebar { opacity: 0; }
+
+/* Pages: back arrow, large title on the left, small centred title once scrolled; each card stands alone */
+.gm-xpage { background: var(--x-bg); color: var(--x-on); }
+.gm-xpage .gm-scroll { padding: 0 9px; }
+.gm-xlarge { font-size: 22px; font-weight: 500; line-height: 1.2; margin: 0; padding: 76px 10px 12px; }
+.gm-xbar { position: absolute; top: 0; left: 0; right: 0; height: 70px; z-index: 20; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; box-sizing: border-box; }
+.gm-xbar::before { content: ''; position: absolute; inset: 0; background: var(--x-bar); opacity: 0; transition: opacity .2s; }
 .gm-xbar.gm-bar--solid::before { opacity: 1; }
-.gm-xbar--center { justify-content: center; padding-left: 0; }
-.gm-xbar .gm-bar-title { font-size: 14px; font-weight: 400; color: #fff; }
-.gm-xback { position: absolute; left: 14px; bottom: 9px; color: #fff; z-index: 1; }
-.gm-xback svg { width: 20px; height: 20px; }
-.gm-xpage .gm-group { background: #232323; border-radius: 16px; margin: 0 0 7px; }
-.gm-xrow { padding-left: 13px; }
-.gm-xrow .gm-row-main { min-height: 40px; padding: 8px 12px 8px 0; }
-.gm-xrow + .gm-xrow .gm-row-main { box-shadow: none; }
-.gm-xrow .gm-row-label { white-space: normal; font-size: 12.5px; }
-.gm-xrow .gm-row-sub { color: #8c8c8c; font-size: 10px; }
-.gm-xrow .gm-row-val { color: #8c8c8c; font-size: 11px; }
-.gm-xpage .gm-chev { color: #6b6b6b; }
-.gm-ico--x { width: 22px; height: 22px; border-radius: 7px; box-shadow: none; }
-.gm-ico--x + .gm-row-main { margin-left: 12px; }
-.gm-xsearchbox { display: flex; align-items: center; gap: 8px; height: 34px; border-radius: 17px; background: #232323; color: #7d7d7d; padding: 0 12px; margin: 0 0 8px; font-size: 12.5px; }
+.gm-xbar .gm-bar-title { font-size: 13.5px; font-weight: 500; color: var(--x-on); }
+.gm-xback { position: absolute; left: 17px; bottom: 7px; color: var(--x-on); z-index: 1; }
+.gm-xback svg { width: 21px; height: 21px; display: block; }
+.gm-xbar .gm-xdots { position: absolute; right: 16px; bottom: 9px; width: 18px; height: 18px; color: var(--x-on); }
+.gm-xsearchbox { display: flex; align-items: center; gap: 8px; height: 31px; border-radius: 16px; background: var(--x-search); color: var(--x-search-on); padding: 0 12px; margin: 0 0 9px; font-size: 12px; }
 .gm-xsearchbox svg { width: 15px; height: 15px; }
-.gm-xchip { display: inline-flex; align-items: center; gap: 8px; background: #2c4a7c; color: #cfe0ff; border-radius: 16px; padding: 7px 14px 7px 8px; margin: 0 0 8px 6px; font-size: 12px; }
-.gm-xchip i { width: 16px; height: 16px; border-radius: 5px; background: radial-gradient(circle, #ff3b30 30%, #fff 32%); }
-.gm-xspacer { height: 40px; }
+.gm-xgroup { background: var(--x-card); border-radius: 15px; margin: 0 0 9px; overflow: hidden; transition: background .15s; }
+.gm-xrow, .gm-xrow.gm-row--plain { padding-left: 11px; }
+.gm-xgroup .gm-row .gm-row-main { box-shadow: none; min-height: 40px; padding: 7px 11px 7px 0; }
+.gm-xico { width: 20px; height: 20px; border-radius: 6.5px; box-shadow: none; }
+.gm-xico svg { width: 13px; height: 13px; }
+.gm-xico + .gm-row-main { margin-left: 12px; }
+.gm-xrow .gm-row-label { white-space: normal; font-size: 12px; line-height: 1.3; }
+.gm-xrow .gm-row-sub { color: var(--x-sub); font-size: 9.5px; margin-top: 2px; }
+.gm-xrow .gm-row-val { color: var(--x-sub); font-size: 10px; text-align: right; white-space: normal; max-width: 62%; }
+.gm-xrow .gm-chev { width: 10px; height: 10px; color: var(--x-chev); }
+.gm--xiaomi .gm-row.gm-pressed, .gm-xgroup.gm-pressed { background: var(--x-press); }
+.gm-xchip { display: inline-flex; align-items: center; gap: 7px; height: 26px; border-radius: 13px; background: var(--x-chip); color: var(--x-chip-on); padding: 0 12px 0 5px; margin: 0 0 9px 14px; font-size: 11px; }
+.gm-xchip i { width: 16px; height: 16px; border-radius: 4.5px; background: #fff; display: flex; align-items: center; justify-content: center; }
+.gm-xchip svg { width: 12px; height: 12px; }
 
-/* About phone and updater */
-.gm-xabout { background: radial-gradient(120% 60% at 50% 20%, #1d2f7a 0%, #0b1030 60%, #05060f 100%); }
-.gm-xbrand { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 70px 0 60px; border-radius: 14px; }
-.gm-xword { font-size: 22px; font-weight: 600; letter-spacing: -.01em; background: linear-gradient(90deg, #8ea2ff, #6d7cf0); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.gm-xver { font-size: 11px; color: #b8bed8; }
-.gm-xabout .gm-group { background: rgba(255,255,255,.1); }
-.gm-xbrand--upd { padding: 60px 0 30px; }
-.gm-xbrand--upd .gm-xword { background: none; color: #fff; }
-.gm-xnotes { padding: 0 10px; font-size: 11px; color: #b5b5b5; line-height: 1.45; border-top: 1px solid #2a2a2a; }
-.gm-xnotes b { display: block; color: #fff; font-weight: 400; font-size: 13px; margin: 14px 0 4px; }
-.gm-xnotes .gm-xatt { color: #b5b5b5; font-size: 11.5px; }
-.gm-xnotes p { margin: 0 0 6px; }
-.gm-xactions { padding: 18px 6px 0; }
-.gm-xbtn { display: block; text-align: center; padding: 11px; border-radius: 16px; background: #2b7df5; color: #fff; font-size: 13px; }
-.gm-xprog { padding: 18px 8px 0; color: #fff; }
-.gm-xprog .gm-prog { background: #333; }
-.gm-xprog .gm-prog i { background: #2b7df5; }
+/* About phone: a pastel banner with the wordmark (tap it to check for updates) */
+.gm-xabout .gm-scroll { padding-top: 0; }
+.gm-xhero { margin: 0 -9px 2px; height: 350px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 30px; box-sizing: border-box;
+  background: linear-gradient(transparent 72%, var(--x-bg)), radial-gradient(55% 40% at 12% 48%, #f7c3d6, transparent 72%), radial-gradient(50% 38% at 90% 72%, #c3dbff, transparent 72%), radial-gradient(60% 45% at 62% 12%, #ddd0f8, transparent 72%), #efe7f6; }
+:root[data-theme="dark"] .gm--xiaomi .gm-xhero {
+  background: linear-gradient(transparent 72%, var(--x-bg)), radial-gradient(55% 40% at 12% 48%, #4a1a36, transparent 72%), radial-gradient(50% 38% at 90% 72%, #182c58, transparent 72%), radial-gradient(60% 45% at 62% 12%, #2e2352, transparent 72%), #120f1c; }
+.gm-xmark { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 6px 12px; border-radius: 12px; }
+.gm-xmark.gm-pressed { background: rgba(127,127,127,.12); }
+.gm-xword { font-size: 25px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
+.gm-xword--hero { background: linear-gradient(90deg, #b3184c, #8d2b86 55%, #6a4fc0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="dark"] .gm--xiaomi .gm-xword--hero { background-image: linear-gradient(90deg, #ff7aa8, #d98ad8 55%, #a99bff); }
+.gm-xver { font-size: 11px; color: var(--x-sub2); }
 
-/* Wireless emergency alerts: AOSP Material 3 screen */
-.gm-wea, .gm-wea .gm-xbar::before { background: #1f2024; }
-.gm-wea .gm-xlarge { font-size: 22px; line-height: 1.25; padding: 64px 12px 18px; }
-.gm-mallow { display: flex; align-items: center; justify-content: space-between; background: #2a4a7a; border-radius: 22px; padding: 14px 14px 14px 18px; margin: 0 4px 16px; font-size: 14px; color: #e3ecff; }
-.gm-mhead { color: #a8c7fa; font-size: 11px; margin: 0 12px 8px; }
+/* An update is available: the blue card, then the button that becomes the progress bar */
+.gm-xupd .gm-scroll { padding: 0 20px; }
+.gm-xupd-title { font-size: 21px; font-weight: 300; line-height: 1.2; margin: 0; padding: 66px 0 18px; white-space: nowrap; }
+.gm-xcard { position: relative; height: 331px; border-radius: 15px; background: #3d4fcd; color: #fff; overflow: hidden; }
+.gm-xcard-deco { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gm-xcard > :not(svg) { position: absolute; left: 22px; }
+.gm-xcard-word { top: 92px; font-size: 21px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; transform-origin: 0 0; transition: transform .7s cubic-bezier(.3,.7,.2,1); }
+.gm-xcard--small .gm-xcard-word { transform: translateY(-34px) scale(.46); }
+.gm-xcard-ver { top: 145px; font-size: 9.5px; color: rgba(255,255,255,.72); }
+.gm-xcard-apps { top: 212px; font-size: 11.5px; font-weight: 600; }
+.gm-xcard-icons { top: 236px; display: flex; gap: 7px; }
+.gm-xcard-icons i { width: 21px; height: 21px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.gm-xcard-icons svg { width: 15px; height: 15px; }
+.gm-xcard-more { top: 298px; display: flex; align-items: center; gap: 2px; font-size: 10px; color: rgba(255,255,255,.62); }
+.gm-xcard-more .gm-chev { width: 10px; height: 10px; color: inherit; }
+.gm-xbtn { position: absolute; left: 20px; right: 20px; bottom: 51px; z-index: 5; height: 34px; border-radius: 17px; background: var(--x-blue); color: #fff; font-size: 12.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.gm-xbtn[hidden] { display: none; }
+.gm-xbtn.gm-pressed { filter: brightness(.85); }
+.gm-xbtn--prog { background: var(--x-track); }
+.gm-xbtn--prog i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--x-blue); }
+.gm-xbtn--prog span { position: relative; }
+.gm-xbtn--grey { background: var(--x-btn-grey); color: var(--x-on); font-weight: 400; bottom: 31px; }
+
+/* After the update: the current version's notes, as on the supplied up-to-date screen */
+.gm-xcur { display: flex; justify-content: center; padding: 104px 0 50px; border-bottom: 1px solid var(--x-line); }
+.gm-xword--cur em { font-style: normal; color: #2a6df6; }
+:root[data-theme="dark"] .gm--xiaomi .gm-xword--cur em { color: #4c8dff; }
+.gm-xnotes { font-size: 11.5px; line-height: 1.45; color: var(--x-sub2); }
+.gm-xnotes b { display: block; color: var(--x-on); font-weight: 400; font-size: 13px; margin: 22px 0 10px; }
+.gm-xnotes p { margin: 0 0 12px; }
+.gm-xatt { display: block; border-top: 1px solid var(--x-line); padding-top: 24px; margin: 22px 0 14px; }
+
+/* Restart: the name fades in on black */
+.gm-xboot { background: #000; }
+.gm-xboot-word { color: #fff; font-size: 22px; font-weight: 700; letter-spacing: -.01em; opacity: 0; transition: opacity .8s; }
+.gm-xboot-word.on { opacity: 1; }
+
+/* Home: a plain gradient wallpaper, the date and weather pill, search bar, one row of apps, the dock */
+.gm-xhome { padding: 0; background: radial-gradient(70% 35% at 75% 25%, rgba(206,232,255,.85), transparent 70%), radial-gradient(80% 40% at 15% 70%, rgba(92,140,235,.9), transparent 70%), linear-gradient(170deg, #a9d1ff, #4f8fe8 42%, #2a5fc4 76%, #1d3d8c); }
+:root[data-theme="dark"] .gm--xiaomi .gm-xhome { background: radial-gradient(70% 35% at 75% 25%, rgba(70,110,190,.7), transparent 70%), radial-gradient(80% 40% at 15% 70%, rgba(40,70,150,.85), transparent 70%), linear-gradient(170deg, #1d3361, #142a5c 42%, #0d1d45 76%, #070f27); }
+.gm-xglance { position: absolute; left: 20px; right: 21px; top: 51px; height: 55px; border-radius: 28px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 14px; box-sizing: border-box; color: #111; background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+:root[data-theme="dark"] .gm--xiaomi .gm-xglance { color: #fff; background: rgba(30,34,48,.55); }
+.gm-xglance-date { flex: 1; font-size: 14.5px; white-space: nowrap; }
+.gm-xglance .gm-xdots { width: 14px; height: 14px; margin-right: 4px; }
+.gm-xglance-wx { width: 38px; height: 47px; border-radius: 19px; background: #233f6e; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 8.5px; }
+.gm-xwx-ico svg { width: 16px; height: 16px; display: block; }
+.gm-xsearch { position: absolute; left: 20px; right: 21px; bottom: 193px; height: 34px; border-radius: 17px; background: rgba(255,255,255,.38); color: #1c1c1e; display: flex; align-items: center; gap: 12px; padding: 0 14px; box-sizing: border-box; }
+:root[data-theme="dark"] .gm--xiaomi .gm-xsearch { background: rgba(255,255,255,.16); color: #e5e5ea; }
+.gm-xsearch span { flex: 1; }
+.gm-xsearch svg { width: 16px; height: 16px; }
+.gm-xgrid, .gm-xdock { position: absolute; left: 6px; right: 6px; display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; }
+.gm-xgrid { bottom: 107px; }
+.gm-xdock { bottom: 34px; }
+.gm-xhome .gm-app { width: 40px; height: 40px; border-radius: 11px; }
+.gm-xfolder { background: rgba(255,255,255,.28); display: grid; grid-template-columns: repeat(3, 8px); gap: 2.5px; align-content: center; justify-content: center; }
+.gm-xfolder i { width: 8px; height: 8px; border-radius: 2.5px; }
+.gm-xset-ico { background: linear-gradient(#f2f2f4, #b9b9be); }
+.gm-xchev { position: absolute; left: 50%; bottom: 88px; width: 18px; height: 18px; margin-left: -9px; color: #fff; }
+.gm-xchev svg { width: 18px; height: 18px; display: block; }
+
+/* Wireless emergency alerts on Xiaomi: the Material page (gm-apage), with a plain back arrow and a tinted bar */
+.gm--xiaomi .gm-aback { background: none; left: 13px; }
+.gm--xiaomi .gm-abar::before { background: var(--a-bar); }
+.gm--xiaomi .gm-abar .gm-bar-title { font-size: 14px; }
+.gm--xiaomi .gm-xwea .gm-alarge { padding-top: 104px; }
+
+/* Wireless emergency alerts: Google's Material module, the same on Xiaomi and stock Android (weaContent) */
+.gm-awea .gm-alarge { font-size: 23px; }
+.gm-mallow { display: flex; align-items: center; justify-content: space-between; background: var(--a-pc); color: var(--a-pri); border-radius: 26px; padding: 0 14px 0 20px; height: 53px; margin: 0 2px 18px; font-size: 13.5px; }
+.gm-mhead { color: var(--a-pri); font-size: 11px; margin: 4px 12px 6px; }
 .gm-mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; }
 .gm-mrow > div { display: flex; flex-direction: column; }
-.gm-mrow-label { font-size: 13.5px; color: #e3e3e3; }
-.gm-mrow-sub { font-size: 10.5px; color: #c4c7c5; line-height: 1.3; }
+.gm-mrow-label { font-size: 13px; color: var(--a-on); }
+.gm-mrow-sub { font-size: 10px; color: var(--a-onv); line-height: 1.3; }
 .gm-mrow--link { padding: 14px 12px; }
-.gm-msw { width: 36px; height: 20px; border-radius: 10px; background: #44474e; position: relative; flex: none; border: 1.5px solid #8e918f; box-sizing: border-box; transition: background .25s; }
-.gm-msw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: #8e918f; transition: transform .25s, width .2s, height .2s; }
-.gm-msw.gm-on { background: #a8c7fa; border-color: #a8c7fa; }
-.gm-msw.gm-on::after { background: #062e6f; width: 14px; height: 14px; top: 1.5px; transform: translateX(16px); }
+.gm-msw { width: 36px; height: 20px; border-radius: 10px; background: var(--a-trk); position: relative; flex: none; border: 1.5px solid var(--a-out); box-sizing: border-box; transition: background .25s; }
+.gm-msw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: var(--a-out); transition: transform .25s, width .2s, height .2s; }
+.gm-msw.gm-on { background: var(--a-pri); border-color: var(--a-pri); }
+.gm-msw.gm-on::after { background: var(--a-onpri); width: 14px; height: 14px; top: 1.5px; transform: translateX(16px); }
 
-/* Xiaomi home */
-.gm-xhome { background: radial-gradient(90% 50% at 50% 35%, #6fb3ff 0%, transparent 70%), linear-gradient(#123a7a, #2f78d6 55%, #1a3c8a); padding-top: 50px; }
-.gm-xdate { display: flex; align-items: center; justify-content: space-between; height: 46px; border-radius: 23px; background: rgba(20,30,50,.55); padding: 0 6px 0 16px; font-size: 15px; margin: 0 0 210px; }
-.gm-xweather { background: #2b4f86; border-radius: 18px; padding: 10px 10px; font-size: 10px; }
-.gm-xsearch { height: 34px; border-radius: 17px; background: rgba(255,255,255,.22); display: flex; align-items: center; padding: 0 12px; margin: 0 0 16px; }
-.gm-xsearch b { font-size: 17px; background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.gm-xfolder { background: rgba(20,30,60,.55); display: grid; grid-template-columns: repeat(3, 9px); gap: 3px; align-content: center; justify-content: center; }
-.gm-xfolder i { width: 9px; height: 9px; border-radius: 3px; }
-.gm-xchev { text-align: center; color: #fff; font-size: 13px; margin-top: 6px; }
-.gm-xdock { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; bottom: 18px; }
-.gm-xhome .gm-app { border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .gm-xcard-word, .gm-xboot-word, .gm-xgroup { transition: none; }
+}
 
 /* ---------- Frames: the phone's body changes shape with the visitor's answers (data-frame on .gm-phone) ----------
    none     a plain rounded rectangle, before the visitor has picked a phone
@@ -337,7 +409,7 @@
 }
 
 /* ---------- Dark theme: the iOS skin follows the site's theme (iOS dark appearance) ----------
-   The Xiaomi demo (.gm--xiaomi) is already drawn dark and is the same in both themes. Home-screen wallpapers stay as they are. */
+   The Android skins (.gm--xiaomi, .gm--aosp) switch through their own colour variables. Home-screen wallpapers stay as they are. */
 :root[data-theme="dark"] .gm--ios .gm-screen { background: #000; color: #fff; }
 :root[data-theme="dark"] .gm--ios .gm-status { color: #fff; }
 :root[data-theme="dark"] .gm--ios .gm-sb-bat span { color: #000; }
@@ -579,17 +651,6 @@
   background: linear-gradient(100deg, #55585e 35%, #fff 50%, #55585e 65%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; }
 .gm-aboot-word.on { opacity: 1; animation: gm-shine 1.8s linear infinite; }
 @keyframes gm-shine { from { background-position: 100% 0; } to { background-position: -60% 0; } }
-
-/* Wireless emergency alerts: the shared Material screen (see .gm-mallow etc. above) in this skin's colours */
-.gm--aosp .gm-awea .gm-alarge { font-size: 23px; }
-.gm--aosp .gm-mallow { background: var(--a-pc); color: var(--a-onpc); margin: 0 2px 16px; }
-.gm--aosp .gm-mhead { color: var(--a-pri); margin: 4px 12px 6px; }
-.gm--aosp .gm-mrow-label { color: var(--a-on); }
-.gm--aosp .gm-mrow-sub { color: var(--a-onv); }
-.gm--aosp .gm-msw { background: var(--a-trk); border-color: var(--a-out); }
-.gm--aosp .gm-msw::after { background: var(--a-out); }
-.gm--aosp .gm-msw.gm-on { background: var(--a-pri); border-color: var(--a-pri); }
-.gm--aosp .gm-msw.gm-on::after { background: var(--a-onpri); }
 
 @media (prefers-reduced-motion: reduce) {
   .gm-aboot-word.on { animation: none; background-position: 50% 0; }
