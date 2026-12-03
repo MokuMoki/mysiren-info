@@ -33,9 +33,10 @@ function privacy(ctx) {
     h('p', { text: 'MySiren Info collects as little as possible about you.' }),
     ul(
       'There are no accounts, cookies, analytics, trackers or ads.',
+      'If you pick Light or Dark in the theme menu, your browser remembers it on your device. System, the default, saves nothing.',
       'The Guide guesses your phone brand from information your browser already shares. The guess stays in your browser and is never sent anywhere.',
       ['"I got this too" asks for your state, then adds one to a public counter for that alert and state at ', link(ctx.config.abacus?.base_url || 'https://abacus.jasoncameron.dev', 'Abacus'), '. Nothing else about you is sent. Your browser also saves a small note that you reported it, so you are not asked again for 7 days. It stays on your device, and clearing this site\'s data removes it.'],
-      ['The Submit forms are run by ', link('https://tally.so', 'Tally'), '. They collect only what you upload and type, including an optional email so I can follow up. Uploads and emails are deleted within 30 days, and screenshots are cropped to the alert before anything is published.'],
+      ['The Submit forms are run by ', link('https://tally.so', 'Tally'), '. They collect only what you upload and type, including an optional email so I can follow up. Submissions are deleted from Tally within 30 days, including the original screenshot, the raw output and your email. Only the details published on the alert’s page are kept, and screenshots are cropped to the alert before anything is published.'],
       'Previewing an alert plays the sound and voice inside your browser. Nothing is sent.',
       'Cloudflare, which delivers this site, sees your connection as any web host does. MySiren Info does not store it.',
       'Links to other sites, such as news articles, Reddit or GitHub, take you to those sites, and their own privacy policies apply there.',

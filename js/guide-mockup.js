@@ -1,4 +1,5 @@
-// Interactive phone guide (Guide page). A decision tree of short demos played on a drawn phone.
+// Interactive phone guide (Guide page). Short demos played on a drawn phone, one tree of demos per brand.
+// The questions that pick a demo (phone, model, OS version) live in js/pages/guide.js.
 // Drawn to look like the real OS, with nothing personal: built-in apps only, 9:41, no names.
 // See docs/GUIDE-MOCKUPS.md before adding a brand. No innerHTML: SVG goes through DOMParser.
 import { h } from './util.js';
@@ -301,11 +302,11 @@ function notificationsPage(alertsOn) {
       group(apps),
       header('Government Alerts'),
       group([
-        // iOS defaults: AMBER, Emergency and Exercise on; Test off.
-        gov('AMBER Alert', true),
-        gov('Emergency Alert', true),
-        gov('Exercise Alert', true),
-        gov('Test Alert', alertsOn),
+        // Demo: the three required switches start off and get turned on. Test Alert is optional.
+        gov('AMBER Alert', alertsOn),
+        gov('Emergency Alert', alertsOn),
+        gov('Exercise Alert', alertsOn),
+        gov('Test Alert', false),
       ], 'gov'),
     ],
   });
@@ -326,28 +327,6 @@ const IPHONE = {
   skin: 'ios',
   pages: null, // set below (PAGES)
   minimum: 'iOS 27.2',
-  model: {
-    q: 'Which iPhone do you have?',
-    note: 'MySiren alerts currently support iPhone 11 series and above, or iPhone SE (2020) and later.',
-    options: [
-      { label: 'iPhone 11 series and later', ok: true },
-      { label: 'iPhone SE (2020) and later', ok: true },
-      { label: 'Older devices', ok: false },
-    ],
-    unsupported: {
-      q: 'This iPhone can’t receive MySiren alerts.',
-      note: 'MySiren alerts need an iPhone 11 or newer, or an iPhone SE (2020) or newer, on iOS 27.2 or later. Older iPhones can’t install iOS 27.2.',
-    },
-  },
-  start: {
-    q: 'Do you know which iOS version your iPhone is on?',
-    note: 'MySiren alerts need iOS 27.2 or later.',
-    options: [
-      { label: 'No, show me how to check', go: 'check' },
-      { label: 'Yes, iOS 27.2 or newer', go: 'alerts' },
-      { label: 'Yes, older than iOS 27.2', go: 'update' },
-    ],
-  },
   demos: {
     check: {
       title: 'Check your iOS version',
@@ -386,11 +365,11 @@ const IPHONE = {
         { page: 'home', tap: 'settings', say: 'Open Settings.' },
         { page: 'settings', scroll: 'notifications', tap: 'notifications', say: 'Scroll down and tap Notifications.' },
         { page: 'notif', scroll: 'gov', mark: 'gov', say: 'Scroll to the bottom, to Government Alerts.' },
-        { page: 'notif', action: 'switches', say: 'AMBER, Emergency and Exercise Alert are on by default: keep them on. Turn on Test Alert to receive test broadcasts too.' },
+        { page: 'notif', action: 'switches', flip: ['AMBER Alert', 'Emergency Alert', 'Exercise Alert'], optional: 'Test Alert', say: 'Turn on AMBER, Emergency and Exercise Alert if any is off. Test Alert is optional.' },
       ],
       end: {
         q: 'You’re set.',
-        note: 'Keep Emergency Alert on. After the next test, check History to see if your phone received it.',
+        note: 'Keep these alerts on. After the next alert, check History to see if your phone received it.',
         link: { href: '#/history?tier=Test+Alert', text: 'Open History' },
         options: [],
       },
@@ -552,12 +531,12 @@ function xSafety() {
 }
 
 function xWea() {
-  const msw = (key) => h('span', { class: 'gm-msw gm-on', dataset: { k: key } });
+  const msw = (key, on = false) => h('span', { class: 'gm-msw' + (on ? ' gm-on' : ''), dataset: { k: key } });
   const r = (label, sub) => h('div', { class: 'gm-mrow' }, h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null), msw(label));
   return xPage({
     title: 'Wireless emergency alerts', cls: 'gm-wea',
     content: [
-      h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, h('span', { text: 'Allow alerts' }), msw('allow')),
+      h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, h('span', { text: 'Allow alerts' }), msw('allow', true)),
       h('div', { class: 'gm-mhead', text: 'Alerts' }),
       h('div', { dataset: { k: 'types' } },
         r('Severe Alert', 'Severe threats to life and property'),
@@ -574,15 +553,6 @@ function xWea() {
 const XIAOMI = {
   skin: 'xiaomi',
   pages: { home: xHome, settings: xSettings, about: xAbout, updater: xUpdater, safety: xSafety, wea: xWea },
-  start: {
-    q: 'Do you know which Android version your phone is on?',
-    note: 'MySiren alerts need Android 12 or later.',
-    options: [
-      { label: 'No, show me how to check', go: 'check' },
-      { label: 'Yes, Android 12 or newer', go: 'alerts' },
-      { label: 'Yes, older than Android 12', go: 'update' },
-    ],
-  },
   demos: {
     check: {
       title: 'Check your Android version',
@@ -621,7 +591,7 @@ const XIAOMI = {
         { page: 'settings', scroll: 'safety', tap: 'safety', say: 'Scroll down and tap Safety & emergency.' },
         { page: 'safety', scroll: 'wea', tap: 'wea', say: 'Scroll to the bottom and tap Wireless emergency alerts.' },
         { page: 'wea', mark: 'allow', say: 'Make sure Allow alerts is on.' },
-        { page: 'wea', scroll: 'types', mark: 'types', say: 'Check that every alert type is on, especially Severe, Test and Exercise Alert. Tap any switch that is off.' },
+        { page: 'wea', scroll: 'types', action: 'switches', flip: ['Severe Alert', 'Amber Alert', 'Active Shooter Alert', 'Exercise Alert', 'Informational - All Clear Alert'], optional: 'Test Alert', say: 'Turn on every alert type if it is off. Test Alert is optional.' },
       ],
       end: {
         q: 'You’re set.',
@@ -646,10 +616,15 @@ function ensureCss() {
   document.head.append(h('link', { rel: 'stylesheet', href, 'data-gm-css': true }));
 }
 
-/** The interactive guide for a brand, or null if it has none. */
-export function phoneWalkthrough(brand, opts = {}) {
+/**
+ * A drawn phone that plays one demo from a brand's tree. The Guide page drives it (js/pages/guide.js):
+ * it owns the step text, buttons and overlays; this module owns the screens and their animations.
+ * @returns {null | { el: HTMLElement, screen: HTMLElement, demo: object, i: number,
+ *   start(key: string, at?: number): void, go(n: number, animate?: boolean): void, advance(): void, stop(): void }}
+ */
+export function createPhone(brand, demoKey) {
   const tree = TREES[brand];
-  if (!tree) return null;
+  if (!tree || !tree.demos[demoKey]) return null;
   ensureCss();
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -660,97 +635,28 @@ export function phoneWalkthrough(brand, opts = {}) {
 
   const stage = h('div', { class: 'gm-stage' });
   const screen = h('div', { class: 'gm-screen' }, stage, statusBar(), h('div', { class: 'gm-island' }), h('div', { class: 'gm-homebar' }));
-  const phone = h('div', { class: `gm-phone gm--${tree.skin}`, 'aria-hidden': 'true' }, screen);
-  const panel = h('div', { class: 'gm-panel' });
-  const root = h('div', { class: 'gm' }, panel, phone);
+  const el = h('div', { class: `gm-phone gm--${tree.skin}`, 'aria-hidden': 'true' }, screen);
 
-  let demo = null; let demoKey = ''; let i = 0; let current = null; let trail = [];
+  let demo = null; let i = 0; let current = null;
 
-  // Stop timers when the guide leaves the page.
-  const gone = new MutationObserver(() => { if (!root.isConnected) { stop(); gone.disconnect(); } });
-  queueMicrotask(() => root.parentNode && gone.observe(document.body, { childList: true, subtree: true }));
-
-  function optionButtons(opts) {
-    return h('div', { class: 'gm-options' }, opts.map((o) => h('button', {
-      class: 'gm-option', type: 'button',
-      on: { click: () => startDemo(o.go, o.at || 0) },
-    }, o.label)));
-  }
-  // Start over: back to this brand's first question. Not <brand>?: back to "Which phone do you have?".
-  const startOver = (atStart = false) => h('div', { class: 'gm-links' },
-    atStart ? null : h('button', { class: 'gm-restart', type: 'button', on: { click: showStart } }, '↺ Start over'),
-    opts.restart ? h('button', { class: 'gm-restart', type: 'button', on: { click: () => { stop(); opts.restart(); } } }, `Not ${opts.label || 'this phone'}?`) : null);
-
-  function question(...body) {
+  /** Start a demo of this brand at step `at`, without animating in. */
+  function start(key, at = 0) {
     stop();
-    demo = null; trail = [];
-    phone.hidden = true;
-    root.classList.add('gm--question');
-    panel.replaceChildren(...body.filter(Boolean));
-  }
-
-  function showStart() {
-    const m = tree.model;
-    if (!m) { showVersion(); return; }
-    question(
-      h('h3', { class: 'gm-q', text: m.q }),
-      m.note ? h('p', { class: 'gm-note', text: m.note }) : null,
-      h('div', { class: 'gm-options' }, m.options.map((o) => h('button', {
-        class: 'gm-option', type: 'button',
-        on: { click: () => (o.ok ? showVersion() : question(
-          h('h3', { class: 'gm-q', text: m.unsupported.q }),
-          h('p', { class: 'gm-note', text: m.unsupported.note }),
-          startOver())) },
-      }, o.label))),
-      startOver(true));
-  }
-
-  function showVersion() {
-    question(
-      h('h3', { class: 'gm-q', text: tree.start.q }),
-      tree.start.note ? h('p', { class: 'gm-note', text: tree.start.note }) : null,
-      optionButtons(tree.start.options),
-      startOver(!tree.model));
-  }
-
-  function startDemo(key, at) {
-    stop();
-    demoKey = key; demo = tree.demos[key];
-    trail.push(demo.title);
-    phone.hidden = false;
-    root.classList.remove('gm--question');
+    demo = tree.demos[key];
     stage.replaceChildren(); current = null;
     go(at, false);
   }
 
-  function shell(body) {
-    panel.replaceChildren(
-      trail.length > 1 ? h('div', { class: 'gm-trail' }, trail.map((t, n) => h('span', { class: n === trail.length - 1 ? 'on' : '', text: t }))) : '',
-      ...body.filter(Boolean),
-      startOver());
-  }
-
+  /** Show step n. Without animation (Back, jumps) it lands on the step's end state. */
   function go(n, animate = true) {
     stop();
     i = n;
-    const step = demo.steps[i];
-    const last = i === demo.steps.length - 1;
-    showPage(step, animate);
-    const caption = h('p', { class: 'gm-caption', 'aria-live': 'polite', text: step.say });
-    const nav = h('div', { class: 'gm-nav' },
-      h('button', { class: 'btn btn-sm', type: 'button', disabled: i === 0, on: { click: () => go(i - 1, false) } }, '‹ Back'),
-      h('span', { class: 'gm-count', text: `Step ${i + 1} of ${demo.steps.length}` }),
-      last ? null : h('button', { class: 'btn btn-sm', type: 'button', on: { click: () => advance() } }, 'Next ›'));
-    const end = last ? h('div', { class: 'gm-end' },
-      h('h3', { class: 'gm-q', text: demo.end.q }),
-      demo.end.note ? h('p', { class: 'gm-note', text: demo.end.note }) : null,
-      demo.end.link ? h('p', null, h('a', { href: demo.end.link.href, text: demo.end.link.text + ' ›' })) : null,
-      optionButtons(demo.end.options)) : null;
-    shell([h('h3', { class: 'gm-demo-title', text: demo.title }), caption, nav, end]);
+    showPage(demo.steps[i], animate);
   }
 
   /** Tap feedback on the current target, then the next step. */
   function advance() {
+    if (i >= demo.steps.length - 1) return;
     const step = demo.steps[i];
     const t = step.tap && current && current.querySelector(`[data-k="${step.tap}"]`);
     if (t) { t.classList.add('gm-pressed'); later(() => go(i + 1), 180); } else go(i + 1);
@@ -780,7 +686,7 @@ export function phoneWalkthrough(brand, opts = {}) {
     if (step.scroll) later(() => scrollTo(pg, step.scroll, animate), delay);
     const after = delay + (step.scroll && animate ? 1100 : 0);
     later(() => highlight(pg, step), after);
-    if (step.action === 'switches') later(() => flipSwitches(pg), after);
+    if (step.action === 'switches') later(() => flipSwitches(pg, step.flip || []), after);
     if (step.action === 'download') later(() => download(pg), after);
     if (!samePage && !step.scroll && pg.scroller && step.page === 'notif') pg.scroller.scrollTop = 0;
   }
@@ -818,9 +724,9 @@ export function phoneWalkthrough(brand, opts = {}) {
     }
   }
 
-  function flipSwitches(pg) {
-    ['Test Alert'].forEach((k, n) => {
-      later(() => pg.querySelector(`.gm-sw[data-k="${k}"]`)?.classList.add('gm-on'), 350 + n * 550);
+  function flipSwitches(pg, keys) {
+    keys.forEach((k, n) => {
+      later(() => pg.querySelector(`.gm-sw[data-k="${k}"], .gm-msw[data-k="${k}"]`)?.classList.add('gm-on'), 700 + n * 900);
     });
   }
 
@@ -837,6 +743,6 @@ export function phoneWalkthrough(brand, opts = {}) {
     later(() => { label.textContent = 'Preparing Update…'; sub.textContent = tree.skin === 'ios' ? 'Your iPhone will restart to install it.' : 'Your phone will restart to install it.'; }, 2600);
   }
 
-  showStart();
-  return root;
+  start(demoKey, 0);
+  return { el, screen, start, go, advance, stop, get i() { return i; }, get demo() { return demo; } };
 }

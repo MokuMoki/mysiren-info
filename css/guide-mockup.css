@@ -1,32 +1,6 @@
 /* Interactive phone guide (js/guide-mockup.js). All classes prefixed gm-.
    Sizes are iOS points × ~0.71 (a 280 px screen for a 393 pt iPhone). */
 
-.gm { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; width: 100%; }
-.gm--question { grid-template-columns: 1fr; }
-@media (max-width: 767px) { .gm { grid-template-columns: 1fr; } .gm-phone { margin: 0 auto; } }
-
-/* ---------- Panel: questions, captions, navigation ---------- */
-.gm-panel { min-width: 0; }
-.gm-q { font-size: 17px; margin: 0 0 6px; }
-.gm-note { color: var(--muted); margin: 0 0 12px; }
-.gm-options { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; max-width: 360px; }
-.gm-option {
-  font: inherit; text-align: left; cursor: pointer; padding: 12px 16px;
-  background: #fff; color: var(--text); border: 1px solid #ccc; border-radius: 4px;
-}
-.gm-option:hover, .gm-option:focus-visible { border-color: #337ab7; color: #337ab7; }
-.gm-option::after { content: ' ›'; color: var(--muted); }
-.gm-trail { display: flex; flex-wrap: wrap; gap: 4px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
-.gm-trail span + span::before { content: '› '; }
-.gm-trail .on { color: var(--text); }
-.gm-demo-title { font-size: 17px; margin: 0 0 8px; }
-.gm-caption { font-size: 15px; min-height: 44px; margin: 0 0 12px; }
-.gm-nav { display: flex; align-items: center; gap: 12px; }
-.gm-count { color: var(--muted); font-size: 13px; }
-.gm-end { margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
-.gm-restart { font: inherit; font-size: 13px; background: none; border: 0; padding: 0; margin: 20px 0 0; color: #337ab7; cursor: pointer; }
-.gm-restart:hover { text-decoration: underline; }
-
 /* ---------- Phone frame ---------- */
 .gm-phone {
   position: relative; width: 300px; max-width: 100%; aspect-ratio: 300 / 640;
@@ -211,30 +185,16 @@
   background: rgba(255,255,255,.28); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 
 /* ---------- Targets ---------- */
-.gm-target { cursor: pointer; pointer-events: auto; animation: gm-pulse 1.4s ease-in-out infinite; position: relative; z-index: 1; }
-.gm-row.gm-target, .gm-pill.gm-target { animation: gm-pulse-row 1.4s ease-in-out infinite; }
-@keyframes gm-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(10,132,255,.0); } 50% { box-shadow: 0 0 0 5px rgba(10,132,255,.55); } }
-@keyframes gm-pulse-row { 0%, 100% { box-shadow: inset 0 0 0 2px rgba(10,132,255,.25); } 50% { box-shadow: inset 0 0 0 2px rgba(10,132,255,1); } }
-.gm-pill.gm-target { animation: gm-pulse 1.4s ease-in-out infinite; }
+/* The Guide page draws the highlight (a red box) and the finger dot over the screen. */
+.gm-target { cursor: pointer; pointer-events: auto; position: relative; z-index: 1; }
 .gm-row.gm-pressed { background: #d1d1d6; }
 .gm-tile.gm-pressed .gm-app { filter: brightness(.7); }
 .gm-pill.gm-pressed { filter: brightness(.85); }
-.gm-mark { box-shadow: 0 0 0 2px #0a84ff; transition: box-shadow .3s; }
 
 @media (prefers-reduced-motion: reduce) {
   .gm-push-in, .gm-push-out, .gm-zoom-in, .gm-zoom-out { animation: none; }
-  .gm-target, .gm-row.gm-target, .gm-pill.gm-target { animation: none; box-shadow: 0 0 0 2px #0a84ff; }
   .gm-sw, .gm-sw::after, .gm-prog i { transition: none; }
 }
-
-/* Decision buttons centred */
-.gm-options { margin-left: auto; margin-right: auto; width: 100%; }
-.gm-option { text-align: center; }
-.gm--question .gm-panel, .gm-end { text-align: center; }
-
-/* Demo layout: text column and phone centred together on the page */
-.gm { grid-template-columns: minmax(0, 420px) 300px; justify-content: center; }
-.gm--question { grid-template-columns: minmax(0, 420px); }
 
 /* ---------- Xiaomi HyperOS 3 (dark) ---------- */
 .gm--xiaomi { border-radius: 40px; }
@@ -313,9 +273,125 @@
 .gm-xchev { text-align: center; color: #fff; font-size: 13px; margin-top: 6px; }
 .gm-xdock { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; bottom: 18px; }
 .gm-xhome .gm-app { border-radius: 12px; }
-.gm-pick { margin: 28px 0 8px; }
-.gm-pick[hidden] { display: none; }
-.gm-restart--top { margin: 0 0 8px; }
-.gm-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
-.gm-panel > .gm-links { justify-content: flex-start; }
-.gm--question .gm-panel > .gm-links { justify-content: center; }
+
+/* ---------- Frames: the phone's body changes shape with the visitor's answers (data-frame on .gm-phone) ----------
+   none     a plain rounded rectangle, before the visitor has picked a phone
+   iphone   iPhone with Dynamic Island (the default .gm-phone look)
+   se       iPhone SE: thick top and bottom bezels, earpiece, Home button, square screen
+   android  generic Android: centred punch-hole camera, gesture bar
+   <brand>  samsung, pixel, xiaomi, oppo, realme, vivo, honor, huawei
+   Every value is a plain property, so the browser morphs one frame into the next. */
+.gm-phone { transition: border-radius .55s cubic-bezier(.3,.7,.2,1), background-color .55s, box-shadow .55s; }
+.gm-screen { transition: top .55s cubic-bezier(.3,.7,.2,1), right .55s cubic-bezier(.3,.7,.2,1), bottom .55s cubic-bezier(.3,.7,.2,1), left .55s cubic-bezier(.3,.7,.2,1), border-radius .55s cubic-bezier(.3,.7,.2,1); }
+.gm-island, .gm-homebar { transition: top .5s cubic-bezier(.3,.7,.2,1), left .5s cubic-bezier(.3,.7,.2,1), width .5s cubic-bezier(.3,.7,.2,1), height .5s cubic-bezier(.3,.7,.2,1), margin-left .5s cubic-bezier(.3,.7,.2,1), border-radius .5s, opacity .35s, transform .5s; }
+/* SE parts sit in the bezel, outside the screen: earpiece (::before) and Home button (::after). */
+.gm-phone::before, .gm-phone::after { content: ''; position: absolute; left: 50%; opacity: 0; transform: scale(.6); transition: opacity .35s, transform .5s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+.gm-phone::before { top: 33px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: #3a3a3c; }
+.gm-phone::after { bottom: 15px; width: 40px; height: 40px; margin-left: -22px; border-radius: 50%; border: 2px solid #48484a; }
+
+.gm-phone[data-frame="none"] { border-radius: 14px; }
+.gm-phone[data-frame="none"] .gm-screen { top: 10px; right: 10px; bottom: 10px; left: 10px; border-radius: 6px; }
+.gm-phone[data-frame="none"] .gm-island,
+.gm-phone[data-frame="none"] .gm-homebar,
+.gm-phone[data-frame="se"] .gm-island,
+.gm-phone[data-frame="se"] .gm-homebar { opacity: 0; transform: scale(.4); }
+
+.gm-phone[data-frame="se"] { border-radius: 44px; }
+.gm-phone[data-frame="se"] .gm-screen { top: 72px; right: 14px; bottom: 72px; left: 14px; border-radius: 2px; }
+.gm-phone[data-frame="se"]::before, .gm-phone[data-frame="se"]::after { opacity: 1; transform: none; }
+/* The SE has a short status bar and no Dynamic Island, so the demo pages start higher. */
+.gm-phone[data-frame="se"] .gm-status { height: 22px; padding: 0 10px; font-size: 11px; }
+.gm-phone[data-frame="se"] .gm-bar { height: 58px; }
+.gm-phone[data-frame="se"] .gm-bar-space { height: 64px; }
+.gm-phone[data-frame="se"] .gm-large { padding-top: 52px; }
+.gm-phone[data-frame="se"] .gm-home { padding-top: 32px; }
+
+/* Android: a punch-hole camera instead of the island, a thinner gesture bar. */
+.gm-phone[data-frame="android"], .gm-phone[data-frame="samsung"], .gm-phone[data-frame="pixel"], .gm-phone[data-frame="xiaomi"],
+.gm-phone[data-frame="oppo"], .gm-phone[data-frame="realme"], .gm-phone[data-frame="vivo"], .gm-phone[data-frame="honor"], .gm-phone[data-frame="huawei"] { --hole: 11px; }
+.gm-phone[data-frame="android"] .gm-island, .gm-phone[data-frame="samsung"] .gm-island, .gm-phone[data-frame="pixel"] .gm-island,
+.gm-phone[data-frame="xiaomi"] .gm-island, .gm-phone[data-frame="oppo"] .gm-island, .gm-phone[data-frame="realme"] .gm-island, .gm-phone[data-frame="vivo"] .gm-island {
+  width: var(--hole); height: var(--hole); margin-left: calc(var(--hole) / -2); top: 12px; border-radius: 50%;
+}
+.gm-phone[data-frame="android"] .gm-homebar, .gm-phone[data-frame="samsung"] .gm-homebar, .gm-phone[data-frame="pixel"] .gm-homebar,
+.gm-phone[data-frame="xiaomi"] .gm-homebar, .gm-phone[data-frame="oppo"] .gm-homebar, .gm-phone[data-frame="realme"] .gm-homebar,
+.gm-phone[data-frame="vivo"] .gm-homebar, .gm-phone[data-frame="honor"] .gm-homebar, .gm-phone[data-frame="huawei"] .gm-homebar {
+  width: 72px; height: 3px; margin-left: -36px; bottom: 5px;
+}
+
+.gm-phone[data-frame="android"] { border-radius: 34px; background: #202124; }
+.gm-phone[data-frame="android"] .gm-screen { top: 9px; right: 9px; bottom: 9px; left: 9px; border-radius: 26px; }
+
+/* Samsung Galaxy: boxy corners, titanium rail. */
+.gm-phone[data-frame="samsung"] { border-radius: 20px; background: #2a2b2e; box-shadow: inset 0 0 0 2px #8d9096, inset 0 0 0 4px #2a2b2e; --hole: 10px; }
+.gm-phone[data-frame="samsung"] .gm-screen { top: 7px; right: 7px; bottom: 7px; left: 7px; border-radius: 13px; }
+.gm-phone[data-frame="samsung"] .gm-island { top: 10px; }
+
+/* Google Pixel: soft round corners, thicker bezel, polished rail. */
+.gm-phone[data-frame="pixel"] { border-radius: 44px; background: #26282b; box-shadow: inset 0 0 0 2.5px #b4b9bf, inset 0 0 0 5px #26282b; --hole: 12px; }
+.gm-phone[data-frame="pixel"] .gm-screen { top: 12px; right: 12px; bottom: 12px; left: 12px; border-radius: 33px; }
+.gm-phone[data-frame="pixel"] .gm-island { top: 13px; }
+
+/* Xiaomi: same shape as the Xiaomi demo (.gm--xiaomi). */
+.gm-phone[data-frame="xiaomi"] { border-radius: 40px; background: #1c1c1e; }
+.gm-phone[data-frame="xiaomi"] .gm-screen { top: 10px; right: 10px; bottom: 10px; left: 10px; border-radius: 31px; }
+.gm-phone[data-frame="xiaomi"] .gm-island { top: 13px; }
+
+/* OPPO: very thin bezels, green-tinted rail. */
+.gm-phone[data-frame="oppo"] { border-radius: 38px; background: #1d2321; box-shadow: inset 0 0 0 2px #6f8a7f, inset 0 0 0 4px #1d2321; }
+.gm-phone[data-frame="oppo"] .gm-screen { top: 6px; right: 6px; bottom: 6px; left: 6px; border-radius: 32px; }
+
+/* realme: camera in the top-left corner, yellow rail. */
+.gm-phone[data-frame="realme"] { border-radius: 32px; background: #1f1f1f; box-shadow: inset 0 0 0 2px #d6b43a, inset 0 0 0 4px #1f1f1f; }
+.gm-phone[data-frame="realme"] .gm-screen { top: 8px; right: 8px; bottom: 8px; left: 8px; border-radius: 25px; }
+.gm-phone[data-frame="realme"] .gm-island { left: 26px; top: 12px; }
+
+/* vivo: curved screen edges, blue rail. */
+.gm-phone[data-frame="vivo"] { border-radius: 40px; background: #1b2131; box-shadow: inset 0 0 0 2px #5d6f9e, inset 0 0 0 4px #1b2131; }
+.gm-phone[data-frame="vivo"] .gm-screen { top: 6px; right: 5px; bottom: 6px; left: 5px; border-radius: 34px; }
+
+/* Honor and Huawei: a pill-shaped camera cut-out and curved edges. */
+.gm-phone[data-frame="honor"] { border-radius: 40px; background: #241f2e; box-shadow: inset 0 0 0 2px #8a7fb0, inset 0 0 0 4px #241f2e; }
+.gm-phone[data-frame="honor"] .gm-screen { top: 6px; right: 5px; bottom: 6px; left: 5px; border-radius: 34px; }
+.gm-phone[data-frame="honor"] .gm-island { width: 40px; height: 13px; margin-left: -20px; top: 11px; border-radius: 7px; }
+.gm-phone[data-frame="huawei"] { border-radius: 38px; background: #1c1c1e; box-shadow: inset 0 0 0 2px #a68a5b, inset 0 0 0 4px #1c1c1e; }
+.gm-phone[data-frame="huawei"] .gm-screen { top: 7px; right: 6px; bottom: 7px; left: 6px; border-radius: 31px; }
+.gm-phone[data-frame="huawei"] .gm-island { width: 48px; height: 15px; margin-left: -24px; top: 11px; border-radius: 8px; }
+/* Curved edges: a soft highlight down both sides of the screen. */
+.gm-phone[data-frame="vivo"] .gm-screen::after, .gm-phone[data-frame="honor"] .gm-screen::after, .gm-phone[data-frame="huawei"] .gm-screen::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 45;
+  box-shadow: inset 5px 0 6px -4px rgba(0,0,0,.35), inset -5px 0 6px -4px rgba(0,0,0,.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-phone, .gm-screen, .gm-island, .gm-homebar, .gm-phone::before, .gm-phone::after { transition: none; }
+}
+
+/* ---------- Dark theme: the iOS skin follows the site's theme (iOS dark appearance) ----------
+   The Xiaomi demo (.gm--xiaomi) is already drawn dark and is the same in both themes. Home-screen wallpapers stay as they are. */
+:root[data-theme="dark"] .gm--ios .gm-screen { background: #000; color: #fff; }
+:root[data-theme="dark"] .gm--ios .gm-status { color: #fff; }
+:root[data-theme="dark"] .gm--ios .gm-sb-bat span { color: #000; }
+:root[data-theme="dark"] .gm--ios .gm-homebar { background: #fff; }
+:root[data-theme="dark"] .gm--ios .gm-page:not(.gm-home) { background: #000; }
+:root[data-theme="dark"] .gm--ios .gm-bar::before { background: linear-gradient(rgba(0,0,0,.96) 70%, rgba(0,0,0,0)); }
+:root[data-theme="dark"] .gm--ios .gm-back { color: #fff; background: rgba(44,44,46,.9); box-shadow: 0 0 0 .5px rgba(255,255,255,.12), 0 2px 6px rgba(0,0,0,.4); }
+:root[data-theme="dark"] .gm--ios .gm-push-in { box-shadow: -8px 0 20px rgba(0,0,0,.5); }
+:root[data-theme="dark"] .gm--ios .gm-group { background: #1c1c1e; }
+:root[data-theme="dark"] .gm--ios .gm-row + .gm-row .gm-row-main,
+:root[data-theme="dark"] .gm--ios .gm-row--plain + .gm-row--plain .gm-row-main,
+:root[data-theme="dark"] .gm--ios .gm-row--plain + .gm-row .gm-row-main { box-shadow: inset 0 .5px 0 #38383a; }
+:root[data-theme="dark"] .gm--ios :is(.gm-row-sub, .gm-row-val, .gm-swu-ver, .gm-c-none) { color: #8d8d93; }
+:root[data-theme="dark"] .gm--ios :is(.gm-sec, .gm-foot, .gm-hero p) { color: #8d8d93; }
+:root[data-theme="dark"] .gm--ios .gm-chev { color: #5a5a5f; }
+:root[data-theme="dark"] .gm--ios .gm-ico { box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1); }
+:root[data-theme="dark"] .gm--ios .gm-sw { background: #39393d; }
+:root[data-theme="dark"] .gm--ios .gm-sw.gm-on { background: #30d158; }
+:root[data-theme="dark"] .gm--ios .gm-search { color: #8d8d93; background: rgba(44,44,46,.85); box-shadow: 0 0 0 .5px rgba(255,255,255,.1), 0 4px 14px rgba(0,0,0,.4); }
+:root[data-theme="dark"] .gm--ios .gm-search svg { color: #ebebf5; }
+:root[data-theme="dark"] .gm--ios .gm-disp--sel .gm-disp-phone { background: #0a2a4d; }
+:root[data-theme="dark"] .gm--ios .gm-pill { background: #2c2c2e; }
+:root[data-theme="dark"] .gm--ios .gm-pill--blue { background: #0a84ff; }
+:root[data-theme="dark"] .gm--ios .gm-prog { background: #38383a; }
+:root[data-theme="dark"] .gm--ios .gm-row.gm-pressed { background: #3a3a3c; }
+:root[data-theme="dark"] .gm--ios .gm-widget--cal { background: #1c1c1e; color: #fff; }

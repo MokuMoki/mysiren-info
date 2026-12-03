@@ -107,7 +107,9 @@ function alertRow(alert, { withMessage = false } = {}) {
   const t = fmtTime(alert.issued_at, alert.time_precision);
   const row = h('div', { class: 'arow', role: 'row' },
     h('div', { class: 'icon' }, active ? h('span', { class: 'dot-live', title: 'Active' }) : h('span', { class: 'dot-check', title: 'Ended' })),
-    h('div', { class: 'aid' }, h('a', { href: alertHref(alert.id), text: alert.id })),
+    h('div', { class: 'aid' }, h('a', { href: alertHref(alert.id), text: alert.id }),
+      // First two lines of the verbatim text; CSS cuts it off with an ellipsis. The text itself is never changed.
+      withMessage ? null : h('pre', { class: 'verbatim apreview', text: alert.message.verbatim })),
     h('div', { class: 'tier' }, tierBadge(alert.tier, ctx.config)),
     h('div', { class: 'when' }, fmtDate(alert.issued_at), t ? h('small', { text: t + ' MYT' }) : null),
     h('div', { class: 'area' }, areaChips(alert, ctx.config)),
@@ -222,7 +224,6 @@ function renderHistory(root) {
   root.append(h('div', { class: 'wrap' },
     pageHead('Alert history', 'Every MySiren alert seen in Malaysia, newest first.'),
     h('div', { class: 'filters' },
-      h('a', { class: 'btn', href: '#/submit', text: 'Report a new alert', style: 'margin-right:auto' }),
       search, stateSel, tierSel),
     list, pager));
   if (text) { search.focus(); search.setSelectionRange(text.length, text.length); }
@@ -414,12 +415,58 @@ async function route() {
   if (name !== 'history') window.scrollTo(0, 0);
 }
 
+/** Theme menu in the top bar: System / Light / Dark. js/theme-init.js applies and saves the choice. */
+function setupThemeMenu() {
+  const theme = window.mysirenTheme;
+  const btn = document.querySelector('.theme-btn');
+  const pop = document.getElementById('theme-menu');
+  if (!theme || !btn || !pop) return;
+  const items = [...pop.querySelectorAll('[data-mode]')];
+  const labels = { system: 'System', light: 'Light', dark: 'Dark' };
+  const sync = () => {
+    const mode = theme.get();
+    items.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === mode)));
+    btn.setAttribute('aria-label', `Theme: ${labels[mode]}`);
+  };
+  const close = (focus) => {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if (focus) btn.focus();
+  };
+  const open = () => {
+    pop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    (items.find((b) => b.getAttribute('aria-checked') === 'true') || items[0]).focus();
+  };
+  btn.addEventListener('click', () => (pop.hidden ? open() : close()));
+  pop.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-mode]');
+    if (!item) return;
+    theme.set(item.dataset.mode);
+    sync();
+    close(true);
+  });
+  pop.addEventListener('keydown', (e) => {
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+    } else if (e.key === 'Escape') close(true);
+    else if (e.key === 'Tab') close(false);
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.theme-wrap')) close(false); });
+  window.addEventListener('hashchange', () => close(false));
+  sync();
+}
+
 async function start() {
   const btn = document.querySelector('.menu-btn');
   btn.addEventListener('click', () => {
     const open = document.getElementById('nav').classList.toggle('open');
     btn.setAttribute('aria-expanded', String(open));
   });
+  setupThemeMenu();
   try {
     ctx.config = await (await fetch('/site.config.json', { cache: 'no-cache' })).json();
     await loadData();

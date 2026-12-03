@@ -64,6 +64,7 @@ const p = (...kids) => h('p', null, ...kids);
 const src = (href, text) => [' (', link(href, text), ')'];
 
 const SRC = {
+  mtsfb: 'https://mtsfb.org.my/mysiren-early-warning-system-ews/',
   nstOct: 'https://www.nst.com.my/amp/news/nation/2026/10/1553260/disaster-alert-cell-broadcast-system-final-phase-live-testing-nov-19',
   starReq: 'https://www.thestar.com.my/news/nation/2026/11/19/update-phones-now-to-receive-emergency-alerts-public-urged',
   rtm: 'https://berita.rtm.gov.my/?p=728135',
@@ -90,9 +91,10 @@ function aboutMySiren() {
     faqRow('What is MySiren?',
       p('Malaysia\'s emergency alert system for mobile phones. It uses cell broadcast: phone masts in an area send one message to every compatible phone connected to them. MCMC built it with NADMA, technical agencies and the mobile networks. News reports and officials often call it the Early Warning System (EWS) or Cell Broadcast System; the alerts themselves say "MySiren".', ...src(SRC.nstOct, 'NST, 11 Oct 2026'))),
     faqRow('Do I need an app, registration, internet or credit?',
-      p('No. There is no app, sign-up or subscription, and it does not use your phone number, SMS or mobile data. You need a compatible phone and at least one working mobile network where you are. If every network in your area is down, the alert cannot arrive.', ...src(SRC.nstOct, 'NST'), ...src(SRC.starReq, 'The Star'))),
+      p('No. There is no app, sign-up or subscription, and it does not use your phone number, SMS or mobile data. You need a compatible phone and at least one working mobile network where you are. If every network in your area is down, the alert cannot arrive. Receiving alerts is free.', ...src(SRC.nstOct, 'NST'), ...src(SRC.starReq, 'The Star'), ...src(SRC.mtsfb, 'MTSFB'))),
     faqRow('Which phones can receive it?',
       p('MCMC\'s preliminary minimums, "subject to final technical verification": iPhone 11 or newer on iOS 27.2 or later, Android 12 or later, and Huawei EMUI 16 or later. Install the latest update, restart, and check that emergency alerts are on.', ...src(SRC.rtm, 'RTM, 19 Nov 2026')),
+      p('Your phone must also be connected to a 4G or 5G network. Phones on 2G or 3G only will not receive MySiren.', ...src(SRC.mtsfb, 'MTSFB')),
       p('The Communications Minister said older phones will keep getting flood warnings by SMS.', ...src(SRC.fahmi, 'The Star'))),
     faqRow('What is it used for, and who sends alerts?',
       p('Mainly floods and other disasters, sent by NADMA for a specific area. The minister said the police and the National Security Council may also use it, for example for missing children.', ...src(SRC.bernama, 'Bernama')),
@@ -158,7 +160,7 @@ function otherCountries() {
 function commonProblems() {
   return [
     faqRow('Why did others get an alert when I didn\'t?', p('The alert may have been sent only to certain areas, or your phone may have been connected to a mast outside the area. Check ', link('#/history', 'History'), ' to see which states it reached.')),
-    faqRow('Can I get alerts in Airplane mode or on Wi-Fi only?', p("No. Alerts come from mobile network masts, so Wi-Fi alone does not receive them. Turn off Airplane mode and make sure a Malaysian network shows.")),
+    faqRow('When will I not receive alerts? Do they work in Airplane mode or on Wi-Fi only?', p('You will not receive alerts while your phone is switched off, in Airplane (flight) mode, or outside mobile network coverage.', ...src(SRC.mtsfb, 'MTSFB'), ' Wi-Fi alone does not receive them, because alerts come from mobile network masts. Turn off Airplane mode and make sure a 4G or 5G network shows.')),
     faqRow('Does it work on a dual SIM phone?', p('Usually yes, but some Android phones only listen for alerts on the primary SIM. Check which SIM is set as primary in your phone settings.')),
     faqRow('What if my phone\'s software is too old?', p('Update to the latest software, then restart the phone. If your phone cannot reach the minimum version, it will keep getting flood warnings by SMS instead.', ...src(SRC.fahmi, 'The Star'))),
     faqRow('Why didn\'t I get the test alert? Should I turn test alerts on?',
@@ -176,6 +178,17 @@ const ul = (...items) => h('ul', { class: 'about-list' }, items.map((i) => h('li
 
 function newRows() {
   return [
+    faqRow('How do I turn on emergency alerts?',
+      p('iPhone: Settings → Notifications, scroll to the bottom to Government Alerts, and turn the alerts on. Android: Settings → Safety & emergency → Wireless emergency alerts, and turn on Allow alerts.', ...src(SRC.mtsfb, 'MTSFB')),
+      p('Menus differ between phone makers. The ', link('#/guide', 'Guide'), ' shows the steps for your phone. Also update your phone’s software so it works with MySiren.')),
+    faqRow('Can tourists, roaming visitors and MVNO users get alerts?',
+      p('Yes. Visitors roaming on a Malaysian network, and subscribers of mobile virtual network operators (MVNOs, smaller brands that use a bigger operator’s network), can also receive alerts.', ...src(SRC.mtsfb, 'MTSFB'))),
+    faqRow('How does an alert reach my phone?',
+      ul('Authorities identify an emergency or potential threat.',
+        'A warning message is prepared for the affected area.',
+        'MySiren broadcasts it through the mobile networks to every compatible phone in that area at the same time.',
+        'People receive it on their phones, with sound and vibration, and can take safety action.'),
+      p('Source: ', link(SRC.mtsfb, 'MTSFB'), '.')),
     faqRow('What should I do when I get an alert?',
       p('Read the whole message and follow its instructions, for example to move to higher ground or to an evacuation centre. Officials stress that early warnings exist to give you time to act.', ...src(SRC.nstOct, 'NST')),
       p('Then check official sources such as NADMA, the police, and the fire and rescue department for updates. If the message says it is a test or that no action is needed, you can dismiss it.')),
@@ -187,6 +200,7 @@ function newRows() {
 
 // One row open at a time, with height animation. Native <details> still works
 // without JS; here the summary click is taken over so closing can animate too.
+// Nested rows (a row inside an open row) don't close their parent.
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DURATION = 220;
 
@@ -219,7 +233,7 @@ function animateRow(d, open) {
   setTimeout(finish, DURATION + 60);
 }
 
-function accordion(scope) {
+export function accordion(scope) {
   scope.addEventListener('click', (e) => {
     const summary = e.target.closest('details.faq > summary');
     if (!summary || !scope.contains(summary)) return;
@@ -229,7 +243,7 @@ function accordion(scope) {
     const d = summary.parentElement;
     const opening = !d.open || d.classList.contains('closing');
     scope.querySelectorAll('details.faq[open]').forEach((o) => {
-      if (o !== d && !o.classList.contains('closing')) animateRow(o, false);
+      if (o !== d && !o.contains(d) && !d.contains(o) && !o.classList.contains('closing')) animateRow(o, false);
     });
     animateRow(d, opening);
   });
@@ -240,11 +254,11 @@ const group = (title, rows) => [h('h2', { text: title }), h('div', { class: 'faq
 // Six groups, ordered by what visitors most often come for. Rows are built
 // above and picked by their question text, so wording lives in one place.
 const GROUPS = [
-  ['Getting started', ['What is MySiren?', 'Do I need an app', 'Which phones can receive it?', 'Why does an iPhone need iOS 27.2', 'Can I turn MySiren off?']],
+  ['Getting started', ['What is MySiren?', 'Do I need an app', 'Which phones can receive it?', 'How do I turn on emergency alerts?', 'Can tourists, roaming visitors', 'Why does an iPhone need iOS 27.2', 'Can I turn MySiren off?']],
   ['When an alert arrives', ['What should I do when I get an alert?', 'How can I tell a real alert from a test?', 'What do the alert types mean?', 'Why did it sound loudly', 'Why does my phone read alerts aloud', 'Why was the header in Malay', 'Why does the text have']],
-  ['Not getting alerts', ['Why didn\'t my phone get the alert?', 'Why did others get an alert', 'Why didn\'t I get the test alert?', 'Can I get alerts in Airplane mode', 'Does it work on a dual SIM', 'What if my phone\'s software']],
+  ['Not getting alerts', ['Why didn\'t my phone get the alert?', 'Why did others get an alert', 'Why didn\'t I get the test alert?', 'When will I not receive alerts?', 'Does it work on a dual SIM', 'What if my phone\'s software']],
   ['Myths and rumours', ['Does it track my location', 'Are WhatsApp, SMS or app messages', 'Was there a public test in four states', 'Won\'t the network be jammed']],
-  ['Background and the world', ['How did MySiren come about?', 'What is it used for', 'Does it replace river sirens', 'Do other countries have this?', 'What went wrong elsewhere']],
+  ['Background and the world', ['How does an alert reach my phone?', 'How did MySiren come about?', 'What is it used for', 'Does it replace river sirens', 'Do other countries have this?', 'What went wrong elsewhere']],
   ['About this site', ['Is this an official government site?', 'How do you know where an alert was sent?', 'How fast is it updated?', 'Is the message text exact?', 'Can I send in an alert I received?', 'Can I use the data?', 'Does this site track me?']],
 ];
 

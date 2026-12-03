@@ -1,6 +1,6 @@
 /* Preview alert: overlay, mock iPhone (lock screen + banner) and mock Android (home screen + dialog). */
 .pv-overlay { position: fixed; inset: 0; z-index: 5000; background: rgba(0,0,0,.55); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 12px; outline: none; }
-.pv-panel { background: #fff; width: min(560px, 100%); padding: 16px 20px 20px; border-radius: 6px; }
+.pv-panel { background: var(--bg); color: var(--text); width: min(560px, 100%); padding: 16px 20px 20px; border-radius: 6px; }
 .pv-head { display: flex; justify-content: space-between; align-items: flex-start; }
 .pv-head h2 { margin: 0; font-size: 18px; }
 .pv-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); }
@@ -8,8 +8,8 @@
 .pv-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 14px 0 6px; }
 .pv-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .pv-group .chip { font-size: 13px; padding: 4px 10px; margin: 0; }
-.pv-group .chip[aria-pressed="true"] { background: #555; color: #fff; }
-.pv-btn { font: inherit; font-size: 14px; padding: 6px 14px; border: 1px solid #ccc; border-radius: 3px; background: #fff; cursor: pointer; }
+.pv-group .chip[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); }
+.pv-btn { font: inherit; font-size: 14px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 3px; background: var(--bg); color: var(--text); cursor: pointer; }
 .pv-btn:disabled { opacity: .5; cursor: not-allowed; }
 .pv-btn-danger { background: #d9534f; border-color: #d43f3a; color: #fff; }
 .pv-what { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
@@ -110,7 +110,7 @@
 /* Warning dialog */
 .pv-warn { position: fixed; inset: 0; z-index: 5100; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .pv-warn[hidden] { display: none; }
-.pv-warn-box { background: #fff; border: 2px solid #d9534f; border-radius: 6px; max-width: 440px; padding: 18px 20px; font-size: 14px; }
+.pv-warn-box { background: var(--bg); color: var(--text); border: 2px solid #d9534f; border-radius: 6px; max-width: 440px; padding: 18px 20px; font-size: 14px; }
 .pv-warn-box p { margin: 0 0 10px; }
 .pv-tick { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 14px; cursor: pointer; }
 .pv-warn-actions { display: flex; justify-content: flex-end; gap: 8px; }

@@ -12,7 +12,7 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 4. **Official tier names only**, exactly as in `site.config.json → tiers`. Headers in other languages come from `reports[].header_as_displayed` and are never used as the tier.
 5. **`python3 scripts/validate.py` must pass before any commit.** CI runs it too (`.github/workflows/validate.yml`).
 6. **Never commit `evidence/raw/`.** It holds uncropped screenshots and is gitignored.
-7. **No cookies, analytics or trackers.** `localStorage` only for the Me too "already reported" flag.
+7. **No cookies, analytics or trackers.** `localStorage` only for the Me too "already reported" flag and the theme choice (`theme`: `light` or `dark`; System saves nothing).
 8. **Times:** stored ISO 8601 with `+08:00`, shown in MYT. Respect `time_precision`: `second` → 10:10:06, `minute` → 10:10, `approx` → ~18:00, `date_only` → date only.
 9. Keep `_headers` in sync with every external host the page loads from (CSP).
 
@@ -23,7 +23,7 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 | `#/live` (default) | Live | Leaflet map of Malaysia, **always shown**. Status line: green "No active alert" + last alert link, or red pulsing "N active alerts". Active = `status: active` and now < `expires_at`. Unconfirmed areas get a dashed outline and 15% fill. Re-fetch every 60 s. |
 | `#/history` | History | Rows newest first, 20 per page (‹ Newer · Page x of y · Older ›). Columns: icon, tier badge, message (mono, 2 lines, expand on click, Copy), date/time, area chips, ••• menu. Filters: text search, state, tier, all kept in the URL. A nationwide alert matches every state. |
 | `#/alert/<id>` | Detail | Full text with EN / BM tabs from `message.parts`, map, reports, channel / serial / message code, related alerts, Me too, Submit evidence, **Preview**. |
-| `#/guide` | Guide | Phone brand detection (UA + `userAgentData.getHighEntropyValues(['model'])`) with a manual picker always visible. Per-brand setup guide with screenshots in `assets/guide/<brand>/step-<n>.webp`. MCMC minimums: iPhone 11+ on iOS 27.2+, Android 12+, Huawei EMUI 16+. Includes "My phone reads alerts aloud". |
+| `#/guide` | Guide | Animated phone mockup that asks its questions on screen: Apple / Android → iPhone model or brand → "Do you know your OS version?" → demo (Turn on alerts · Check version · Update tabs). Brand detection (UA + `userAgentData.getHighEntropyValues(['model'])`) only prefills answers; "Change phone" restarts. Test Alert is always optional; highlights are a red box. Brands without a mockup get a static menu path. MCMC minimums: iPhone 11+ on iOS 27.2+, Android 12+, Huawei EMUI 16+. Build guide: `docs/GUIDE-MOCKUPS.md`. "My phone reads alerts aloud" is in the FAQ. |
 | `#/submit` | Submit | A choice of two large buttons. `#/submit/screenshot`: Tally form A embed only. `#/submit/raw` ("Submit broadcast data"): adb guide with Windows / macOS / Linux tabs, the MySiren command, a "Check my output" box (client-side parser, port of `scripts/parse_cblog.py`), then Tally form B embed. |
 | `#/faq` | FAQ | MySiren explainer, myths, iPhone vs Android, other countries, common problems, site FAQ. One row open at a time, animated. Sources in `docs/MYSIREN-FAQ.md`. |
 | `#/about` | About | Intro, factuality, privacy, disclaimers. Licence line: data CC BY 4.0, code MIT. |

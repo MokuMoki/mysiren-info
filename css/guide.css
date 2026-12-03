@@ -1,69 +1,193 @@
-/* Guide page only. Shared classes (.wrap, .chip, .btn, .faq, .path base) come from style.css. */
+/* Guide page only (js/pages/guide.js). The phone's own screens are in css/guide-mockup.css.
+   Flat page chrome: no cards, shadows or gradients outside the phone. */
 
-.help-page { padding: 0 0 40px; }
-.help-lead { margin: 4px 0 0; }
-.detect { margin: 16px 0 0; font-size: 15px; }
-.detect .btn { margin-left: 4px; vertical-align: baseline; }
+.g-page { --s: 1; }
 
-/* Brand picker: reuses style.css button.chip and aria-pressed styling */
-.picker { display: flex; flex-wrap: wrap; margin: 4px 0 0; }
-.picker .chip { font-size: 13px; line-height: 20px; padding: 4px 10px; margin: 0 6px 6px 0; }
+/* Two columns: questions or steps | phone */
+.g-main { display: grid; grid-template-columns: minmax(0, 1fr) calc(300px * var(--s) + 40px); gap: 48px; align-items: start; margin-top: 8px; }
+.g-left { min-width: 0; max-width: 600px; padding-top: 24px; }
+.g-right { position: sticky; top: 16px; display: flex; flex-direction: column; align-items: center; padding-top: 24px; }
 
-/* Guide */
-.guide-box h2 { margin-top: 32px; }
-.guide-box > h2:first-child { margin-top: 28px; }
-.path { font-weight: 600; color: var(--text); }
-.unverified {
-  display: inline-block; font-size: 12px; color: var(--muted);
-  border: 1px dashed #ccc; border-radius: 2px; padding: 1px 8px; margin: 4px 0 0;
-}
-.step {
-  display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px;
-  align-items: start; padding: 20px 0; border-bottom: 1px solid var(--line);
-}
-.step:last-of-type { border-bottom: 0; }
-.step h3 { margin: 0 0 6px; font-size: 16px; }
-.step p { margin: 6px 0; }
-.step-shot { width: 280px; max-width: 100%; }
+/* Above the demo: the phone picked, and Change phone */
+.g-summary { display: flex; align-items: baseline; gap: 12px; margin: 0; font-size: 16px; }
+.g-summary-phone { font-weight: 600; }
+.g-link { font: inherit; font-size: 14px; background: none; border: 0; padding: 0; color: var(--a); cursor: pointer; }
+.g-link:hover { text-decoration: underline; }
+.g-tabs { margin: 16px 0 0; }
+.unverified { display: inline-block; font-size: 12px; color: var(--muted); border: 1px dashed var(--border); border-radius: 2px; padding: 1px 8px; margin: 12px 0 0; }
 
-/* Screenshots: 280px wide, tap to enlarge */
-.shot-box { width: 280px; max-width: 100%; }
-.shot-box img {
-  display: block; width: 280px; max-width: 100%; height: auto;
-  border: 1px solid var(--line); cursor: zoom-in;
-}
-.shot-placeholder {
-  width: 280px; max-width: 100%; aspect-ratio: 9 / 16; box-sizing: border-box;
-  display: flex; align-items: center; justify-content: center; text-align: center;
-  padding: 12px; background: #f2f2f2; border: 1px dashed #bbb;
-  color: var(--muted); font-size: 13px;
-}
+/* "Your phone" and "All steps" headings */
+.g-all-h { font-size: 13px; font-weight: 400; color: var(--muted); margin: 20px 0 4px; }
+.g-tabs + .g-all-h { margin-top: 16px; }
+.g-left > .g-all-h:first-child { margin-top: 0; }
 
-/* Full-screen image overlay */
-.lightbox {
-  position: fixed; inset: 0; z-index: 3000; background: rgba(0, 0, 0, .85);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
-  cursor: zoom-out;
+/* Step list. Current: dark text and a grey bar, like the nav. Done: green check. */
+.g-steps { list-style: none; margin: 0; padding: 0; }
+.g-step > button, .g-step > .g-row {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%;
+  font: inherit; text-align: left; color: var(--muted); background: none; cursor: pointer;
+  border: 0; border-left: 4px solid transparent; border-bottom: 1px solid var(--line); padding: 14px 12px 14px 10px;
+  transition: color .2s, border-color .2s, background .2s;
 }
-.lightbox img {
-  max-width: 100%; max-height: 100%; background: #fff; object-fit: contain;
+.g-step > .g-row { cursor: default; color: var(--text); }
+.g-step > button:hover:not(:disabled) { color: var(--text); background: var(--bg-soft); }
+.g-step > button:disabled { cursor: default; }
+.g-step.cur > button { color: var(--text); border-left-color: var(--border-soft); font-weight: 600; }
+.g-n {
+  width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border); box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--muted);
+  transition: background .25s, border-color .25s, color .25s;
 }
-.lightbox-close {
-  position: absolute; top: 12px; right: 16px; font: inherit; font-size: 14px;
-  padding: 6px 14px; border: 1px solid #ccc; border-radius: 3px;
-  background: #fff; color: var(--text); cursor: pointer;
-}
+.g-step.cur .g-n { background: var(--chip-on-bg); border-color: var(--chip-on-bg); color: var(--chip-on-fg); }
+.g-step.done .g-n { background: var(--ok); border-color: var(--ok); color: transparent; position: relative; }
+.g-step.done .g-n::after { content: ''; position: absolute; left: 7.5px; top: 4px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
-/* Common problems: faq rows from style.css, body text inside */
-.guide-box details.faq > div p { margin: 4px 0; }
+/* Answers so far: question on the left, answer on the right */
+.g-qa { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.g-a { color: var(--muted); font-weight: 400; }
+.g-step.done .g-a { color: var(--text); }
+.g-answers .g-step.cur > button { color: var(--text); }
+
+/* End of a demo: shown only once the last step has finished playing */
+.g-end { display: none; margin: 20px 0 0; }
+.g-end.on { display: block; animation: g-fade-in .45s ease both; }
+@keyframes g-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.g-end-q { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 16px; }
+.g-end p { margin: 4px 0; }
+.g-end-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* Phone: drawn at 300×640, scaled by --s (set from js) */
+.g-phonebox { width: calc(300px * var(--s)); height: calc(640px * var(--s)); }
+.g-phonescale { width: 300px; transform: scale(var(--s)); transform-origin: top left; }
+.g-phonebox .gm-phone { width: 300px; }
+.g-enter .g-phonebox { animation: g-fade-in .4s ease both; }
+
+/* Story-style progress, one segment per step */
+.g-prog { display: flex; gap: 4px; width: calc(300px * var(--s) - 24px); margin: 14px 0 0; }
+.g-prog i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.g-prog b { display: block; height: 100%; width: 0; background: var(--chip-on-bg); }
+.g-cap { display: none; }
+.g-ctrl { display: flex; gap: 8px; margin-top: 12px; }
+.g-ctrl .btn { min-width: 76px; }
+.g-ctrl .g-play { min-width: 92px; }
+.g-count { font-size: 13px; margin-top: 6px; }
+
+/* ---------- Drawn over the phone screen ---------- */
+
+/* One highlight style: a red box that glides from target to target */
+.g-box {
+  position: absolute; z-index: 37; pointer-events: none; box-sizing: border-box; border-radius: 10px;
+  border: 2.5px solid #ff3b30; opacity: 0;
+  transition: left .45s cubic-bezier(.2, .8, .2, 1), top .45s cubic-bezier(.2, .8, .2, 1), width .45s cubic-bezier(.2, .8, .2, 1), height .45s cubic-bezier(.2, .8, .2, 1), opacity .25s;
+}
+.g-box.on { opacity: 1; animation: g-box-breathe 1.6s ease-in-out infinite; }
+@keyframes g-box-breathe { 50% { border-color: rgba(255, 59, 48, .55); } }
+
+/* Test Alert: marked optional, outside the red box */
+.g-opt { position: absolute; z-index: 36; pointer-events: none; box-sizing: border-box; border-radius: 10px; border: 1.5px dashed #8e8e93; opacity: 0; transition: opacity .3s; }
+.g-opt.on { opacity: 1; }
+.g-opt span { position: absolute; left: 70px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 9.5px; font-weight: 600; color: #6d6d72; background: #e5e5ea; border-radius: 6px; padding: 1px 6px; }
+
+/* Finger dot: glides to the next thing to tap, then presses */
+.g-tap {
+  position: absolute; left: 50%; top: 50%; z-index: 38; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  background: rgba(255, 255, 255, .4); box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, .95), 0 0 0 1px rgba(0, 0, 0, .25), 0 3px 12px rgba(0, 0, 0, .35);
+  pointer-events: none; opacity: 0; transform: scale(.6);
+  transition: left .5s cubic-bezier(.2, .8, .2, 1), top .5s cubic-bezier(.2, .8, .2, 1), opacity .25s, transform .25s;
+}
+.g-tap.on { opacity: 1; transform: none; }
+.g-tap::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(10, 132, 255, .7); opacity: 0; }
+.g-tap.press { animation: g-press .32s ease; }
+.g-tap.press::after { animation: g-ripple .5s ease-out; }
+@keyframes g-press { 50% { transform: scale(.72); background: rgba(120, 120, 128, .6); } }
+@keyframes g-ripple { from { opacity: 1; transform: scale(.8); } to { opacity: 0; transform: scale(2.2); } }
+
+/* ---------- The questions, asked on the phone. Each answer pushes the next screen in, iOS style. ---------- */
+.g-pick { background: #f2f2f7; }
+.g-pick-time { position: absolute; top: 11px; left: 34px; font-size: 12px; font-weight: 600; z-index: 41; }
+.g-pick-stage { position: absolute; inset: 0; }
+.g-pick-time { transition: opacity .3s, left .5s cubic-bezier(.3,.7,.2,1), top .5s cubic-bezier(.3,.7,.2,1); }
+.g-pp-body, .g-pp-back { transition: top .5s cubic-bezier(.3,.7,.2,1); }
+/* The clock follows the frame: none on the plain rectangle, centred on the SE, beside the camera on Android. */
+.gm-phone[data-frame="none"] .g-pick-time { opacity: 0; }
+.gm-phone[data-frame="se"] .g-pick-time { top: 4px; left: 50%; transform: translateX(-50%); font-size: 11px; }
+.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="pixel"], [data-frame="xiaomi"], [data-frame="oppo"], [data-frame="vivo"], [data-frame="honor"], [data-frame="huawei"]) .g-pick-time { left: 22px; top: 10px; font-weight: 500; }
+.gm-phone[data-frame="realme"] .g-pick-time { left: 42px; top: 10px; font-weight: 500; }
+.gm-phone:is([data-frame="none"], [data-frame="se"]) .g-pp-body { top: 52px; }
+.gm-phone:is([data-frame="none"], [data-frame="se"]) .g-pp-back { top: 20px; }
+.g-pp { position: absolute; inset: 0; background: #f2f2f7; overflow: hidden; }
+.g-pp-body { position: absolute; inset: 78px 13px 0; }
+.g-pp-back { position: absolute; top: 44px; left: 8px; font: inherit; font-size: 13px; color: #0a84ff; background: none; border: 0; padding: 4px 6px; cursor: pointer; z-index: 2; }
+.g-pick-title { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 4px 2px; }
+.g-pick-sub { font-size: 11px; color: #6d6d72; margin: 0 0 12px 2px; }
+.g-pick-row { cursor: pointer; animation: g-row-in .4s ease backwards; font-size: 13px; }
+.g-pick-row:hover, .g-pick-row:focus-visible { background: #e5e5ea; outline: none; }
+.g-pick-row + .g-pick-row .gm-row-main { box-shadow: inset 0 .5px 0 #d1d1d6; }
+.g-pp .g-pick-row .gm-row-main { min-height: 40px; }
+.g-pp .gm-row-sub { margin-top: 1px; }
+.g-chev { color: #c4c4c7; font-size: 16px; }
+.g-pp-icon { width: 44px; height: 44px; border-radius: 50%; background: #ff3b30; color: #fff; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 0 12px 2px; }
+.g-pp--stop .g-pick-sub { font-size: 12px; line-height: 1.4; margin-bottom: 16px; }
+.g-pp--stop .g-pick-row .gm-row-label { color: #0a84ff; }
+.g-pop-in { animation: g-pop-in .42s cubic-bezier(.2, .8, .2, 1) both; }
+.g-pop-out { animation: g-pop-out .42s cubic-bezier(.2, .8, .2, 1) both; z-index: 2; box-shadow: -8px 0 20px rgba(0, 0, 0, .08); }
+@keyframes g-pop-in { from { transform: translateX(-28%); filter: brightness(.9); } to { transform: none; } }
+@keyframes g-pop-out { to { transform: translateX(100%); } }
+@keyframes g-row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Brands without a demo: the menu path on a plain phone ---------- */
+.g-schem .gm-screen { background: #f2f2f7; }
+.g-schem .gm-island { width: 12px; height: 12px; margin-left: -6px; top: 13px; border-radius: 50%; }
+.g-schem-body { position: absolute; inset: 56px 13px 0; }
+.g-schem-title { font-size: 22px; font-weight: 700; margin: 0 0 12px 2px; }
+.g-schem-rows .gm-row { animation: g-row-in .5s ease backwards; font-size: 13px; }
+.g-schem-rows .gm-row-main::after { content: '›'; color: #c4c4c7; font-size: 16px; }
+.g-schem-rows .gm-row:last-child .gm-row-main::after { content: ''; }
+.g-schem-rows .gm-row:last-child { animation: g-row-in .5s ease backwards, g-row-hi 1.6s ease 3.2s infinite; }
+@keyframes g-row-hi { 50% { background: #e4efff; } }
+.g-schem-soon { font-size: 11px; color: #8a8a8e; text-align: center; margin: 16px 0 0; }
 
 @media (max-width: 767px) {
-  .step { grid-template-columns: 1fr; gap: 12px; }
-  .step-shot { width: 100%; }
-  .shot-box, .shot-placeholder { width: 100%; max-width: 280px; }
+  /* One column: summary and tabs, then the phone with its caption and buttons, then the steps */
+  .g-main { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .g-left { display: contents; }
+  .g-left > * { order: 4; }
+  .g-left > .g-summary { order: 1; margin-top: 16px; }
+  .g-left > .g-tabs, .g-left > .unverified { order: 2; }
+  .g-left > .unverified { justify-self: start; }
+  .g-left > .g-all-h { margin-top: 24px; }
+  .g-right { order: 3; position: static; padding-top: 18px; }
+  .g-tabs { display: flex; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 0; padding: 0 16px; }
+  .g-tabs button { flex: none; white-space: nowrap; }
+  .g-cap { display: block; text-align: center; min-height: 44px; margin: 10px 0 0; font-size: 15px; line-height: 1.45; max-width: 340px; }
+  .g-ctrl { width: 100%; max-width: 360px; margin-top: 8px; }
+  .g-ctrl .btn { flex: 1; min-height: 44px; font-size: 15px; }
+  .g-count { display: none; }
+  .g-step > button, .g-step > .g-row { padding: 12px 8px; }
 }
 
-/* Step with the interactive phone: text above, phone centred below */
-.step--mockup { display: block; }
-.step--mockup .gm-holder { display: flex; justify-content: center; margin: 12px 0 4px; }
-.picker-q { margin: 12px 0 6px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .g-tap { display: none; }
+  .g-schem-rows .gm-row, .g-schem-rows .gm-row:last-child, .g-pick-row { animation: none; }
+  .g-box, .g-box.on, .g-end.on, .g-enter .g-phonebox { animation: none; transition: none; }
+  .g-step > button, .g-n { transition: none; }
+  .g-pick-time, .g-pp-body, .g-pp-back { transition: none; }
+}
+
+/* ---------- Dark theme: the questions and menu-path phones follow the site (iOS dark appearance) ---------- */
+:root[data-theme="dark"] :is(.g-pick, .g-pp, .g-schem .gm-screen) { background: #000; color: #fff; }
+:root[data-theme="dark"] .g-pick-sub { color: #8d8d93; }
+:root[data-theme="dark"] :is(.g-pick-row:hover, .g-pick-row:focus-visible) { background: #2c2c2e; }
+:root[data-theme="dark"] .g-pick-row + .g-pick-row .gm-row-main { box-shadow: inset 0 .5px 0 #38383a; }
+:root[data-theme="dark"] :is(.g-chev, .g-schem-rows .gm-row-main::after) { color: #5a5a5f; }
+:root[data-theme="dark"] .g-pop-out { box-shadow: -8px 0 20px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] .g-schem-soon { color: #8d8d93; }
+:root[data-theme="dark"] .g-schem-rows .gm-row:last-child { animation-name: g-row-in, g-row-hi-dark; }
+@keyframes g-row-hi-dark { 50% { background: #0a2a4d; } }
+:root[data-theme="dark"] .g-opt { border-color: #8d8d93; }
+:root[data-theme="dark"] .g-opt span { color: #aeaeb2; background: #2c2c2e; }
+:root[data-theme="dark"] .g-schem .gm-group { background: #1c1c1e; }
+:root[data-theme="dark"] .g-schem :is(.gm-status) { color: #fff; }
+:root[data-theme="dark"] .g-schem .gm-homebar { background: #fff; }
+:root[data-theme="dark"] .g-schem .gm-row + .gm-row .gm-row-main { box-shadow: inset 0 .5px 0 #38383a; }
+:root[data-theme="dark"] .g-schem :is(.gm-row-sub, .gm-row-val, .gm-sec) { color: #8d8d93; }

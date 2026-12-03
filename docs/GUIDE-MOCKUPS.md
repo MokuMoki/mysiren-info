@@ -56,49 +56,67 @@ If you're unsure about something, leave it out. The walkthrough only needs the r
 
 ## 4. The decision tree
 
-The Guide page first asks **Apple or Android**; Android then asks **which manufacturer**. Each brand's guide is a tree of three demos:
+The questions are asked **on the phone mockup itself**, as iOS-style list screens. The answers so far are listed beside the phone ("Your phone"), and tapping one goes back to that question. A detected brand prefills the answers, marked "(guessed)".
 
 ```
-[Apple only] Which iPhone?  → iPhone 11 series and later / iPhone SE (2020) and later → next
-                            → Older devices → "can't receive MySiren alerts" + Start over
-Do you know your OS version?
-  ├─ No, show me how to check → Demo 1: Check version ─┬─ "27.2 or newer" → Demo 3
-  │                                                     └─ "Older / update offered" → Demo 2 (starts at its Software Update step)
-  ├─ Yes, minimum or newer → Demo 3: Emergency alerts
-  └─ Yes, older            → Demo 2: Update (full path) → "Next: check Emergency Alerts" → Demo 3
-Demo 3 ends with "You're set" + link to History. Every screen has Start over.
+Which phone do you have?   → Apple (iPhone) / Android (Samsung, Xiaomi, Google Pixel, OPPO and others)
+[Apple]   Which iPhone?    → iPhone 11 series or later / iPhone SE (2020) or later → OS question
+                           → iPhone XS or older → "This iPhone can't receive MySiren alerts" + Start over
+[Android] Which brand?     → a brand with a demo → OS question
+                           → any other brand → static guide (menu path, "Not yet checked on a device")
+Do you know your {OS} version?   (sub: "MySiren alerts need {min} or later.")
+  ├─ Yes, {min} or later   (Show me how to turn on alerts) → Demo: Turn on alerts
+  ├─ Yes, older than {min} (Show me how to update)         → Demo: Update
+  └─ No, I'm not sure      (Show me how to check)          → Demo: Check version ─┬─ "{min} or newer" → Turn on alerts
+                                                                                  └─ "Older / update offered" → Update (from its update step)
+Update ends with "Next: check Emergency Alerts" → Turn on alerts.
+Turn on alerts ends with "You're set." + link to History, shown only after the last step has played. The demo then stops; it does not replay.
 ```
 
-- **Demo 1, check version:** Home → Settings → path to the screen that shows the version → highlight the version.
-- **Demo 2, update:** the same path → the update screen with an update offered → tap Update → progress. Ends with a note for phones that are too old to get the update.
-- **Demo 3, alerts:** Home → Settings → alert settings → scroll to the switches → turn on whatever is off by default.
-- Draw switches in their **factory defaults**, then animate only the ones the user must change. iOS: AMBER, Emergency and Exercise are on by default; Test is off.
+The phone's body changes with the answers (`data-frame` on `.gm-phone`, set by `frameFor(path)` in `js/pages/guide.js`), and the browser morphs one shape into the next:
+
+| Answers so far | Frame |
+| --- | --- |
+| None yet, or iPhone XS or older | `none`: a plain rectangle with slightly rounded corners, no clock, camera or home bar |
+| Apple, or iPhone 11 series or later | `iphone`: Dynamic Island |
+| iPhone SE (2020) or later | `se`: thick top and bottom bezels, earpiece, Home button, no island |
+| Android, or Other Android | `android`: generic, centred punch-hole camera |
+| A brand | `samsung`, `pixel`, `xiaomi`, `oppo`, `realme`, `vivo`, `honor`, `huawei`: that brand's shape, camera cut-out and rail colour |
+
+The demo and static-guide phones keep the same frame. The static guide starts as `android` and morphs into the brand.
+
+The three demos are also tabs above the phone (Turn on alerts · Check version · Update), and "Change phone" starts the questions again. The URL becomes `#/guide?brand=<key>` once a demo opens, and that link skips straight to the OS question.
+
+- **Check version:** Home → Settings → path to the screen that shows the version → box the version.
+- **Update:** the same path → the update screen with an update offered → tap Update → progress. Ends with a note for phones that are too old to get the update.
+- **Turn on alerts:** Home → Settings → alert settings → scroll to the switches → turn them on one by one.
+- Draw every required alert switch **off**, then turn each on in turn, so the demo shows what to do whatever the phone's defaults are. **Test Alert is always optional**: it stays off and gets a dashed "Optional" tag. iOS turns on AMBER, Emergency and Exercise; Xiaomi turns on every type except Test.
+- The highlight is always a **red box** (`.g-box`) around the target row or icon, never a glow on the element. A finger dot shows each tap and each switch press.
 - Captions: one or two short sentences, with the exact menu labels.
 
 ## 5. Code layout
 
-Everything lives in `js/guide-mockup.js` and `css/guide-mockup.css`. These are loaded lazily by `js/pages/guide.js` only for brands in `MOCKUP_BRANDS`.
+The phone lives in `js/guide-mockup.js` and `css/guide-mockup.css`. The questions, step list, controls and overlays (red box, finger dot, Optional tag) live in `js/pages/guide.js` and `css/guide.css`. Brands with a demo are the keys of `TREES` in `js/guide-mockup.js` and of `CHAPTERS` in `js/pages/guide.js`; brands without one get a menu path in `PATHS`.
+
+`createPhone(brand, demoKey)` returns `{ el, screen, start(key, at), go(n, animate), advance(), stop(), i, demo }`, or `null` if the brand has no tree. The page drives it; the phone never advances by itself.
 
 To add a brand:
 
-1. In `js/guide-mockup.js`, add the brand's tree next to `IPHONE` (`model`, `start`, `demos.check/update/alerts`, each step `{ page, scroll?, tap?, mark?, action?, say }`), its page builders in `PAGES`, and register it in `TREES`. (The notes below describe the older scene API: follow the iPhone code instead.)
-1. In `js/guide-mockup.js`, add a scene list for the brand. Each scene is a function `sceneN(ctx)` that returns `{ el, play }`:
-   - `el` is the scene's DOM, built with `h()`. No `innerHTML`; static SVG glyphs go through the existing `glyph()` helper.
-   - `play()` runs the animation. It uses `ctx.later(fn, ms)` for timing, so timers are cleared when the user moves on, and `scrollTo(el, y, ms)` for scrolling.
-   - Mark the tappable target with class `gm-target` (pulsing ring), with an `onclick` that calls `ctx.next()`.
-   - Reuse `row()`, `card()`, `toggle()`, `statusBar()` and `appTile()`. Add brand variants (e.g. `row` styles for One UI rounded groups) as classes such as `gm--samsung`, not as new copies.
-2. Add the brand's `CAPTIONS` and step count next to its scenes, and register the brand in `phoneWalkthrough(brand)`.
-3. Brand styles go in `css/guide-mockup.css`, scoped under `.gm--<brand>`. Use real colours where they help recognition: the HyperOS blue, the One UI blue, the iOS switch green.
-4. In `js/pages/guide.js`, add the key to `MOCKUP_BRANDS`.
-5. Respect `prefers-reduced-motion`: skip the scrolls and fades and jump to the end state. The existing CSS and `scrollTo()` handle this when you use them.
-6. Accessibility: the phone is `aria-hidden`, and the caption (`aria-live`) plus the Back and Next buttons carry the meaning. Every caption must make sense without seeing the phone.
+1. In `js/guide-mockup.js`, add the brand's tree next to `IPHONE` and `XIAOMI`: `skin`, `pages` (page builders, built with `h()`, no `innerHTML`), and `demos.check / update / alerts`. Each demo has `title`, `steps` and `end`.
+   - A step is `{ page, scroll?, tap?, mark?, action?, flip?, optional?, say }`. `tap` and `mark` name a `data-k` on the page; `action: 'switches'` with `flip: [...]` turns those switches on one by one, and `optional` names the switch that gets the "Optional" tag.
+   - `end` is `{ q, note?, link?, options: [{ label, go, at? }] }`.
+   - Register the tree in `TREES`.
+2. Brand styles go in `css/guide-mockup.css`, scoped under `.gm--<skin>`. The phone's body (corners, bezels, camera, rail colour) is a frame: add `.gm-phone[data-frame="<brand>"]` rules in the Frames section, and the key to `ANDROID_FRAMES` in `js/pages/guide.js`. Use real colours where they help recognition: the HyperOS blue, the One UI blue, the iOS switch green.
+3. In `js/pages/guide.js`, add the brand to `CHAPTERS` (tab labels), and to `osName` / `osMin` if its OS minimum differs. Remove it from `PATHS`.
+4. Respect `prefers-reduced-motion`: autoplay is off and the finger dot is hidden. The existing CSS handles the rest.
+5. Accessibility: the phone is `aria-hidden` during demos, and the caption, step list and Back / Next buttons carry the meaning. Every caption must make sense without seeing the phone. The question screens are real buttons and are keyboard-reachable.
 
 ## 6. Checklist before showing it
 
 - [ ] Nothing personal from section 2 is drawn (check each scene at full size).
 - [ ] Menu labels match the screenshots word for word.
-- [ ] Each step lands on the right row; the target isn't hidden under the top bar or search field.
-- [ ] Next, Back, tapping the target, and "Start again" all work; switching brands mid-walkthrough stops the timers.
+- [ ] Each step lands on the right row, and the red box frames it; the target isn't hidden under the top bar or search field.
+- [ ] Next, Back, tapping the target, the tabs and "Change phone" all work; changing phone mid-demo stops the timers.
 - [ ] Reduced motion shows the final state of each step.
 - [ ] Mobile width (375 px) and desktop both fit.
 - [ ] `node --input-type=module --check < js/guide-mockup.js` passes, and the console is clean.

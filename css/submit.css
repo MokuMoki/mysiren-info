@@ -1,3 +1,6 @@
+/* Dark-only values; light mode uses each var()'s fallback. Tally forms are drawn for a light page, so they sit on a light card in dark. */
+:root[data-theme="dark"] { --warn-text: #e0b46a; --ok-text: #7cc77c; --amber-text: #f0ad4e; --info-bg: #1a222b; --note-bg: #2a2418; }
+:root[data-theme="dark"] .tally-embed { background: #fff; border-radius: 4px; color-scheme: light; }
 /* #/submit only. Loaded alongside style.css, which holds the shared .wrap, .narrow, .tabs, .btn and .verbatim rules. */
 
 .submit-page hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0 32px; }
@@ -13,7 +16,15 @@
 .grey-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
 .small { font-size: 13px; }
 
-.tally-wrap { margin: 12px 0 4px; }
+.tally-wrap { margin: 12px 0 4px; position: relative; min-height: 400px; }
+.tally-placeholder { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; text-align: center; border: 1px dashed var(--border); border-radius: 4px; background: var(--bg-soft); padding: 120px 20px 20px; }
+.tally-wrap.is-loading .tally-placeholder { display: flex; }
+.tally-wrap.is-loading .tally-embed { visibility: hidden; }
+.tally-status { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-size: 15px; }
+.is-failed .tally-status { color: var(--text); font-weight: 600; }
+.tally-spinner { width: 16px; height: 16px; border: 2px solid var(--border-soft); border-top-color: var(--muted); border-radius: 50%; animation: tally-spin .8s linear infinite; }
+@keyframes tally-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tally-spinner { animation: none; } }
 .tally-embed { display: block; width: 100%; min-height: 400px; border: 0; background: transparent; }
 
 .os-panel[hidden] { display: none; }
@@ -22,12 +33,12 @@
 .cmd-bar { display: flex; justify-content: flex-end; margin: 8px 0 4px; }
 .verbatim.cmd {
   border: 1px solid var(--line);
-  background: #fafafa;
+  background: var(--bg-soft);
   padding: 10px 12px;
 }
 .verbatim.example {
-  border-left: 3px solid #ddd;
-  background: #fafafa;
+  border-left: 3px solid var(--border-soft);
+  background: var(--bg-soft);
   padding: 10px 14px;
   margin: 8px 0 16px;
 }
@@ -36,7 +47,7 @@
 
 .result-ok { color: var(--ok, #5cb85c); font-weight: 600; }
 .result-err { color: var(--red, #d9534f); font-weight: 600; }
-.result-warn { color: #8a6d3b; font-weight: 600; }
+.result-warn { color: var(--warn-text, #8a6d3b); font-weight: 600; }
 .result-new { color: var(--ok, #5cb85c); font-weight: 600; }
 .result-warn, .result-err { margin: 8px 0; }
 
@@ -69,9 +80,37 @@
 }
 
 /* Choice page: two large outlined buttons (no fill, no shadow) */
-.submit-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
-.submit-choice { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; border: 1px solid #ccc; border-radius: 4px; color: inherit; text-decoration: none; }
-.submit-choice strong { font-size: 18px; color: var(--link, #2a6496); }
-.submit-choice span { color: var(--muted); font-size: 14px; }
-.submit-choice:hover, .submit-choice:focus-visible { border-color: #888; text-decoration: none; }
-@media (max-width: 640px) { .submit-choices { grid-template-columns: 1fr; } }
+.submit-choices { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 20px 0; }
+.submit-choice { width: min(720px, 100%); box-sizing: border-box; }
+.submit-choice { display: flex; align-items: center; gap: 20px; padding: 28px 24px; border: 1px solid var(--border); border-radius: 4px; color: inherit; text-decoration: none; }
+.submit-choice:hover, .submit-choice:focus-visible { border-color: var(--dim); text-decoration: none; }
+.submit-choice-icon { flex: none; width: 56px; height: 56px; color: var(--link, #2a6496); }
+.submit-choice-icon svg { width: 100%; height: 100%; }
+.submit-choice-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.submit-choice-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.submit-choice strong { font-size: 20px; color: var(--link, #2a6496); }
+.submit-choice-sub { color: var(--muted); font-size: 15px; }
+.submit-pill { font-size: 12px; line-height: 18px; padding: 0 9px; border-radius: 10px; border: 1px solid; font-weight: 600; }
+.submit-pill--rec { color: var(--ok-text, #3d8b3d); border-color: #5cb85c; }
+.submit-pill--adv { color: var(--amber-text, #b06d0f); border-color: #f0ad4e; }
+
+/* "Submitting evidence for <alert>" banner */
+.submit-for { display: flex; flex-direction: column; gap: 6px; margin: 16px 0 20px; padding: 14px 18px; border: 1px solid var(--border); border-left: 4px solid var(--a); border-radius: 0; background: var(--info-bg, #f7fafd); }
+.submit-for-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.submit-for-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 17px; }
+.submit-for-alert a { font-weight: 600; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 16px; }
+.submit-for-alert .muted { font-size: 14px; }
+.submit-summary { margin: 4px 0 0; }
+.submit-summary h3 { margin: 0 0 8px; }
+.submit-summary-list { margin: 0; }
+.submit-summary-list dt { font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+.submit-summary-list dd { margin: 0; font-weight: 600; }
+.submit-summary-list dd pre { font-weight: 400; background: var(--bg); }
+.submit-for-time { font-size: 14px; color: var(--muted); }
+
+/* Raw data steps: FAQ-style rows. The OS picker uses the shared grey tab underline. */
+.step-list { margin: 16px 0 24px; border-top: 1px solid var(--line); }
+.step-row > summary { font-size: 16px; }
+.step-row .step-row { border-bottom: 0; border-top: 1px solid var(--line); margin-top: 12px; }
+.step-row .step-row > summary { font-size: 15px; }
+.submit-note { border-left: 3px solid #f0ad4e; background: var(--note-bg, #fdf8ef); padding: 10px 14px; margin: 12px 0; }

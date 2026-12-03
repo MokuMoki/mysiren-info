@@ -52,6 +52,7 @@ export function tierBadge(tier, config) {
   const el = h('span', { class: 'badge', text: tier });
   el.style.color = color === '#999999' ? '#777' : color;
   el.style.borderColor = color;
+  el.style.setProperty('--tier', color);
   return el;
 }
 
