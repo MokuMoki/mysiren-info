@@ -4,6 +4,14 @@
 // visitor's own time, date and battery, and the weather near the Cloudflare data centre that served the page.
 // See docs/GUIDE-MOCKUPS.md before adding a brand. No innerHTML: SVG goes through DOMParser.
 import { h } from './util.js';
+import { tIn, phoneLocale, intlTag } from './i18n.js';
+
+// Each phone shows the visitor's language only once it is translated from real screenshots in that language
+// (LOCALES[…].phones in js/i18n.js); otherwise the whole phone, screens and narration, stays in English.
+// t() here finds the phone from the key (ui.<skin>.*, demo.<skin>.*, ui.date.<skin>); keys several phones share
+// (ui.wea.*, ui.city.*) pass the phone as the third argument, and without one they stay in English.
+const SKIN_OF = /^(?:ui|demo)\.(?:date\.)?(ios|samsung|xiaomi|aosp)\b/;
+const t = (key, params, skin) => tIn(phoneLocale(skin || SKIN_OF.exec(key)?.[1]), key, params);
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -88,7 +96,22 @@ const header = (text) => h('div', { class: 'gm-sec', text });
 
 // 12- or 24-hour clock, as the visitor's device prefers. The 12-hour iOS status bar shows no AM/PM.
 const HOUR12 = (() => { try { return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 !== false; } catch { return true; } })();
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// Weekday and month names come from Intl in the phone's language (phoneLocale): the 'ios' tag on the iPhone, 'android'
+// on the Android phones (en-GB and en-US for English, as each phone writes them). The order of the parts comes from
+// the catalogue (ui.date.*), so a language can rearrange them.
+const dtfs = new Map();
+function dname(d, opt, skin, kind = skin === 'ios' ? 'ios' : 'android') {
+  const loc = intlTag(phoneLocale(skin), kind);
+  const k = loc + JSON.stringify(opt);
+  if (!dtfs.has(k)) dtfs.set(k, new Intl.DateTimeFormat(loc, opt));
+  return dtfs.get(k).format(d);
+}
+/** Short weekday ("Thu"), on the iPhone's and Samsung's calendar icons (both written as en-GB in English). */
+const dow = (d, skin) => dname(d, { weekday: 'short' }, skin, 'ios');
+/** The iPhone calendar widget's weekday, in capitals ("THURSDAY"). */
+const weekdayCaps = (d) => dname(d, { weekday: 'long' }, 'ios').toLocaleUpperCase(intlTag(phoneLocale('ios'), 'ios'));
+/** The phone an element is drawn on, from its gm--<skin> class. */
+const skinOf = (el) => /\bgm--(\w+)/.exec(el.closest('[class*="gm--"]')?.className || '')?.[1];
 function clockText(d = new Date()) {
   const m = String(d.getMinutes()).padStart(2, '0');
   return HOUR12 ? `${d.getHours() % 12 || 12}:${m}` : `${String(d.getHours()).padStart(2, '0')}:${m}`;
@@ -99,18 +122,18 @@ let battAsked = false;
 const liveRoots = new Set();
 let liveTimer = 0;
 
-/** Fill every [data-live] element in root: time, day, date and battery. */
-function paintLive(root) {
+/** Fill every [data-live] element in root: time, day, date and battery. skin: the phone, for a page not yet on it. */
+function paintLive(root, skin) {
   const d = new Date();
   root.querySelectorAll('[data-live]').forEach((el) => {
     const k = el.dataset.live;
     if (k === 'time') el.textContent = clockText(d);
-    else if (k === 'dow') el.textContent = DAYS[d.getDay()].slice(0, 3);
-    else if (k === 'weekday') el.textContent = DAYS[d.getDay()].toUpperCase();
+    else if (k === 'dow') el.textContent = dow(d, skinOf(el) || skin);
+    else if (k === 'weekday') el.textContent = weekdayCaps(d);
     else if (k === 'date') el.textContent = String(d.getDate());
     else if (k === 'xdate') el.textContent = xDate(d);
     else if (k === 'sdate') el.textContent = sDate(d);
-    else if (k === 'glance') el.textContent = `${DAYS[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    else if (k === 'glance') el.textContent = aDate(d);
     else if (k === 'batpct') el.textContent = batt ? `${Math.round(batt.level * 100)}%` : '';
     else if (k === 'bat') {
       const lvl = batt ? Math.round(batt.level * 100) : null;
@@ -145,23 +168,24 @@ export function startLive(root) {
 
 // Weather near the Cloudflare data centre that served the page (/cdn-cgi/trace gives its airport code), else
 // Kuala Lumpur. No browser geolocation. Weather data: Open-Meteo (no key; credited on the About page).
+// Each city's name is ui.city.<colo> in the mockup catalogue.
 const MY_COLOS = {
-  KUL: ['Kuala Lumpur', 3.139, 101.687], JHB: ['Johor Bahru', 1.493, 103.741], PEN: ['George Town', 5.414, 100.329],
-  KCH: ['Kuching', 1.553, 110.359], BKI: ['Kota Kinabalu', 5.980, 116.074],
+  KUL: [3.139, 101.687], JHB: [1.493, 103.741], PEN: [5.414, 100.329], KCH: [1.553, 110.359], BKI: [5.980, 116.074],
 };
+const cityName = (colo, skin) => t('ui.city.' + colo, null, skin);
 let weatherP = null;
 function loadWeather() {
   if (weatherP) return weatherP;
   weatherP = (async () => {
-    let place = MY_COLOS.KUL;
+    let place = 'KUL';
     try {
       // Off Cloudflare (local preview) this path returns the app page instead, so check the body, not the status.
       const t = await (await fetch('/cdn-cgi/trace', { cache: 'no-store' })).text();
       const colo = /^colo=([A-Z]{3})$/m.exec(t)?.[1];
       const loc = /^loc=([A-Z]{2})$/m.exec(t)?.[1];
-      if (loc === 'MY' && MY_COLOS[colo]) place = MY_COLOS[colo];
+      if (loc === 'MY' && MY_COLOS[colo]) place = colo;
     } catch { /* Kuala Lumpur */ }
-    const [city, lat, lon] = place;
+    const city = place; const [lat, lon] = MY_COLOS[place];
     try {
       const ctl = new AbortController();
       const to = setTimeout(() => ctl.abort(), 6000);
@@ -177,14 +201,15 @@ function loadWeather() {
 
 /** WMO weather code to the iOS wording and an icon key. */
 function wx(code, day) {
-  if (code === 0) return day ? ['Sunny', 'sun'] : ['Clear', 'moon'];
-  if (code === 1) return day ? ['Mostly Sunny', 'sun'] : ['Mostly Clear', 'moon'];
-  if (code === 2) return ['Partly Cloudy', day ? 'partsun' : 'partmoon'];
-  if (code === 45 || code === 48) return ['Foggy', 'fog'];
-  if (code >= 51 && code <= 57) return ['Drizzle', 'rain'];
-  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return [code === 65 || code === 82 ? 'Heavy Rain' : code >= 80 ? 'Showers' : 'Rain', 'rain'];
-  if (code >= 95) return ['Thunderstorms', 'storm'];
-  return ['Cloudy', 'cloud'];
+  const w = (k, ico) => [t('ui.ios.wx.' + k), ico];
+  if (code === 0) return day ? w('sunny', 'sun') : w('clear', 'moon');
+  if (code === 1) return day ? w('mostly_sunny', 'sun') : w('mostly_clear', 'moon');
+  if (code === 2) return w('partly_cloudy', day ? 'partsun' : 'partmoon');
+  if (code === 45 || code === 48) return w('foggy', 'fog');
+  if (code >= 51 && code <= 57) return w('drizzle', 'rain');
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return w(code === 65 || code === 82 ? 'heavy_rain' : code >= 80 ? 'showers' : 'rain', 'rain');
+  if (code >= 95) return w('thunderstorms', 'storm');
+  return w('cloudy', 'cloud');
 }
 const CLOUD = (c = '#fff', t = '') => `<path d="M7 19a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.8-1.2A4.6 4.6 0 0 1 17.5 19z" fill="${c}" ${t}/>`;
 const SUNG = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd60a"/>`;
@@ -213,7 +238,7 @@ function statusBar(v = {}) {
   const time = h('span', { class: 'gm-time', text: clockText(), dataset: { live: 'time' } });
   if (v.se) {
     return h('div', { class: 'gm-status gm-status--se' },
-      h('span', { class: 'gm-sb-left' }, h('span', { class: 'gm-sb-dots' }, h('i'), h('i'), h('i'), h('i')), h('span', { class: 'gm-sb-carrier', text: 'Carrier' }), WIFI()),
+      h('span', { class: 'gm-sb-left' }, h('span', { class: 'gm-sb-dots' }, h('i'), h('i'), h('i'), h('i')), h('span', { class: 'gm-sb-carrier', text: t('ui.ios.carrier') }), WIFI()),
       time,
       h('span', { class: 'gm-sb-right' }, battery(true)));
   }
@@ -245,7 +270,7 @@ function page({ title, large = false, back = true, content, search = false, cls 
     scroller.addEventListener('scroll', () => bar.classList.toggle('gm-bar--frost', scroller.scrollTop > 4));
   }
   const el = h('div', { class: 'gm-page ' + cls }, scroller, bar,
-    search ? h('div', { class: 'gm-search' }, svg(CS(10.5, 10.5, 6, 2.2, 'currentColor') + S('M15 15l5 5', 2.4).replaceAll('#fff', 'currentColor')), h('span', { text: 'Search' }),
+    search ? h('div', { class: 'gm-search' }, svg(CS(10.5, 10.5, 6, 2.2, 'currentColor') + S('M15 15l5 5', 2.4).replaceAll('#fff', 'currentColor')), h('span', { text: t('ui.ios.search') }),
       svg(S('M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6A2.5 2.5 0 0 1 12 3.5zM7 11a5 5 0 0 0 10 0M12 16v4', 1.8).replaceAll('#fff', 'currentColor'))) : null);
   el.scroller = scroller;
   return el;
@@ -281,7 +306,7 @@ const APP = {
   phone: () => { const [g, d] = lg([[0, '#74ea84'], [1, '#26b947']]); return tile(`<defs>${d}</defs><rect width="60" height="60" fill="url(#${g})"/><path transform="translate(12.5 12.5) scale(1.45)" d="M7.2 4.5l2.4 2.9-1.4 2a10.5 10.5 0 0 0 6.4 6.4l2-1.4 2.9 2.4-1.4 2.4C11.5 19.6 4.4 12.5 4.8 5.9z" fill="#fff"/>`); },
   messages: () => { const [g, d] = lg([[0, '#74ea84'], [1, '#26b947']]); return tile(`<defs>${d}</defs><rect width="60" height="60" fill="url(#${g})"/><ellipse cx="30" cy="28.5" rx="19" ry="15.5" fill="#fff"/><path d="M15.5 45.5c3.6-1.2 6-3.2 7.4-5.8l4.6 2.2c-3 2.6-7.2 3.8-12 3.6z" fill="#fff"/>`); },
   calendar: () => h('span', { class: 'gm-app gm-app--white' },
-    h('span', { class: 'gm-cal-day', dataset: { live: 'dow' }, text: DAYS[new Date().getDay()].slice(0, 3) }),
+    h('span', { class: 'gm-cal-day', dataset: { live: 'dow' }, text: dow(new Date(), 'ios') }),
     h('span', { class: 'gm-cal-num', dataset: { live: 'date' }, text: String(new Date().getDate()) })),
   clock: clockIcon,
   photos: () => tile(bgRect('#fff') + ['#f99d1c', '#fcd116', '#9fd357', '#43be6a', '#35b5e8', '#3c78ef', '#9d63d8', '#ef4f79']
@@ -312,21 +337,21 @@ const appTile = (key, label) => h('div', { class: 'gm-tile', dataset: { k: key }
 
 /** Weather widget: Kuala Lumpur until the live reading arrives (loadWeather), then the real values. */
 function weatherWidget() {
-  const city = h('span', { class: 'gm-w-cityname', text: 'Kuala Lumpur' });
+  const city = h('span', { class: 'gm-w-cityname', text: cityName('KUL', 'ios') });
   const temp = h('span', { class: 'gm-w-temp', text: '31°' });
   const icoBox = h('span', { class: 'gm-w-ico' }, svg(WX_ICON.cloud));
-  const cond = h('span', { class: 'gm-w-cond', text: 'Mostly Cloudy' });
-  const hl = h('span', { class: 'gm-w-hl', text: 'H:33° L:25°' });
+  const cond = h('span', { class: 'gm-w-cond', text: t('ui.ios.wx.mostly_cloudy') });
+  const hl = h('span', { class: 'gm-w-hl', text: t('ui.ios.wx.hi_lo', { hi: 33, lo: 25 }) });
   const w = h('div', { class: 'gm-widget gm-widget--weather' },
     h('span', { class: 'gm-w-city' }, city, svg(F('M20.5 3.5L3.5 11l7.5 1.8L12.8 20.5z'), 'gm-w-arrow')),
     temp, icoBox, cond, hl);
   loadWeather().then((r) => {
-    city.textContent = r.city;
+    city.textContent = cityName(r.city, 'ios');
     if (r.temp === undefined) return;
     const [text, key] = wx(r.code, r.day);
     temp.textContent = `${r.temp}°`;
     cond.textContent = text;
-    hl.textContent = `H:${r.hi}° L:${r.lo}°`;
+    hl.textContent = t('ui.ios.wx.hi_lo', { hi: r.hi, lo: r.lo });
     icoBox.replaceChildren(svg(WX_ICON[key]));
     w.classList.toggle('gm-widget--night', !r.day);
   });
@@ -336,17 +361,17 @@ function weatherWidget() {
 function homePage(v = {}) {
   const d = new Date();
   const cal = h('div', { class: 'gm-widget gm-widget--cal' },
-    h('span', { class: 'gm-c-day', dataset: { live: 'weekday' }, text: DAYS[d.getDay()].toUpperCase() }),
+    h('span', { class: 'gm-c-day', dataset: { live: 'weekday' }, text: weekdayCaps(d) }),
     h('span', { class: 'gm-c-num', dataset: { live: 'date' }, text: String(d.getDate()) }),
-    h('span', { class: 'gm-c-none', text: 'No events today' }));
+    h('span', { class: 'gm-c-none', text: t('ui.ios.no_events_today') }));
   const grid = [
-    ['calendar', 'Calendar'], ['clock', 'Clock'], ['photos', 'Photos'], ['camera', 'Camera'],
-    ['notes', 'Notes'], ['reminders', 'Reminders'], ['mail', 'Mail'], ['maps', 'Maps'],
-    ['wallet', 'Wallet'], ['appstore', 'App Store'], ['settings', 'Settings'], ['weather', 'Weather'],
+    ['calendar', t('ui.ios.calendar')], ['clock', t('ui.ios.clock')], ['photos', t('ui.ios.photos')], ['camera', t('ui.ios.camera')],
+    ['notes', t('ui.ios.notes')], ['reminders', t('ui.ios.reminders')], ['mail', t('ui.ios.mail')], ['maps', t('ui.ios.maps')],
+    ['wallet', t('ui.ios.wallet')], ['appstore', t('ui.ios.app_store')], ['settings', t('ui.ios.settings')], ['weather', t('ui.ios.weather')],
   ].map(([k, l]) => appTile(k, l));
   const dock = ['phone', 'safari', 'messages', 'music'].map((k) => h('div', { class: 'gm-tile', dataset: { k } }, APP[k]()));
   return h('div', { class: 'gm-page gm-home' + (v.se ? ' gm-home--se' : '') },
-    h('div', { class: 'gm-widgets' }, h('div', null, weatherWidget(), h('span', { class: 'gm-tile-label', text: 'Weather' })), h('div', null, cal, h('span', { class: 'gm-tile-label', text: 'Calendar' }))),
+    h('div', { class: 'gm-widgets' }, h('div', null, weatherWidget(), h('span', { class: 'gm-tile-label', text: t('ui.ios.weather') })), h('div', null, cal, h('span', { class: 'gm-tile-label', text: t('ui.ios.calendar') }))),
     h('div', { class: 'gm-grid' }, grid),
     // Page dots sit just above the dock.
     h('div', { class: 'gm-dots' }, h('i', { class: 'on' }), h('i'), h('i')),
@@ -356,52 +381,52 @@ function homePage(v = {}) {
 function settingsPage(v = {}) {
   if (v.se) return settingsPageSE();
   return page({
-    title: 'Settings', large: true, back: false, search: true,
+    title: t('ui.ios.settings'), large: true, back: false, search: true,
     content: [
       group([
         h('div', { class: 'gm-row gm-account' }, h('span', { class: 'gm-avatar' }, svg(C(12, 9, 4, '#fff') + F('M4 21a8 7 0 0 1 16 0z'))),
-          h('div', { class: 'gm-row-main' }, h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label gm-acc-name', text: 'Your Name' }), h('span', { class: 'gm-row-sub', text: 'Apple Account, iCloud+, and more' })), CHEV())),
+          h('div', { class: 'gm-row-main' }, h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label gm-acc-name', text: t('ui.ios.your_name') }), h('span', { class: 'gm-row-sub', text: t('ui.ios.apple_account_icloud_and_more') })), CHEV())),
       ]),
       group([
-        row({ ico: 'airplane', label: 'Airplane Mode', toggle: sw(false) }),
-        row({ ico: 'wifi', label: 'Wi-Fi', value: 'On' }),
-        row({ ico: 'bluetooth', label: 'Bluetooth', value: 'On' }),
-        row({ ico: 'cellular', label: 'Mobile Service' }),
-        row({ ico: 'hotspot', label: 'Personal Hotspot' }),
-        row({ ico: 'battery', label: 'Battery' }),
-        row({ ico: 'vpn', label: 'VPN', toggle: sw(false) }),
+        row({ ico: 'airplane', label: t('ui.ios.airplane_mode'), toggle: sw(false) }),
+        row({ ico: 'wifi', label: t('ui.ios.wi_fi'), value: t('ui.ios.on') }),
+        row({ ico: 'bluetooth', label: t('ui.ios.bluetooth'), value: t('ui.ios.on') }),
+        row({ ico: 'cellular', label: t('ui.ios.mobile_service') }),
+        row({ ico: 'hotspot', label: t('ui.ios.personal_hotspot') }),
+        row({ ico: 'battery', label: t('ui.ios.battery') }),
+        row({ ico: 'vpn', label: t('ui.ios.vpn'), toggle: sw(false) }),
       ]),
       group([
-        row({ k: 'general', ico: 'general', label: 'General' }),
-        row({ ico: 'access', label: 'Accessibility' }),
-        row({ ico: 'action', label: 'Action Button' }),
-        row({ ico: 'appearance', label: 'Appearance' }),
-        row({ ico: 'camera', label: 'Camera' }),
-        row({ ico: 'control', label: 'Control Centre' }),
-        row({ ico: 'display', label: 'Display & Brightness' }),
-        row({ ico: 'homescreen', label: 'Home Screen & App Library' }),
-        row({ ico: 'search', label: 'Search' }),
-        row({ ico: 'siri', label: 'Siri' }),
-        row({ ico: 'standby', label: 'StandBy' }),
-        row({ ico: 'wallpaper', label: 'Wallpaper' }),
+        row({ k: 'general', ico: 'general', label: t('ui.ios.general') }),
+        row({ ico: 'access', label: t('ui.ios.accessibility') }),
+        row({ ico: 'action', label: t('ui.ios.action_button') }),
+        row({ ico: 'appearance', label: t('ui.ios.appearance') }),
+        row({ ico: 'camera', label: t('ui.ios.camera') }),
+        row({ ico: 'control', label: t('ui.ios.control_centre') }),
+        row({ ico: 'display', label: t('ui.ios.display_and_brightness') }),
+        row({ ico: 'homescreen', label: t('ui.ios.home_screen_and_app_library') }),
+        row({ ico: 'search', label: t('ui.ios.search') }),
+        row({ ico: 'siri', label: t('ui.ios.siri') }),
+        row({ ico: 'standby', label: t('ui.ios.standby') }),
+        row({ ico: 'wallpaper', label: t('ui.ios.wallpaper') }),
       ]),
       group([
-        row({ k: 'notifications', ico: 'notif', label: 'Notifications' }),
-        row({ ico: 'sounds', label: 'Sounds & Haptics' }),
-        row({ ico: 'focus', label: 'Focus' }),
-        row({ ico: 'screentime', label: 'Screen Time' }),
+        row({ k: 'notifications', ico: 'notif', label: t('ui.ios.notifications') }),
+        row({ ico: 'sounds', label: t('ui.ios.sounds_and_haptics') }),
+        row({ ico: 'focus', label: t('ui.ios.focus') }),
+        row({ ico: 'screentime', label: t('ui.ios.screen_time') }),
       ]),
       group([
-        row({ ico: 'faceid', label: 'Face ID & Passcode' }),
-        row({ ico: 'sos', label: 'Emergency SOS' }),
-        row({ ico: 'privacy', label: 'Privacy & Security' }),
+        row({ ico: 'faceid', label: t('ui.ios.face_id_and_passcode') }),
+        row({ ico: 'sos', label: t('ui.ios.emergency_sos') }),
+        row({ ico: 'privacy', label: t('ui.ios.privacy_and_security') }),
       ]),
       group([
-        row({ ico: 'gamecenter', label: 'Game Center' }),
-        row({ ico: 'icloud', label: 'iCloud' }),
-        row({ ico: 'wallet', label: 'Wallet & Apple Pay' }),
+        row({ ico: 'gamecenter', label: t('ui.ios.game_center') }),
+        row({ ico: 'icloud', label: t('ui.ios.icloud') }),
+        row({ ico: 'wallet', label: t('ui.ios.wallet_and_apple_pay') }),
       ]),
-      group([row({ ico: 'apps', label: 'Apps' })]),
+      group([row({ ico: 'apps', label: t('ui.ios.apps') })]),
     ],
   });
 }
@@ -409,74 +434,74 @@ function settingsPage(v = {}) {
 /** iPhone SE (Touch ID, Home button): no Action Button or VPN row, Touch ID instead of Face ID, Malaysian (en-GB) wording. */
 function settingsPageSE() {
   return page({
-    title: 'Settings', large: true, back: false, search: true,
+    title: t('ui.ios.settings'), large: true, back: false, search: true,
     content: [
       group([
         h('div', { class: 'gm-row gm-account' }, h('span', { class: 'gm-avatar' }, svg(C(12, 9, 4, '#fff') + F('M4 21a8 7 0 0 1 16 0z'))),
-          h('div', { class: 'gm-row-main' }, h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label gm-acc-name', text: 'Your Name' }), h('span', { class: 'gm-row-sub', text: 'Apple Account, iCloud and more' })), CHEV())),
+          h('div', { class: 'gm-row-main' }, h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label gm-acc-name', text: t('ui.ios.your_name') }), h('span', { class: 'gm-row-sub', text: t('ui.ios.apple_account_icloud_and_more_2') })), CHEV())),
       ]),
       group([
-        row({ ico: 'airplane', label: 'Airplane Mode', toggle: sw(false) }),
-        row({ ico: 'wifi', label: 'Wi-Fi', value: 'On' }),
-        row({ ico: 'bluetooth', label: 'Bluetooth', value: 'On' }),
-        row({ ico: 'cellular', label: 'Mobile Service' }),
-        row({ ico: 'hotspot', label: 'Personal Hotspot', value: 'Off' }),
-        row({ ico: 'battery', label: 'Battery' }),
+        row({ ico: 'airplane', label: t('ui.ios.airplane_mode'), toggle: sw(false) }),
+        row({ ico: 'wifi', label: t('ui.ios.wi_fi'), value: t('ui.ios.on') }),
+        row({ ico: 'bluetooth', label: t('ui.ios.bluetooth'), value: t('ui.ios.on') }),
+        row({ ico: 'cellular', label: t('ui.ios.mobile_service') }),
+        row({ ico: 'hotspot', label: t('ui.ios.personal_hotspot'), value: t('ui.ios.off') }),
+        row({ ico: 'battery', label: t('ui.ios.battery') }),
       ]),
       group([
-        row({ k: 'general', ico: 'general', label: 'General' }),
-        row({ ico: 'access', label: 'Accessibility' }),
-        row({ ico: 'appearance', label: 'Appearance' }),
-        row({ ico: 'camera', label: 'Camera' }),
-        row({ ico: 'control', label: 'Control Centre' }),
-        row({ ico: 'display', label: 'Display & Brightness' }),
-        row({ ico: 'homescreen', label: 'Home Screen & App Library' }),
-        row({ ico: 'search', label: 'Search' }),
-        row({ ico: 'siri', label: 'Siri' }),
-        row({ ico: 'standby', label: 'StandBy' }),
-        row({ ico: 'wallpaper', label: 'Wallpaper' }),
+        row({ k: 'general', ico: 'general', label: t('ui.ios.general') }),
+        row({ ico: 'access', label: t('ui.ios.accessibility') }),
+        row({ ico: 'appearance', label: t('ui.ios.appearance') }),
+        row({ ico: 'camera', label: t('ui.ios.camera') }),
+        row({ ico: 'control', label: t('ui.ios.control_centre') }),
+        row({ ico: 'display', label: t('ui.ios.display_and_brightness') }),
+        row({ ico: 'homescreen', label: t('ui.ios.home_screen_and_app_library') }),
+        row({ ico: 'search', label: t('ui.ios.search') }),
+        row({ ico: 'siri', label: t('ui.ios.siri') }),
+        row({ ico: 'standby', label: t('ui.ios.standby') }),
+        row({ ico: 'wallpaper', label: t('ui.ios.wallpaper') }),
       ]),
       group([
-        row({ k: 'notifications', ico: 'notif', label: 'Notifications' }),
-        row({ ico: 'sounds', label: 'Sounds & Haptics' }),
-        row({ ico: 'focus', label: 'Focus' }),
-        row({ ico: 'screentime', label: 'Screen Time' }),
+        row({ k: 'notifications', ico: 'notif', label: t('ui.ios.notifications') }),
+        row({ ico: 'sounds', label: t('ui.ios.sounds_and_haptics') }),
+        row({ ico: 'focus', label: t('ui.ios.focus') }),
+        row({ ico: 'screentime', label: t('ui.ios.screen_time') }),
       ]),
       group([
-        row({ ico: 'touchid', label: 'Touch ID & Passcode' }),
-        row({ ico: 'sos', label: 'Emergency SOS' }),
-        row({ ico: 'privacy', label: 'Privacy & Security' }),
+        row({ ico: 'touchid', label: t('ui.ios.touch_id_and_passcode') }),
+        row({ ico: 'sos', label: t('ui.ios.emergency_sos') }),
+        row({ ico: 'privacy', label: t('ui.ios.privacy_and_security') }),
       ]),
       group([
-        row({ ico: 'gamecenter', label: 'Game Center' }),
-        row({ ico: 'icloud', label: 'iCloud' }),
-        row({ ico: 'wallet', label: 'Wallet' }),
+        row({ ico: 'gamecenter', label: t('ui.ios.game_center') }),
+        row({ ico: 'icloud', label: t('ui.ios.icloud') }),
+        row({ ico: 'wallet', label: t('ui.ios.wallet') }),
       ]),
-      group([row({ ico: 'apps', label: 'Apps' })]),
+      group([row({ ico: 'apps', label: t('ui.ios.apps') })]),
     ],
   });
 }
 
 function generalPage() {
   return page({
-    title: 'General',
+    title: t('ui.ios.general'),
     content: [
       h('div', { class: 'gm-group gm-hero' },
         h('span', { class: 'gm-ico gm-ico--big', style: 'background:linear-gradient(#a1a1a6,#6e6e73)' }, svg(GEAR())),
-        h('b', { text: 'General' }),
-        h('p', { text: 'Manage your overall setup and preferences for iPhone, such as software updates, device language, CarPlay, AirDrop, and more.' })),
+        h('b', { text: t('ui.ios.general') }),
+        h('p', { text: t('ui.ios.manage_your_overall_setup_and_preferences') })),
       group([
-        row({ ico: 'about', label: 'About' }),
-        row({ k: 'swu', ico: 'swupdate', label: 'Software Update' }),
-        row({ ico: 'storage', label: 'iPhone Storage' }),
+        row({ ico: 'about', label: t('ui.ios.about') }),
+        row({ k: 'swu', ico: 'swupdate', label: t('ui.ios.software_update') }),
+        row({ ico: 'storage', label: t('ui.ios.iphone_storage') }),
       ]),
-      group([row({ ico: 'applecare', label: 'AppleCare & Warranty' })]),
+      group([row({ ico: 'applecare', label: t('ui.ios.applecare_and_warranty') })]),
       group([
-        row({ ico: 'airdrop', label: 'AirDrop' }),
-        row({ ico: 'airplay', label: 'AirPlay & Continuity' }),
-        row({ ico: 'pip', label: 'Picture in Picture' }),
-        row({ ico: 'capture', label: 'Screen Capture' }),
-        row({ ico: 'carplay', label: 'CarPlay' }),
+        row({ ico: 'airdrop', label: t('ui.ios.airdrop') }),
+        row({ ico: 'airplay', label: t('ui.ios.airplay_and_continuity') }),
+        row({ ico: 'pip', label: t('ui.ios.picture_in_picture') }),
+        row({ ico: 'capture', label: t('ui.ios.screen_capture') }),
+        row({ ico: 'carplay', label: t('ui.ios.carplay') }),
       ]),
     ],
   });
@@ -487,15 +512,15 @@ const IOS27_ICON = new URL('../assets/guide/ios-27.png', import.meta.url).href;
 /** Software Update. mode: 'current' (up to date) or 'available' (older iOS, update offered). */
 function softwareUpdatePage(mode) {
   const settingsRows = group([
-    row({ label: 'Automatic Updates', value: 'On' }),
-    row({ label: 'Beta Updates', value: 'Off' }),
+    row({ label: t('ui.ios.automatic_updates'), value: t('ui.ios.on') }),
+    row({ label: t('ui.ios.beta_updates'), value: t('ui.ios.off') }),
   ]);
   if (mode === 'current') {
-    return page({ title: 'Software Update', content: [settingsRows, h('div', { class: 'gm-swu-ok', dataset: { k: 'version' } },
+    return page({ title: t('ui.ios.software_update'), content: [settingsRows, h('div', { class: 'gm-swu-ok', dataset: { k: 'version' } },
       h('span', { class: 'gm-swu-check' }, svg(S('M7 12.5l3.2 3.2L17 9', 2.4))),
-      h('b', { text: 'iOS is up to date' }),
+      h('b', { text: t('ui.ios.ios_is_up_to_date') }),
       h('span', { class: 'gm-swu-ver', text: 'iOS 27.2.1' }),
-      h('span', { class: 'gm-link', text: 'More Details' }))] });
+      h('span', { class: 'gm-link', text: t('ui.ios.more_details') }))] });
   }
   // As iOS 27 shows an available update: the card holds Update Now and Update Tonight. After Update Now,
   // the size line becomes the time left, with a progress bar under it (see iosDownload).
@@ -506,13 +531,13 @@ function softwareUpdatePage(mode) {
         h('b', { text: 'iOS 27.2.1' }),
         h('span', { class: 'gm-swu-size', text: '1.4 GB' }),
         h('span', { class: 'gm-prog gm-swu-bar', hidden: true }, h('i')))),
-    h('p', { text: 'This update provides important bug fixes and security updates for your iPhone.' }),
-    h('span', { class: 'gm-link', text: 'Learn more…' }),
+    h('p', { text: t('ui.ios.this_update_provides_important_bug_fixes') }),
+    h('span', { class: 'gm-link', text: t('ui.ios.learn_more') }),
     h('div', { class: 'gm-swu-actions', dataset: { k: 'actions' } },
-      h('span', { class: 'gm-pill gm-pill--blue', dataset: { k: 'update' }, text: 'Update Now' }),
-      h('span', { class: 'gm-swu-tonight', text: 'Update Tonight' })));
-  const foot = h('div', { class: 'gm-foot gm-swu-foot', text: 'If you select Update Tonight, iPhone will try to update when the device is locked and the battery has enough charge.' });
-  return page({ title: 'Software Update', content: [settingsRows, card, foot] });
+      h('span', { class: 'gm-pill gm-pill--blue', dataset: { k: 'update' }, text: t('ui.ios.update_now') }),
+      h('span', { class: 'gm-swu-tonight', text: t('ui.ios.update_tonight') })));
+  const foot = h('div', { class: 'gm-foot gm-swu-foot', text: t('ui.ios.if_you_select_update_tonight_iphone') });
+  return page({ title: t('ui.ios.software_update'), content: [settingsRows, card, foot] });
 }
 
 const APPLE_LOGO = F('M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z');
@@ -527,9 +552,9 @@ function restartPage() {
 function updateDonePage() {
   return h('div', { class: 'gm-page gm-swdone' },
     h('div', { class: 'gm-swdone-body' },
-      h('b', { text: 'Software Update Complete' }),
-      h('p', { text: 'Your iPhone has been updated to iOS 27.2.1.' })),
-    h('span', { class: 'gm-pill gm-pill--blue gm-swdone-btn', dataset: { k: 'continue' }, text: 'Continue' }));
+      h('b', { text: t('ui.ios.software_update_complete') }),
+      h('p', { text: t('ui.ios.your_iphone_has_been_updated_to') })),
+    h('span', { class: 'gm-pill gm-pill--blue gm-swdone-btn', dataset: { k: 'continue' }, text: t('ui.ios.continue') }));
 }
 
 function notificationsPage(alertsOn, v = {}) {
@@ -537,41 +562,41 @@ function notificationsPage(alertsOn, v = {}) {
     h('span', { class: 'gm-disp-phone' }, h('i', { text: '09:41' }), ...bars.map((cls) => h('b', { class: cls }))),
     h('span', { class: 'gm-disp-label', text: label }));
   const apps = [
-    ['Calendar', 'calendar', 'Immediate'], ['Clock', 'clock', 'Immediate'], ['Mail', 'mail', 'Immediate'],
-    ['Maps', 'maps', 'Off'], ['Messages', 'messages', 'Immediate'], ['Music', 'music', 'Off'],
-    ['Phone', 'phone', 'Immediate'], ['Photos', 'photos', 'Immediate'], ['Reminders', 'reminders', 'Immediate'],
-    ['Wallet', 'wallet', 'Immediate'], ['Weather', 'weather', 'Off'],
+    [t('ui.ios.calendar'), 'calendar', t('ui.ios.immediate')], [t('ui.ios.clock'), 'clock', t('ui.ios.immediate')], [t('ui.ios.mail'), 'mail', t('ui.ios.immediate')],
+    [t('ui.ios.maps'), 'maps', t('ui.ios.off')], [t('ui.ios.messages'), 'messages', t('ui.ios.immediate')], [t('ui.ios.music'), 'music', t('ui.ios.off')],
+    [t('ui.ios.phone'), 'phone', t('ui.ios.immediate')], [t('ui.ios.photos'), 'photos', t('ui.ios.immediate')], [t('ui.ios.reminders'), 'reminders', t('ui.ios.immediate')],
+    [t('ui.ios.wallet'), 'wallet', t('ui.ios.immediate')], [t('ui.ios.weather'), 'weather', t('ui.ios.off')],
   ].map(([l, k, s]) => h('div', { class: 'gm-row gm-row--app' }, h('span', { class: 'gm-app-sm' }, APP[k]()),
     h('div', { class: 'gm-row-main' }, h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: l }), h('span', { class: 'gm-row-sub', text: s })), CHEV())));
-  const gov = (label, on) => row({ label, toggle: sw(on, label) });
+  const gov = (k, label, on) => row({ label, toggle: sw(on, k) });
   return page({
-    title: 'Notifications',
+    title: t('ui.ios.notifications'),
     content: [
-      header('Display As'),
+      header(t('ui.ios.display_as')),
       // The SE draws its own Display As phones, with a Home button.
-      h('div', { class: 'gm-group gm-disp-row' + (v.se ? ' gm-disp-row--se' : '') }, mini('Count', false, ['c']), mini('Stack', true, ['s']), mini('List', false, ['l', 'l', 'l'])),
-      h('div', { class: 'gm-foot', text: 'Choose the default for how notifications appear.' }),
+      h('div', { class: 'gm-group gm-disp-row' + (v.se ? ' gm-disp-row--se' : '') }, mini(t('ui.ios.count'), false, ['c']), mini(t('ui.ios.stack'), true, ['s']), mini(t('ui.ios.list'), false, ['l', 'l', 'l'])),
+      h('div', { class: 'gm-foot', text: t('ui.ios.choose_the_default_for_how_notifications') }),
       group([
-        row({ label: 'Scheduled Summary', value: 'Off' }),
-        row({ label: 'Show Previews', value: 'Always' }),
-        row({ label: 'Screen Sharing', value: 'Notifications Off' }),
+        row({ label: t('ui.ios.scheduled_summary'), value: t('ui.ios.off') }),
+        row({ label: t('ui.ios.show_previews'), value: t('ui.ios.always') }),
+        row({ label: t('ui.ios.screen_sharing'), value: t('ui.ios.notifications_off') }),
       ]),
       // The SE has no Apple Intelligence options (Prioritise or Summarise), and no Announce Notifications row.
-      v.se ? group([row({ label: 'Suggestion Notifications', value: 'On' })]) : group([
-        row({ label: 'Announce Notifications', value: 'Off' }),
-        row({ label: 'Prioritise Notifications', value: 'On' }),
-        row({ label: 'Summarise Notifications', value: 'Off' }),
-        row({ label: 'Suggestion Notifications', value: 'On' }),
+      v.se ? group([row({ label: t('ui.ios.suggestion_notifications'), value: t('ui.ios.on') })]) : group([
+        row({ label: t('ui.ios.announce_notifications'), value: t('ui.ios.off') }),
+        row({ label: t('ui.ios.prioritise_notifications'), value: t('ui.ios.on') }),
+        row({ label: t('ui.ios.summarise_notifications'), value: t('ui.ios.off') }),
+        row({ label: t('ui.ios.suggestion_notifications'), value: t('ui.ios.on') }),
       ]),
-      header('Notification Style'),
+      header(t('ui.ios.notification_style')),
       group(apps),
-      header('Government Alerts'),
+      header(t('ui.ios.government_alerts')),
       group([
         // iOS defaults: AMBER, Emergency and Exercise on, Test off. The demo checks the three; Test Alert is optional.
-        gov('AMBER Alert', alertsOn),
-        gov('Emergency Alert', alertsOn),
-        gov('Exercise Alert', alertsOn),
-        gov('Test Alert', false),
+        gov('amber', t('ui.ios.amber_alert'), alertsOn),
+        gov('emergency', t('ui.ios.emergency_alert'), alertsOn),
+        gov('exercise', t('ui.ios.exercise_alert'), alertsOn),
+        gov('test', t('ui.ios.test_alert'), false),
       ], 'gov'),
     ],
   });
@@ -594,64 +619,64 @@ const IPHONE = {
   skin: 'ios',
   pages: null, // set below (PAGES)
   minimum: 'iOS 27.2',
-  demos: {
+  get demos() { return {
     check: {
-      title: 'Check your iOS version',
+      title: t('demo.ios.check_your_ios_version'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'general', tap: 'general', say: 'Tap General.' },
-        { page: 'general', tap: 'swu', say: 'Tap Software Update.' },
-        { page: 'swu', mark: 'version', say: 'If it says “iOS is up to date”, the number under it is your version. If it offers an update instead, your iPhone is on an older version.' },
+        { page: 'home', tap: 'settings', say: t('demo.ios.open_settings') },
+        { page: 'settings', scroll: 'general', tap: 'general', say: t('demo.ios.tap_general') },
+        { page: 'general', tap: 'swu', say: t('demo.ios.tap_software_update') },
+        { page: 'swu', mark: 'version', say: t('demo.ios.if_it_says_ios_is_up') },
       ],
       end: {
-        q: 'What does your iPhone show?',
+        q: t('demo.ios.what_does_your_iphone_show'),
         options: [
-          { label: 'iOS 27.2 or newer', go: 'alerts' },
-          { label: 'Older, or an update is offered', go: 'update', at: 3 },
+          { label: t('demo.ios.ios_27_2_or_newer'), go: 'alerts' },
+          { label: t('demo.ios.older_or_an_update_is_offered'), go: 'update', at: 3 },
         ],
       },
     },
     update: {
-      title: 'Update your iPhone',
+      title: t('demo.ios.update_your_iphone'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'general', tap: 'general', say: 'Tap General.' },
-        { page: 'general', tap: 'swu', say: 'Tap Software Update.' },
-        { page: 'swuAvail', tap: 'update', say: 'Tap Update Now. Connect to Wi-Fi and a charger first.' },
-        { page: 'swuAvail', action: 'download', ms: 7600, say: 'Wait while the update downloads. The time left counts down.' },
-        { page: 'restart', action: 'restart', ms: 5600, say: 'Your iPhone restarts by itself to install the update. Keep it charging, as this can take a while.' },
-        { page: 'done', tap: 'continue', say: 'When it says Software Update Complete, tap Continue.' },
+        { page: 'home', tap: 'settings', say: t('demo.ios.open_settings') },
+        { page: 'settings', scroll: 'general', tap: 'general', say: t('demo.ios.tap_general') },
+        { page: 'general', tap: 'swu', say: t('demo.ios.tap_software_update') },
+        { page: 'swuAvail', tap: 'update', say: t('demo.ios.tap_update_now_connect_to_wi') },
+        { page: 'swuAvail', action: 'download', ms: 7600, say: t('demo.ios.wait_while_the_update_downloads_the') },
+        { page: 'restart', action: 'restart', ms: 5600, say: t('demo.ios.your_iphone_restarts_by_itself_to') },
+        { page: 'done', tap: 'continue', say: t('demo.ios.when_it_says_software_update_complete') },
       ],
       end: {
-        q: 'Your iPhone is up to date. Now check Emergency Alerts.',
-        note: 'No update offered and still below iOS 27.2? Your iPhone may be too old: MySiren alerts need an iPhone 11 or newer.',
-        options: [{ label: 'Next: check Emergency Alerts', go: 'alerts' }],
+        q: t('demo.ios.your_iphone_is_up_to_date'),
+        note: t('demo.ios.no_update_offered_and_still_below'),
+        options: [{ label: t('demo.ios.next_check_emergency_alerts'), go: 'alerts' }],
       },
     },
     alerts: {
-      title: 'Check Emergency Alerts',
+      title: t('demo.ios.check_emergency_alerts'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'notifications', tap: 'notifications', say: 'Scroll down and tap Notifications.' },
-        { page: 'notif', scroll: 'Test Alert', mark: 'gov', say: 'Scroll to the bottom, to Government Alerts.' },
-        { page: 'notif', scroll: 'Test Alert', action: 'switches', check: ['AMBER Alert', 'Emergency Alert', 'Exercise Alert'], optional: 'Test Alert', say: 'Check that AMBER, Emergency and Exercise Alert are on. They are on by default; turn on any that is off. Test Alert is optional.' },
+        { page: 'home', tap: 'settings', say: t('demo.ios.open_settings') },
+        { page: 'settings', scroll: 'notifications', tap: 'notifications', say: t('demo.ios.scroll_down_and_tap_notifications') },
+        { page: 'notif', scroll: 'test', mark: 'gov', say: t('demo.ios.scroll_to_the_bottom_to_government') },
+        { page: 'notif', scroll: 'test', action: 'switches', check: ['amber', 'emergency', 'exercise'], optional: 'test', say: t('demo.ios.check_that_amber_emergency_and_exercise') },
       ],
       end: {
-        q: 'You’re set.',
-        note: 'Keep these alerts on. Your phone should then receive any MySiren alert that the relevant agency sends to the area you’re in.',
-        link: { href: '#/history', text: 'View past alerts' },
+        q: t('demo.ios.youre_set'),
+        note: t('demo.ios.keep_these_alerts_on_your_phone'),
+        link: { href: '#/history', text: t('demo.ios.view_past_alerts') },
         options: [],
         // Troubleshooting under the end. An item is text, or [text, { label, go }] where go opens that demo.
         help: {
-          q: 'Don’t see Government Alerts?',
+          q: t('demo.ios.dont_see_government_alerts'),
           items: [
-            ['Check that your iPhone is on iOS 27.2 or later.', { label: 'Check iOS version', go: 'check' }],
-            'Make sure your iPhone has a SIM card (or eSIM) and is connected to a mobile network. Government Alerts only appears once it has connected to one.',
+            [t('demo.ios.check_that_your_iphone_is_on'), { label: t('demo.ios.check_ios_version'), go: 'check' }],
+            t('demo.ios.make_sure_your_iphone_has_a'),
           ],
         },
       },
     },
-  },
+  }; },
 };
 /* ------------------------------------------------------------------ Xiaomi / Redmi / POCO: HyperOS 3 */
 // Drawn from screenshots of a Xiaomi phone on HyperOS 3 (Android 16, Malaysia, December 2026), and of the update
@@ -716,7 +741,7 @@ function xPage({ title, back = true, large = true, solidAt = 44, content, cls = 
 }
 
 /** The home screen's date, as HyperOS writes it: "Thursday, Dec 3". */
-const xDate = (d) => `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+const xDate = (d) => t('ui.date.xiaomi', { weekday: dname(d, { weekday: 'long' }, 'xiaomi'), month: dname(d, { month: 'short' }, 'xiaomi'), day: d.getDate() });
 
 function xHome() {
   const d = new Date();
@@ -748,10 +773,10 @@ function xHome() {
       glyph('M12 4a2.5 2.5 0 0 1 2.5 2.5v4.5a2.5 2.5 0 0 1-5 0V6.5A2.5 2.5 0 0 1 12 4zM7 11a5 5 0 0 0 10 0M12 16v3.5'),
       glyph('M4.5 8.5v-2a2 2 0 0 1 2-2h2M15.5 4.5h2a2 2 0 0 1 2 2v2M19.5 15.5v2a2 2 0 0 1-2 2h-2M8.5 19.5h-2a2 2 0 0 1-2-2v-2M12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z')),
     h('div', { class: 'gm-xgrid' },
-      folder('f1', 'Tools', ['#4285f4', '#ea4335', '#fbbc05', '#34a853', '#ff9500', '#5ac8fa', '#af52de', '#ff2d55', '#8e8e93']),
-      folder('f2', 'System apps', ['#3a7ff6', '#fff', '#ffb020', '#2fbf4f', '#ffcc00', '#ff3b30', '#e5e5ea', '#1c1c1e', '#1c1c1e']),
-      app('gallery', 'Gallery', gallery),
-      app('settings', 'Settings', settings)),
+      folder('f1', t('ui.xiaomi.tools'), ['#4285f4', '#ea4335', '#fbbc05', '#34a853', '#ff9500', '#5ac8fa', '#af52de', '#ff2d55', '#8e8e93']),
+      folder('f2', t('ui.xiaomi.system_apps'), ['#3a7ff6', '#fff', '#ffb020', '#2fbf4f', '#ffcc00', '#ff3b30', '#e5e5ea', '#1c1c1e', '#1c1c1e']),
+      app('gallery', t('ui.xiaomi.gallery'), gallery),
+      app('settings', t('ui.xiaomi.settings'), settings)),
     h('div', { class: 'gm-xchev' }, glyph('M7 14l5-4.5 5 4.5', 1.8)),
     h('div', { class: 'gm-xdock' }, app('phone', null, phoneApp), app('msg', null, msg), app('browser', null, browser), app('cam', null, cam)));
 }
@@ -759,46 +784,46 @@ function xHome() {
 function xSettings() {
   const W = 'var(--x-ico-w)'; // white icon tiles, which turn grey in dark mode
   return xPage({
-    title: 'Settings', back: false,
+    title: t('ui.xiaomi.settings'), back: false,
     content: [
-      h('div', { class: 'gm-xsearchbox' }, svg(CS(10.5, 10.5, 6, 1.8, 'currentColor') + S('M15 15l5 5', 1.8).replaceAll('#fff', 'currentColor')), h('span', { text: 'Search settings' })),
+      h('div', { class: 'gm-xsearchbox' }, svg(CS(10.5, 10.5, 6, 1.8, 'currentColor') + S('M15 15l5 5', 1.8).replaceAll('#fff', 'currentColor')), h('span', { text: t('ui.xiaomi.search_settings') })),
       xGroup([
-        xRow({ k: 'about', ico: 'phone', bg: '#8d97a5', label: 'About phone' }),
-        xRow({ ico: 'updater', bg: '#2b7df5', label: 'System apps updater' }),
+        xRow({ k: 'about', ico: 'phone', bg: '#8d97a5', label: t('ui.xiaomi.about_phone') }),
+        xRow({ ico: 'updater', bg: '#2b7df5', label: t('ui.xiaomi.system_apps_updater') }),
       ]),
       xGroup([
-        xRow({ ico: 'wifi', bg: '#2b7df5', label: 'Wi‑Fi' }),
-        xRow({ ico: 'bluetooth', bg: '#2b7df5', label: 'Bluetooth', value: 'Off' }),
-        xRow({ ico: 'mobile', bg: '#2fbf4f', label: 'Mobile networks' }),
-        xRow({ ico: 'inter', bg: W, label: 'Interconnectivity' }),
-        xRow({ ico: 'vpn', bg: '#2b7df5', label: 'VPN' }),
-        xRow({ ico: 'hotspot', bg: '#8d97a5', label: 'More connectivity options' }),
+        xRow({ ico: 'wifi', bg: '#2b7df5', label: t('ui.xiaomi.wi_fi') }),
+        xRow({ ico: 'bluetooth', bg: '#2b7df5', label: t('ui.xiaomi.bluetooth'), value: t('ui.xiaomi.off') }),
+        xRow({ ico: 'mobile', bg: '#2fbf4f', label: t('ui.xiaomi.mobile_networks') }),
+        xRow({ ico: 'inter', bg: W, label: t('ui.xiaomi.interconnectivity') }),
+        xRow({ ico: 'vpn', bg: '#2b7df5', label: t('ui.xiaomi.vpn') }),
+        xRow({ ico: 'hotspot', bg: '#8d97a5', label: t('ui.xiaomi.more_connectivity_options') }),
       ]),
-      xGroup([xRow({ ico: 'hyperai', bg: W, label: 'Xiaomi HyperAI' })]),
+      xGroup([xRow({ ico: 'hyperai', bg: W, label: t('ui.xiaomi.xiaomi_hyperai') })]),
       xGroup([
-        xRow({ ico: 'lock', bg: '#2fbf4f', label: 'Lock screen' }),
-        xRow({ ico: 'notifx', bg: '#f5453d', label: 'Notifications & status bar' }),
-        xRow({ ico: 'home', bg: '#2b7df5', label: 'Home screen' }),
-        xRow({ ico: 'display', bg: '#ffb020', label: 'Display & brightness' }),
-        xRow({ ico: 'sounds', bg: '#f5453d', label: 'Sound & vibration' }),
-        xRow({ ico: 'brush', bg: '#7b6cf6', label: 'Personalization' }),
-      ]),
-      xGroup([
-        xRow({ ico: 'finger', bg: '#2fbf4f', label: 'Fingerprints, face data, and screen lock' }),
-        xRow({ k: 'safety', ico: 'safety', bg: '#f5453d', label: 'Safety & emergency' }),
-        xRow({ ico: 'shield', bg: '#2fbf4f', label: 'Security & privacy' }),
-        xRow({ ico: 'appsx', bg: '#2b7df5', label: 'Apps' }),
-        xRow({ ico: 'batteryx', bg: '#2fbf4f', label: 'Battery' }),
+        xRow({ ico: 'lock', bg: '#2fbf4f', label: t('ui.xiaomi.lock_screen') }),
+        xRow({ ico: 'notifx', bg: '#f5453d', label: t('ui.xiaomi.notifications_and_status_bar') }),
+        xRow({ ico: 'home', bg: '#2b7df5', label: t('ui.xiaomi.home_screen') }),
+        xRow({ ico: 'display', bg: '#ffb020', label: t('ui.xiaomi.display_and_brightness') }),
+        xRow({ ico: 'sounds', bg: '#f5453d', label: t('ui.xiaomi.sound_and_vibration') }),
+        xRow({ ico: 'brush', bg: '#7b6cf6', label: t('ui.xiaomi.personalization') }),
       ]),
       xGroup([
-        xRow({ ico: 'wellbeing', bg: '#ffb020', label: 'Digital Wellbeing & parental controls' }),
-        xRow({ ico: 'account', bg: '#ff6a1a', label: 'Xiaomi Account' }),
-        xRow({ ico: 'access', bg: '#2b7df5', label: 'Accessibility' }),
-        xRow({ ico: 'more', bg: '#8d97a5', label: 'Additional settings' }),
+        xRow({ ico: 'finger', bg: '#2fbf4f', label: t('ui.xiaomi.fingerprints_face_data_and_screen_lock') }),
+        xRow({ k: 'safety', ico: 'safety', bg: '#f5453d', label: t('ui.xiaomi.safety_and_emergency') }),
+        xRow({ ico: 'shield', bg: '#2fbf4f', label: t('ui.xiaomi.security_and_privacy') }),
+        xRow({ ico: 'appsx', bg: '#2b7df5', label: t('ui.xiaomi.apps') }),
+        xRow({ ico: 'batteryx', bg: '#2fbf4f', label: t('ui.xiaomi.battery') }),
       ]),
       xGroup([
-        xRow({ ico: 'location', bg: '#2b7df5', label: 'Location' }),
-        xRow({ ico: 'feedback', bg: '#2b7df5', label: 'Feedback' }),
+        xRow({ ico: 'wellbeing', bg: '#ffb020', label: t('ui.xiaomi.digital_wellbeing_and_parental_controls') }),
+        xRow({ ico: 'account', bg: '#ff6a1a', label: t('ui.xiaomi.xiaomi_account') }),
+        xRow({ ico: 'access', bg: '#2b7df5', label: t('ui.xiaomi.accessibility') }),
+        xRow({ ico: 'more', bg: '#8d97a5', label: t('ui.xiaomi.additional_settings') }),
+      ]),
+      xGroup([
+        xRow({ ico: 'location', bg: '#2b7df5', label: t('ui.xiaomi.location') }),
+        xRow({ ico: 'feedback', bg: '#2b7df5', label: t('ui.xiaomi.feedback') }),
       ]),
     ],
   });
@@ -807,18 +832,18 @@ function xSettings() {
 // About phone: a made-up device name and storage, no phone number, IMEI or addresses (docs/GUIDE-MOCKUPS.md §2).
 function xAbout() {
   return xPage({
-    title: 'About phone', large: false, solidAt: 100, cls: 'gm-xabout',
+    title: t('ui.xiaomi.about_phone'), large: false, solidAt: 100, cls: 'gm-xabout',
     content: [
       h('div', { class: 'gm-xhero' },
         h('div', { class: 'gm-xmark', dataset: { k: 'hyperos' } },
           h('span', { class: 'gm-xword gm-xword--hero', text: 'Xiaomi HyperOS' }),
           h('span', { class: 'gm-xver', text: '3.0.305.0' }))),
-      xGroup([xRow({ label: 'Device name', value: 'Xiaomi phone' }), xRow({ label: 'Storage', value: '98.4GB/256GB' })]),
-      xGroup([xRow({ label: 'OS version', value: '3.0.305.0.WOAMIXM.C11', chev: false })]),
-      xGroup([xRow({ label: 'Android version', value: '16 BP2A.250605.031.A3', chev: false })], 'androidv'),
-      xGroup([xRow({ label: 'Android security update', value: '2026-10-01', chev: false })]),
-      xGroup(['Detailed info and specs', 'Back up and restore', 'Support', 'Repair mode', 'Factory reset'].map((label) => xRow({ label }))),
-      xGroup([xRow({ label: 'Certification' })]),
+      xGroup([xRow({ label: t('ui.xiaomi.device_name'), value: t('ui.xiaomi.xiaomi_phone') }), xRow({ label: t('ui.xiaomi.storage'), value: '98.4GB/256GB' })]),
+      xGroup([xRow({ label: t('ui.xiaomi.os_version'), value: '3.0.305.0.WOAMIXM.C11', chev: false })]),
+      xGroup([xRow({ label: t('ui.xiaomi.android_version'), value: '16 BP2A.250605.031.A3', chev: false })], 'androidv'),
+      xGroup([xRow({ label: t('ui.xiaomi.android_security_update'), value: '2026-10-01', chev: false })]),
+      xGroup([t('ui.xiaomi.detailed_info_and_specs'), t('ui.xiaomi.back_up_and_restore'), t('ui.xiaomi.support'), t('ui.xiaomi.repair_mode'), t('ui.xiaomi.factory_reset')].map((label) => xRow({ label }))),
+      xGroup([xRow({ label: t('ui.xiaomi.certification') })]),
     ],
   });
 }
@@ -832,17 +857,17 @@ function xUpdate(v, step = {}) {
     svg(CS(300, 30, 146, 1.4, 'rgba(255,255,255,.2)') + CS(196, 134, 25, 1.8, 'rgba(255,255,255,.28)'), 'gm-xcard-deco', '0 0 240 330'),
     h('span', { class: 'gm-xcard-word', text: 'Xiaomi HyperOS' }),
     h('span', { class: 'gm-xcard-ver', text: '3.0.306.0.WOAMIXM 1.2 GB' }),
-    h('b', { class: 'gm-xcard-apps', text: 'Updated apps' }),
+    h('b', { class: 'gm-xcard-apps', text: t('ui.xiaomi.updated_apps') }),
     h('span', { class: 'gm-xcard-icons' },
       h('i', { style: 'background:linear-gradient(#4fd88e,#22b46a)' }, svg(F('M7.5 5h7l3 3v11h-10z') + F('M14.5 5v3h3z', '#bff0d4'))),
       h('i', { style: 'background:linear-gradient(#ffb347,#ff7a2f)' }, svg([0, 72, 144, 216, 288].map((a) => `<ellipse cx="12" cy="8" rx="2.4" ry="4" fill="#fff" opacity=".92" transform="rotate(${a} 12 12)"/>`).join('')))),
-    h('span', { class: 'gm-xcard-more' }, 'Learn what’s new', XCHEV()));
+    h('span', { class: 'gm-xcard-more' }, t('ui.xiaomi.learn_whats_new'), XCHEV()));
   const fill = h('i');
-  const label = h('span', { text: 'Downloading 0%' });
-  const dl = h('span', { class: 'gm-xbtn', dataset: { k: 'dl' }, text: 'Download update' });
+  const label = h('span', { text: t('ui.xiaomi.downloading_pct', { pct: 0 }) });
+  const dl = h('span', { class: 'gm-xbtn', dataset: { k: 'dl' }, text: t('ui.xiaomi.download_update') });
   const prog = h('span', { class: 'gm-xbtn gm-xbtn--prog', hidden: true }, fill, label);
-  const rs = h('span', { class: 'gm-xbtn', dataset: { k: 'restart' }, text: 'Restart now', hidden: true });
-  const scroller = h('div', { class: 'gm-scroll' }, h('h2', { class: 'gm-xupd-title', text: 'An update is available' }), card, h('div', { class: 'gm-bottom-space' }));
+  const rs = h('span', { class: 'gm-xbtn', dataset: { k: 'restart' }, text: t('ui.xiaomi.restart_now'), hidden: true });
+  const scroller = h('div', { class: 'gm-scroll' }, h('h2', { class: 'gm-xupd-title', text: t('ui.xiaomi.an_update_is_available') }), card, h('div', { class: 'gm-bottom-space' }));
   const el = h('div', { class: 'gm-page gm-xpage gm-xupd' }, scroller, h('div', { class: 'gm-xbar' }, xBack(), XDOTS()), dl, prog, rs);
   el.scroller = scroller;
   el.parts = { card, fill, label, dl, prog, rs };
@@ -868,14 +893,14 @@ function xDone() {
         h('span', { class: 'gm-xword gm-xword--cur' }, 'Xiaomi Hyper', h('em', { text: 'OS' })),
         h('span', { class: 'gm-xver', text: '3.0.306.0.WOAMIXM.C11' }))),
     h('div', { class: 'gm-xnotes' },
-      h('b', { text: 'System' }),
-      h('p', { text: 'Updated the security patch. Increased system security.' }),
-      h('span', { class: 'gm-xatt', text: 'Attention' }),
-      h('p', { text: '• System updates won’t delete any of your data, but it’s a good idea to back it up before updating, just in case.' }),
-      h('p', { text: '• The software update package will be deleted once the update is complete and won’t occupy storage space on your device.' })),
+      h('b', { text: t('ui.xiaomi.system') }),
+      h('p', { text: t('ui.xiaomi.updated_the_security_patch_increased_system') }),
+      h('span', { class: 'gm-xatt', text: t('ui.xiaomi.attention') }),
+      h('p', { text: t('ui.xiaomi.system_updates_wont_delete_any_of') }),
+      h('p', { text: t('ui.xiaomi.the_software_update_package_will_be') })),
     h('div', { class: 'gm-bottom-space' }));
   const el = h('div', { class: 'gm-page gm-xpage gm-xupd gm-xupd--done' }, scroller, h('div', { class: 'gm-xbar' }, xBack(), XDOTS()),
-    h('span', { class: 'gm-xbtn gm-xbtn--grey', text: 'Xiaomi Community' }));
+    h('span', { class: 'gm-xbtn gm-xbtn--grey', text: t('ui.xiaomi.xiaomi_community') }));
   el.scroller = scroller;
   return el;
 }
@@ -883,18 +908,18 @@ function xDone() {
 function xSafety() {
   const card = (label, sub, k) => xGroup([xRow({ label, sub })], k);
   return xPage({
-    title: 'Safety & emergency',
+    title: t('ui.xiaomi.safety_and_emergency'),
     content: [
-      h('span', { class: 'gm-xchip' }, h('i', null, svg(F('M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z', '#e8453c'))), 'Open Personal Safety'),
-      card('Medical information', 'Name, blood type and more'),
-      card('Emergency contacts', 'Add contacts'),
-      card('Emergency SOS', 'On'),
-      card('Emergency Location Service', 'On'),
-      card('Crisis Alerts'),
-      card('Earthquake alerts', 'On'),
-      card('Unknown tracker alerts'),
-      card('Silence notifications while driving', 'Off'),
-      card('Wireless emergency alerts', null, 'wea'),
+      h('span', { class: 'gm-xchip' }, h('i', null, svg(F('M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z', '#e8453c'))), t('ui.xiaomi.open_personal_safety')),
+      card(t('ui.xiaomi.medical_information'), t('ui.xiaomi.name_blood_type_and_more')),
+      card(t('ui.xiaomi.emergency_contacts'), t('ui.xiaomi.add_contacts')),
+      card(t('ui.xiaomi.emergency_sos'), t('ui.xiaomi.on')),
+      card(t('ui.xiaomi.emergency_location_service'), t('ui.xiaomi.on')),
+      card(t('ui.xiaomi.crisis_alerts')),
+      card(t('ui.xiaomi.earthquake_alerts'), t('ui.xiaomi.on')),
+      card(t('ui.xiaomi.unknown_tracker_alerts')),
+      card(t('ui.xiaomi.silence_notifications_while_driving'), t('ui.xiaomi.off')),
+      card(t('ui.xiaomi.wireless_emergency_alerts'), null, 'wea'),
     ],
   });
 }
@@ -905,107 +930,109 @@ function xSafety() {
  * samsung: the same module as Samsung draws it (supplied Galaxy screens): a subtitle under Allow alerts, the rows in
  * cards (gm-mcard), and Speak alert message at the end. The player and overlays only need .gm-msw and the data-k keys.
  */
-function weaContent({ samsung = false } = {}) {
+function weaContent(skin) {
+  const samsung = skin === 'samsung';
+  const T = (key) => t(key, null, skin); // shared by three phones: each in its own language
   const msw = (key, on) => h('span', { class: 'gm-msw' + (on ? ' gm-on' : ''), dataset: { k: key } });
   const text = (label, sub) => h('div', null, h('span', { class: 'gm-mrow-label', text: label }), sub ? h('span', { class: 'gm-mrow-sub', text: sub }) : null);
-  const r = (label, sub, on = true) => h('div', { class: 'gm-mrow' }, text(label, sub), msw(label, on));
+  const r = (k, label, sub, on = true) => h('div', { class: 'gm-mrow' }, text(label, sub), msw(k, on));
   const link = (label, sub) => h('div', { class: 'gm-mrow gm-mrow--link' }, text(label, sub));
   const types = h('div', { dataset: { k: 'types' } },
-    r('Severe Alert', 'Severe threats to life and property'),
-    r('Amber Alert', 'Missing person alerts'),
-    r('Active Shooter Alert', 'Active shooter threats'),
-    r('Test Alert', 'Receive carrier tests and monthly tests from the safety alert system', false),
-    r('Exercise Alert', 'Receive notifications on exercises conducted'),
-    r('Informational - All Clear Alert', 'Receive all clear alert notifications'));
+    r('severe', T('ui.wea.severe_alert'), T('ui.wea.severe_threats_to_life_and_property')),
+    r('amber', T('ui.wea.amber_alert'), T('ui.wea.missing_person_alerts')),
+    r('shooter', T('ui.wea.active_shooter_alert'), T('ui.wea.active_shooter_threats')),
+    r('test', T('ui.wea.test_alert'), T('ui.wea.receive_carrier_tests_and_monthly_tests'), false),
+    r('exercise', T('ui.wea.exercise_alert'), T('ui.wea.receive_notifications_on_exercises_conducted')),
+    r('allclear', T('ui.wea.informational_all_clear_alert'), T('ui.wea.receive_all_clear_alert_notifications')));
   const prefs = [
-    r('Vibration', null),
-    link('Alert reminder', 'Never'),
-    r('Always alert at full volume', 'Ignore Do Not Disturb & other volume settings. When turned off, the most critical alerts may still sound at full volume.', false),
+    r('vibration', T('ui.wea.vibration'), null),
+    link(T('ui.wea.alert_reminder'), T('ui.wea.never')),
+    r('fullvol', T('ui.wea.always_alert_at_full_volume'), T('ui.wea.ignore_do_not_disturb_and_other'), false),
   ];
   if (samsung) {
     return [
-      h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, text('Allow alerts', 'Receive wireless emergency alert notifications'), msw('allow', true)),
-      h('div', { class: 'gm-mhead', text: 'Alerts' }),
-      h('div', { class: 'gm-mcard' }, types, link('Emergency alert history')),
-      h('div', { class: 'gm-mhead', text: 'Alert preferences' }),
-      h('div', { class: 'gm-mcard' }, ...prefs, r('Speak alert message', 'Use text-to-speech to speak wireless emergency alert messages', false)),
+      h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, text(T('ui.wea.allow_alerts'), T('ui.wea.receive_wireless_emergency_alert_notifications')), msw('allow', true)),
+      h('div', { class: 'gm-mhead', text: T('ui.wea.alerts') }),
+      h('div', { class: 'gm-mcard' }, types, link(T('ui.wea.emergency_alert_history'))),
+      h('div', { class: 'gm-mhead', text: T('ui.wea.alert_preferences') }),
+      h('div', { class: 'gm-mcard' }, ...prefs, r('speak', T('ui.wea.speak_alert_message'), T('ui.wea.use_text_to_speech_to_speak'), false)),
     ];
   }
   return [
-    h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, h('span', { text: 'Allow alerts' }), msw('allow', true)),
-    h('div', { class: 'gm-mhead', text: 'Alerts' }),
+    h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, h('span', { text: T('ui.wea.allow_alerts') }), msw('allow', true)),
+    h('div', { class: 'gm-mhead', text: T('ui.wea.alerts') }),
     types,
-    link('Emergency alert history'),
-    h('div', { class: 'gm-mhead', text: 'Alert preferences' }),
+    link(T('ui.wea.emergency_alert_history')),
+    h('div', { class: 'gm-mhead', text: T('ui.wea.alert_preferences') }),
     ...prefs,
   ];
 }
 
 function xWea() {
-  return aPage({ title: 'Wireless emergency alerts', cls: 'gm-awea gm-xwea', content: weaContent() });
+  return aPage({ title: t('ui.xiaomi.wireless_emergency_alerts'), cls: 'gm-awea gm-xwea', content: weaContent('xiaomi') });
 }
 
 const XIAOMI = {
   skin: 'xiaomi',
   pages: { home: xHome, settings: xSettings, about: xAbout, updater: xUpdate, restart: xRestart, done: xDone, safety: xSafety, wea: xWea },
-  demos: {
+  get demos() { return {
     check: {
-      title: 'Check your Android version',
+      title: t('demo.xiaomi.check_your_android_version'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', tap: 'about', say: 'Tap About phone, at the top.' },
-        { page: 'about', scroll: 'androidv', mark: 'androidv', say: 'Android version shows your version. Only the first number counts, e.g. 16. OS version is the HyperOS version, not the Android one.' },
+        { page: 'home', tap: 'settings', say: t('demo.xiaomi.open_settings') },
+        { page: 'settings', tap: 'about', say: t('demo.xiaomi.tap_about_phone_at_the_top') },
+        { page: 'about', scroll: 'androidv', mark: 'androidv', say: t('demo.xiaomi.android_version_shows_your_version_only') },
       ],
       end: {
-        q: 'What does Android version show?',
+        q: t('demo.xiaomi.what_does_android_version_show'),
         options: [
-          { label: '12 or higher', go: 'alerts' },
-          { label: '11 or lower', go: 'update', at: 2 },
+          { label: t('demo.xiaomi.12_or_higher'), go: 'alerts' },
+          { label: t('demo.xiaomi.11_or_lower'), go: 'update', at: 2 },
         ],
       },
     },
     update: {
-      title: 'Update your phone',
+      title: t('demo.xiaomi.update_your_phone'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', tap: 'about', say: 'Tap About phone, at the top.' },
-        { page: 'about', tap: 'hyperos', say: 'Tap the Xiaomi HyperOS banner. Your phone checks for updates.' },
-        { page: 'updater', tap: 'dl', say: 'If an update is available, tap Download update. Connect to Wi‑Fi and a charger first.' },
-        { page: 'updater', action: 'download', ms: 7600, say: 'Wait while the update downloads and installs. You can keep using your phone.' },
-        { page: 'updater', state: 'ready', tap: 'restart', say: 'Tap Restart now to finish.' },
-        { page: 'restart', action: 'restart', ms: 3800, say: 'Your phone restarts. This can take a few minutes.' },
-        { page: 'done', mark: 'uptodate', say: 'Tap the Xiaomi HyperOS banner again. It shows the new version, and no update is offered.' },
+        { page: 'home', tap: 'settings', say: t('demo.xiaomi.open_settings') },
+        { page: 'settings', tap: 'about', say: t('demo.xiaomi.tap_about_phone_at_the_top') },
+        { page: 'about', tap: 'hyperos', say: t('demo.xiaomi.tap_the_xiaomi_hyperos_banner_your') },
+        { page: 'updater', tap: 'dl', say: t('demo.xiaomi.if_an_update_is_available_tap') },
+        { page: 'updater', action: 'download', ms: 7600, say: t('demo.xiaomi.wait_while_the_update_downloads_and') },
+        { page: 'updater', state: 'ready', tap: 'restart', say: t('demo.xiaomi.tap_restart_now_to_finish') },
+        { page: 'restart', action: 'restart', ms: 3800, say: t('demo.xiaomi.your_phone_restarts_this_can_take') },
+        { page: 'done', mark: 'uptodate', say: t('demo.xiaomi.tap_the_xiaomi_hyperos_banner_again') },
       ],
       end: {
-        q: 'Your phone is up to date. Now check Wireless emergency alerts.',
-        note: 'No update offered and still below Android 12? Your phone may be too old to receive MySiren alerts.',
-        options: [{ label: 'Next: check Wireless emergency alerts', go: 'alerts' }],
+        q: t('demo.xiaomi.your_phone_is_up_to_date'),
+        note: t('demo.xiaomi.no_update_offered_and_still_below'),
+        options: [{ label: t('demo.xiaomi.next_check_wireless_emergency_alerts'), go: 'alerts' }],
       },
     },
     alerts: {
-      title: 'Check Wireless emergency alerts',
+      title: t('demo.xiaomi.check_wireless_emergency_alerts'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'safety', tap: 'safety', say: 'Scroll down and tap Safety & emergency.' },
-        { page: 'safety', scroll: 'wea', tap: 'wea', say: 'Scroll to the bottom and tap Wireless emergency alerts.' },
-        { page: 'wea', mark: 'allow', say: 'Make sure Allow alerts is on.' },
-        { page: 'wea', scroll: 'types', action: 'switches', check: ['Severe Alert', 'Amber Alert', 'Active Shooter Alert', 'Exercise Alert', 'Informational - All Clear Alert'], optional: 'Test Alert', say: 'Check that every alert type is on. They are on by default; turn on any that is off. Test Alert is optional.' },
+        { page: 'home', tap: 'settings', say: t('demo.xiaomi.open_settings') },
+        { page: 'settings', scroll: 'safety', tap: 'safety', say: t('demo.xiaomi.scroll_down_and_tap_safety_and') },
+        { page: 'safety', scroll: 'wea', tap: 'wea', say: t('demo.xiaomi.scroll_to_the_bottom_and_tap') },
+        { page: 'wea', mark: 'allow', say: t('demo.xiaomi.make_sure_allow_alerts_is_on') },
+        { page: 'wea', scroll: 'types', action: 'switches', check: ['severe', 'amber', 'shooter', 'exercise', 'allclear'], optional: 'test', say: t('demo.xiaomi.check_that_every_alert_type_is') },
       ],
       end: {
-        q: 'You’re set.',
-        note: 'Keep these alerts on. Your phone should then receive any MySiren alert that the relevant agency sends to the area you’re in.',
-        link: { href: '#/history', text: 'View past alerts' },
+        q: t('demo.xiaomi.youre_set'),
+        note: t('demo.xiaomi.keep_these_alerts_on_your_phone'),
+        link: { href: '#/history', text: t('demo.xiaomi.view_past_alerts') },
         options: [],
         help: {
-          q: 'Don’t see Wireless emergency alerts?',
+          q: t('demo.xiaomi.dont_see_wireless_emergency_alerts'),
           items: [
-            'Search Settings for “emergency alerts”.',
-            ['Check that your phone is on Android 12 or later.', { label: 'Check Android version', go: 'check' }],
+            t('demo.xiaomi.search_settings_for_emergency_alerts'),
+            [t('demo.xiaomi.check_that_your_phone_is_on'), { label: t('demo.xiaomi.check_android_version'), go: 'check' }],
           ],
         },
       },
     },
-  },
+  }; },
 };
 
 /* ------------------------------------------------------------------ Samsung Galaxy: One UI 9 */
@@ -1047,9 +1074,8 @@ const S_GLYPH = {
 const sIcon = (k, bg) => h('span', { class: 'gm-ico gm-sico', style: `background:${bg}` }, svg(S_GLYPH[k] || X_GLYPH[k] || ICONS[k][0]));
 const SDOTS = () => svg(C(12, 5.5, 1.8, 'currentColor') + C(12, 12, 1.8, 'currentColor') + C(12, 18.5, 1.8, 'currentColor'), 'gm-sdots');
 const sChevron = () => svg(S('M14.5 4.5L7.5 12l7 7.5', 1.5).replaceAll('#fff', 'currentColor'), 'gm-sback');
-const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** The home screen's date, as One UI writes it: "Thu, December 3". */
-const sDate = (d) => `${DAYS[d.getDay()].slice(0, 3)}, ${MONTHS_FULL[d.getMonth()]} ${d.getDate()}`;
+const sDate = (d) => t('ui.date.samsung', { weekday: dname(d, { weekday: 'short' }, 'samsung'), month: dname(d, { month: 'long' }, 'samsung'), day: d.getDate() });
 
 function sRow({ k, ico, bg, label, sub }) {
   return h('div', { class: 'gm-row gm-srow' + (ico ? '' : ' gm-row--plain'), dataset: k ? { k } : undefined },
@@ -1073,10 +1099,10 @@ function sPage({ title, content, cls = '' }) {
 function sHome() {
   const d = new Date();
   const temp = h('b', { text: '31°' });
-  const place = h('span', { text: 'Kuala Lumpur' });
+  const place = h('span', { text: cityName('KUL', 'samsung') });
   const wxIco = h('span', { class: 'gm-swx-ico' }, svg(WX_ICON.partsun));
   loadWeather().then((r) => {
-    place.textContent = r.city;
+    place.textContent = cityName(r.city, 'samsung');
     if (r.temp === undefined) return;
     temp.textContent = `${r.temp}°`;
     wxIco.replaceChildren(svg(WX_ICON[wx(r.code, r.day)[1]]));
@@ -1086,21 +1112,21 @@ function sHome() {
   const g = (markup) => svg(markup, 'gm-app-g');
   const hr = ((d.getHours() % 12) + d.getMinutes() / 60) * 30; const mn = d.getMinutes() * 6;
   const clock = g(CS(12, 12, 8.6, 1.2, '#c7c9cf') + `<g transform="rotate(${mn} 12 12)">${S('M12 12V5.5', 1.6).replaceAll('#fff', '#1c1c1e')}</g><g transform="rotate(${hr} 12 12)">${S('M12 12V8', 1.6).replaceAll('#fff', '#7b5cf0')}</g>` + C(12, 12, 1.1, '#1c1c1e'));
-  const cal = h('span', { class: 'gm-app gm-sapp gm-scal' }, h('i', { dataset: { live: 'dow' }, text: DAYS[d.getDay()].slice(0, 3) }), h('b', { dataset: { live: 'date' }, text: String(d.getDate()) }));
+  const cal = h('span', { class: 'gm-app gm-sapp gm-scal' }, h('i', { dataset: { live: 'dow' }, text: dow(d, 'samsung') }), h('b', { dataset: { live: 'date' }, text: String(d.getDate()) }));
   const petals = g(['#ff9500', '#ffcc00', '#34c759', '#5ac8fa', '#0a84ff', '#af52de', '#ff2d55', '#ff3b30'].map((c, n) => `<ellipse cx="12" cy="7.5" rx="2.8" ry="4.6" fill="${c}" opacity=".9" transform="rotate(${n * 45} 12 12)"/>`).join(''));
   const glyph = (d2, w = 1.9) => svg(S(d2, w).replaceAll('#fff', 'currentColor'));
   return h('div', { class: 'gm-page gm-home gm-shome' },
     h('div', { class: 'gm-swx' }, wxIco, h('div', null, temp, h('span', { class: 'gm-swx-place' }, glyph('M12 20s-5.5-5.6-5.5-9.8a5.5 5.5 0 0 1 11 0C17.5 14.4 12 20 12 20zM12 8.4a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z', 1.6), place))),
     h('div', { class: 'gm-sclock' }, h('b', { dataset: { live: 'time' }, text: clockText(d) }), h('span', { dataset: { live: 'sdate' }, text: sDate(d) })),
     h('div', { class: 'gm-sgrid' },
-      app('clock', 'Clock', sq(clock)),
-      app('calendar', 'Calendar', cal),
-      app('weather', 'Weather', sq(g(WX_ICON.partsun), 'gm-sapp--wx')),
-      app('gallery', 'Gallery', sq(petals)),
-      app('settings', 'Settings', sq(g(GEAR('#b9bdc6')), 'gm-sapp--set')),
-      app('contacts', 'Contacts', sq(g(C(12, 9, 3.4, '#f08a24') + F('M5.5 19c1-3.4 3.6-5.2 6.5-5.2s5.5 1.8 6.5 5.2z', '#f08a24')))),
-      app('files', 'My Files', sq(g(F('M3.5 7.2a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2H19a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z', '#f5b43c')))),
-      app('calc', 'Calculator', sq(g(S('M8 5v6M5 8h6M13.5 8h5.5M5.5 15l4 4M9.5 15l-4 4M13.5 15.5h5.5M13.5 18.5h5.5', 1.8).replaceAll('#fff', '#2fae5a'))))),
+      app('clock', t('ui.samsung.clock'), sq(clock)),
+      app('calendar', t('ui.samsung.calendar'), cal),
+      app('weather', t('ui.samsung.weather'), sq(g(WX_ICON.partsun), 'gm-sapp--wx')),
+      app('gallery', t('ui.samsung.gallery'), sq(petals)),
+      app('settings', t('ui.samsung.settings'), sq(g(GEAR('#b9bdc6')), 'gm-sapp--set')),
+      app('contacts', t('ui.samsung.contacts'), sq(g(C(12, 9, 3.4, '#f08a24') + F('M5.5 19c1-3.4 3.6-5.2 6.5-5.2s5.5 1.8 6.5 5.2z', '#f08a24')))),
+      app('files', t('ui.samsung.my_files'), sq(g(F('M3.5 7.2a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2H19a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z', '#f5b43c')))),
+      app('calc', t('ui.samsung.calculator'), sq(g(S('M8 5v6M5 8h6M13.5 8h5.5M5.5 15l4 4M9.5 15l-4 4M13.5 15.5h5.5M13.5 18.5h5.5', 1.8).replaceAll('#fff', '#2fae5a'))))),
     h('div', { class: 'gm-ssearch' },
       glyph('M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM15 15l4.5 4.5', 2.1), h('span'),
       glyph('M12 4a2.5 2.5 0 0 1 2.5 2.5v4.5a2.5 2.5 0 0 1-5 0V6.5A2.5 2.5 0 0 1 12 4zM7 11a5 5 0 0 0 10 0M12 16v3.5'),
@@ -1114,55 +1140,55 @@ function sHome() {
 
 function sSettings() {
   const scroller = h('div', { class: 'gm-scroll' },
-    h('h2', { class: 'gm-slarge', text: 'Settings' }),
-    h('div', { class: 'gm-sgroup gm-sacct' }, h('div', null, h('b', { text: 'Your name' }), h('span', { text: 'Samsung account' })), h('i')),
-    sGroup([sRow({ ico: 'warranty', bg: '#5dbb46', label: 'Warranty and care' })]),
+    h('h2', { class: 'gm-slarge', text: t('ui.samsung.settings') }),
+    h('div', { class: 'gm-sgroup gm-sacct' }, h('div', null, h('b', { text: t('ui.samsung.your_name') }), h('span', { text: t('ui.samsung.samsung_account') })), h('i')),
+    sGroup([sRow({ ico: 'warranty', bg: '#5dbb46', label: t('ui.samsung.warranty_and_care') })]),
     sGroup([
-      sRow({ ico: 'wifi', bg: '#3e82f6', label: 'Connections' }),
-      sRow({ ico: 'devices', bg: '#3e82f6', label: 'Connected devices' }),
+      sRow({ ico: 'wifi', bg: '#3e82f6', label: t('ui.samsung.connections') }),
+      sRow({ ico: 'devices', bg: '#3e82f6', label: t('ui.samsung.connected_devices') }),
     ]),
     sGroup([
-      sRow({ ico: 'ai', bg: 'linear-gradient(135deg,#7b5cf5,#3e82f6)', label: 'Galaxy AI' }),
-      sRow({ ico: 'modes', bg: '#8a5cf5', label: 'Modes and Routines' }),
-      sRow({ ico: 'sound', bg: '#8a68f0', label: 'Sounds and vibration' }),
-      sRow({ ico: 'bell', bg: '#ef6122', label: 'Notifications' }),
+      sRow({ ico: 'ai', bg: 'linear-gradient(135deg,#7b5cf5,#3e82f6)', label: t('ui.samsung.galaxy_ai') }),
+      sRow({ ico: 'modes', bg: '#8a5cf5', label: t('ui.samsung.modes_and_routines') }),
+      sRow({ ico: 'sound', bg: '#8a68f0', label: t('ui.samsung.sounds_and_vibration') }),
+      sRow({ ico: 'bell', bg: '#ef6122', label: t('ui.samsung.notifications') }),
     ]),
     sGroup([
-      sRow({ ico: 'display', bg: '#9fd23c', label: 'Display' }),
-      sRow({ ico: 'bat', bg: '#4dbb47', label: 'Battery' }),
+      sRow({ ico: 'display', bg: '#9fd23c', label: t('ui.samsung.display') }),
+      sRow({ ico: 'bat', bg: '#4dbb47', label: t('ui.samsung.battery') }),
     ]),
     sGroup([
-      sRow({ ico: 'picture', bg: '#ec5a86', label: 'Wallpaper and style' }),
-      sRow({ ico: 'themes', bg: '#ec5a86', label: 'Themes' }),
-      sRow({ ico: 'home', bg: '#3e82f6', label: 'Home screen' }),
-      sRow({ ico: 'lock', bg: '#3e7cf6', label: 'Lock screen and AOD' }),
+      sRow({ ico: 'picture', bg: '#ec5a86', label: t('ui.samsung.wallpaper_and_style') }),
+      sRow({ ico: 'themes', bg: '#ec5a86', label: t('ui.samsung.themes') }),
+      sRow({ ico: 'home', bg: '#3e82f6', label: t('ui.samsung.home_screen') }),
+      sRow({ ico: 'lock', bg: '#3e7cf6', label: t('ui.samsung.lock_screen_and_aod') }),
     ]),
     sGroup([
-      sRow({ ico: 'shield', bg: '#7b5cf0', label: 'Security and privacy' }),
-      sRow({ ico: 'location', bg: '#8a5cf5', label: 'Location' }),
-      sRow({ k: 'safety', ico: 'siren', bg: '#e0393b', label: 'Safety and emergency' }),
+      sRow({ ico: 'shield', bg: '#7b5cf0', label: t('ui.samsung.security_and_privacy') }),
+      sRow({ ico: 'location', bg: '#8a5cf5', label: t('ui.samsung.location') }),
+      sRow({ k: 'safety', ico: 'siren', bg: '#e0393b', label: t('ui.samsung.safety_and_emergency') }),
     ]),
-    sGroup([sRow({ ico: 'sync', bg: '#3e82f6', label: 'Accounts and backup' })]),
-    sGroup([sRow({ ico: 'advanced', bg: '#f5b43c', label: 'Advanced features' })]),
+    sGroup([sRow({ ico: 'sync', bg: '#3e82f6', label: t('ui.samsung.accounts_and_backup') })]),
+    sGroup([sRow({ ico: 'advanced', bg: '#f5b43c', label: t('ui.samsung.advanced_features') })]),
     sGroup([
-      sRow({ ico: 'wellbeing', bg: '#4dbb47', label: 'Digital Wellbeing' }),
-      sRow({ ico: 'parental', bg: '#3e82f6', label: 'Parental controls' }),
-      sRow({ ico: 'care', bg: '#6c6fb7', label: 'Device care' }),
-      sRow({ ico: 'apps', bg: '#3e82f6', label: 'Apps' }),
-    ]),
-    sGroup([
-      sRow({ ico: 'sliders', bg: '#6c6fb7', label: 'General management' }),
-      sRow({ ico: 'access', bg: '#4dbb47', label: 'Accessibility' }),
+      sRow({ ico: 'wellbeing', bg: '#4dbb47', label: t('ui.samsung.digital_wellbeing') }),
+      sRow({ ico: 'parental', bg: '#3e82f6', label: t('ui.samsung.parental_controls') }),
+      sRow({ ico: 'care', bg: '#6c6fb7', label: t('ui.samsung.device_care') }),
+      sRow({ ico: 'apps', bg: '#3e82f6', label: t('ui.samsung.apps') }),
     ]),
     sGroup([
-      sRow({ k: 'swup', ico: 'update', bg: '#3e82f6', label: 'Software update' }),
-      sRow({ ico: 'guide', bg: '#f5b43c', label: 'User guide' }),
-      sRow({ ico: 'info', bg: '#6c6fb7', label: 'About phone' }),
+      sRow({ ico: 'sliders', bg: '#6c6fb7', label: t('ui.samsung.general_management') }),
+      sRow({ ico: 'access', bg: '#4dbb47', label: t('ui.samsung.accessibility') }),
+    ]),
+    sGroup([
+      sRow({ k: 'swup', ico: 'update', bg: '#3e82f6', label: t('ui.samsung.software_update') }),
+      sRow({ ico: 'guide', bg: '#f5b43c', label: t('ui.samsung.user_guide') }),
+      sRow({ ico: 'info', bg: '#6c6fb7', label: t('ui.samsung.about_phone') }),
     ]),
     h('div', { class: 'gm-sbottom-space' }));
   const glyph = (d, w = 1.9) => svg(S(d, w).replaceAll('#fff', 'currentColor'));
   const el = h('div', { class: 'gm-page gm-spage gm-sset' }, scroller,
-    h('div', { class: 'gm-ssearchpill' }, glyph('M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM15 15l4.5 4.5', 1.6), h('span', { text: 'Search' }),
+    h('div', { class: 'gm-ssearchpill' }, glyph('M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM15 15l4.5 4.5', 1.6), h('span', { text: t('ui.samsung.search') }),
       glyph('M12 4a2.5 2.5 0 0 1 2.5 2.5v4.5a2.5 2.5 0 0 1-5 0V6.5A2.5 2.5 0 0 1 12 4zM7 11a5 5 0 0 0 10 0M12 16v3.5', 2)));
   el.scroller = scroller;
   return el;
@@ -1174,17 +1200,17 @@ function sSettings() {
  * date.", no button). Each state is drawn in full, so Back and jumps land on it.
  */
 function sSwupd(v, step = {}) {
-  const sub = h('span', { class: 'gm-ssub', text: 'Your software is up to date.', hidden: true });
-  const check = h('span', { class: 'gm-sbtn', dataset: { k: 'check' }, text: 'Check for updates' });
+  const sub = h('span', { class: 'gm-ssub', text: t('ui.samsung.your_software_is_up_to_date'), hidden: true });
+  const check = h('span', { class: 'gm-sbtn', dataset: { k: 'check' }, text: t('ui.samsung.check_for_updates') });
   const menu = h('div', { class: 'gm-smenu', hidden: true },
-    h('span', { dataset: { k: 'info' }, text: 'Software information' }), h('span', { text: 'Auto download' }), h('span', { text: 'Last update' }));
+    h('span', { dataset: { k: 'info' }, text: t('ui.samsung.software_information') }), h('span', { text: t('ui.samsung.auto_download') }), h('span', { text: t('ui.samsung.last_update') }));
   const sheet = h('div', { class: 'gm-ssheet-wrap', hidden: true },
     h('div', { class: 'gm-ssheet' },
-      h('b', { text: 'Software information' }),
+      h('b', { text: t('ui.samsung.software_information') }),
       h('ul', null,
-        h('li', null, h('span', { dataset: { k: 'androidv' }, text: '• Android version: 17' })),
-        h('li', { text: '• Security patch level: November 5, 2026' })),
-      h('span', { class: 'gm-ssheet-ok', text: 'OK' })));
+        h('li', null, h('span', { dataset: { k: 'androidv' }, text: t('ui.samsung.android_version_17') })),
+        h('li', { text: t('ui.samsung.security_patch_level_november_5_2026') })),
+      h('span', { class: 'gm-ssheet-ok', text: t('ui.samsung.ok') })));
   const el = h('div', { class: 'gm-page gm-spage gm-sswu' },
     h('div', { class: 'gm-sglow' }),
     h('div', { class: 'gm-sswu-top' }, sChevron(), h('span', { class: 'gm-sdots-btn', dataset: { k: 'more' } }, SDOTS())),
@@ -1206,34 +1232,34 @@ function sSwupd(v, step = {}) {
  * install", the caution notes, Schedule install and Install now. The download action (samsungDownload) fills the bar.
  */
 function sUpdate(v, step = {}) {
-  const li = (t) => h('li', { text: `• ${t}` });
-  const title = h('h2', { text: 'Downloading update...' });
-  const sub = h('p', { class: 'gm-supd-sub', text: 'Your phone will restart after the update is installed.', hidden: true });
+  const li = (s) => h('li', { text: `• ${s}` });
+  const title = h('h2', { text: t('ui.samsung.downloading_update') });
+  const sub = h('p', { class: 'gm-supd-sub', text: t('ui.samsung.your_phone_will_restart_after_the'), hidden: true });
   const caution = h('div', { class: 'gm-supd-caution', dataset: { k: 'caution' }, hidden: true },
-    h('h3', null, svg(S('M12 4.5l8.5 15h-17z', 1.6).replaceAll('#fff', 'currentColor') + S('M12 10v4.5', 1.6).replaceAll('#fff', 'currentColor') + C(12, 17, .9, 'currentColor')), 'Caution'),
+    h('h3', null, svg(S('M12 4.5l8.5 15h-17z', 1.6).replaceAll('#fff', 'currentColor') + S('M12 10v4.5', 1.6).replaceAll('#fff', 'currentColor') + C(12, 17, .9, 'currentColor')), t('ui.samsung.caution')),
     h('ul', null,
-      li('You won\'t be able to use your phone during the update, even for emergency calls.'),
-      li('Some settings may change after the update.'),
-      li('This update shouldn\'t affect your personal data, but it\'s always a good idea to back up your data just in case.')));
+      li(t('ui.samsung.you_wont_be_able_to_use')),
+      li(t('ui.samsung.some_settings_may_change_after_the')),
+      li(t('ui.samsung.this_update_shouldnt_affect_your_personal'))));
   const hero = h('div', { class: 'gm-shero' }, h('i'));
   const scroller = h('div', { class: 'gm-scroll' }, hero,
     h('div', { class: 'gm-supd-body' }, title, sub,
-      h('p', null, '• Security', h('br'), 'The device is protected with improved security.'),
-      h('p', null, 'These changes may vary depending on the model, country, or network operator of the customer environment.', h('br'),
-        'To get the best from your device, please keep your device up to date and regularly check for software updates.'),
-      h('p', null, 'Learn more at:', h('br'), h('u', { text: 'https://doc.samsungmobile.com' })),
+      h('p', null, t('ui.samsung.security'), h('br'), t('ui.samsung.the_device_is_protected_with_improved')),
+      h('p', null, t('ui.samsung.these_changes_may_vary_depending_on'), h('br'),
+        t('ui.samsung.to_get_the_best_from_your')),
+      h('p', null, t('ui.samsung.learn_more_at'), h('br'), h('u', { text: 'https://doc.samsungmobile.com' })),
       h('hr'),
-      h('h3', { text: 'Update information' }),
-      h('ul', null, li('One UI version: 9.0'), li('Android version: 17'), li('Size: 735.95 MB'), li('Security patch level: November 5, 2026')),
+      h('h3', { text: t('ui.samsung.update_information') }),
+      h('ul', null, li(t('ui.samsung.one_ui_version_9_0')), li(t('ui.samsung.android_version_17_2')), li(t('ui.samsung.size_735_95_mb')), li(t('ui.samsung.security_patch_level_november_5_2026_2'))),
       caution),
     h('div', { class: 'gm-supd-space' }));
   const fill = h('i');
-  const left = h('span', { text: 'Time left: 00:00:16' });
-  const pct = h('span', { text: '0%' });
+  const left = h('span', { text: t('ui.samsung.time_left', { time: '00:00:16' }) });
+  const pct = h('span', { text: t('ui.samsung.pct', { pct: 0 }) });
   const dlPanel = h('div', { class: 'gm-supd-foot' }, h('span', { class: 'gm-sprog' }, fill), h('div', { class: 'gm-sprog-row' }, left, pct),
-    h('span', { class: 'gm-sbtn gm-sbtn--grey', text: 'Pause' }));
+    h('span', { class: 'gm-sbtn gm-sbtn--grey', text: t('ui.samsung.pause') }));
   const readyPanel = h('div', { class: 'gm-supd-foot gm-supd-foot--ready', hidden: true },
-    h('span', { class: 'gm-sbtn gm-sbtn--grey', text: 'Schedule install' }), h('span', { class: 'gm-sbtn', dataset: { k: 'install' }, text: 'Install now' }));
+    h('span', { class: 'gm-sbtn gm-sbtn--grey', text: t('ui.samsung.schedule_install') }), h('span', { class: 'gm-sbtn', dataset: { k: 'install' }, text: t('ui.samsung.install_now') }));
   const top = h('div', { class: 'gm-supd-top' });
   const el = h('div', { class: 'gm-page gm-spage gm-supd' }, scroller, top,
     h('span', { class: 'gm-shero-btn' }, sChevron()), h('span', { class: 'gm-shero-btn gm-shero-btn--r' }, SDOTS()),
@@ -1248,7 +1274,7 @@ function sUpdate(v, step = {}) {
   el.parts = { title, fill, left, pct };
   el.setState = (s) => {
     const ready = s === 'ready';
-    title.textContent = ready ? 'Update ready to install' : 'Downloading update...';
+    title.textContent = ready ? t('ui.samsung.update_ready_to_install') : t('ui.samsung.downloading_update');
     sub.hidden = !ready; caution.hidden = !ready;
     hero.classList.toggle('gm-shero--short', ready);
     dlPanel.hidden = ready; readyPanel.hidden = !ready;
@@ -1264,17 +1290,17 @@ function sRestart() {
 
 function sSafety() {
   return sPage({
-    title: 'Safety and emergency',
+    title: t('ui.samsung.safety_and_emergency'),
     content: [
-      sGroup([sRow({ label: 'Medical info' }), sRow({ label: 'Emergency contacts' })]),
-      sGroup([sRow({ label: 'Emergency SOS' }), sRow({ label: 'Emergency sharing' })]),
+      sGroup([sRow({ label: t('ui.samsung.medical_info') }), sRow({ label: t('ui.samsung.emergency_contacts') })]),
+      sGroup([sRow({ label: t('ui.samsung.emergency_sos') }), sRow({ label: t('ui.samsung.emergency_sharing') })]),
       sGroup([
-        sRow({ label: 'Silence notifications while driving' }),
-        sRow({ label: 'Emergency Location Service' }),
-        sRow({ k: 'wea', label: 'Wireless emergency alerts' }),
-        sRow({ label: 'Crisis Alerts' }),
-        sRow({ label: 'Earthquake alerts' }),
-        sRow({ label: 'Unknown tracker alerts' }),
+        sRow({ label: t('ui.samsung.silence_notifications_while_driving') }),
+        sRow({ label: t('ui.samsung.emergency_location_service') }),
+        sRow({ k: 'wea', label: t('ui.samsung.wireless_emergency_alerts') }),
+        sRow({ label: t('ui.samsung.crisis_alerts') }),
+        sRow({ label: t('ui.samsung.earthquake_alerts') }),
+        sRow({ label: t('ui.samsung.unknown_tracker_alerts') }),
       ]),
     ],
   });
@@ -1282,9 +1308,9 @@ function sSafety() {
 
 /** Wireless emergency alerts as Samsung shows Google's module: the title stays in the bar beside a round back button. */
 function sWea() {
-  const scroller = h('div', { class: 'gm-scroll' }, h('div', { class: 'gm-sbar-space' }), weaContent({ samsung: true }), h('div', { class: 'gm-bottom-space' }));
+  const scroller = h('div', { class: 'gm-scroll' }, h('div', { class: 'gm-sbar-space' }), weaContent('samsung'), h('div', { class: 'gm-bottom-space' }));
   const el = h('div', { class: 'gm-page gm-apage gm-awea gm-swea' }, scroller,
-    h('div', { class: 'gm-sweabar' }, aBack(), h('span', { class: 'gm-bar-title', text: 'Wireless emergency alerts' })));
+    h('div', { class: 'gm-sweabar' }, aBack(), h('span', { class: 'gm-bar-title', text: t('ui.samsung.wireless_emergency_alerts') })));
   el.scroller = scroller;
   return el;
 }
@@ -1292,65 +1318,65 @@ function sWea() {
 const SAMSUNG = {
   skin: 'samsung',
   pages: { home: sHome, settings: sSettings, swupd: sSwupd, upd: sUpdate, restart: sRestart, done: (v) => sSwupd(v, { state: 'done' }), safety: sSafety, wea: sWea },
-  demos: {
+  get demos() { return {
     check: {
-      title: 'Check your Android version',
+      title: t('demo.samsung.check_your_android_version'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'swup', tap: 'swup', say: 'Scroll down and tap Software update.' },
-        { page: 'swupd', tap: 'more', say: 'The big number is your One UI version, not Android. Tap ⋮ at the top right.' },
-        { page: 'swupd', state: 'menu', tap: 'info', say: 'Tap Software information.' },
-        { page: 'swupd', state: 'info', mark: 'androidv', say: 'Android version shows your version, e.g. 17. Only the first number counts.' },
+        { page: 'home', tap: 'settings', say: t('demo.samsung.open_settings') },
+        { page: 'settings', scroll: 'swup', tap: 'swup', say: t('demo.samsung.scroll_down_and_tap_software_update') },
+        { page: 'swupd', tap: 'more', say: t('demo.samsung.the_big_number_is_your_one') },
+        { page: 'swupd', state: 'menu', tap: 'info', say: t('demo.samsung.tap_software_information') },
+        { page: 'swupd', state: 'info', mark: 'androidv', say: t('demo.samsung.android_version_shows_your_version_e') },
       ],
       end: {
-        q: 'What does Android version show?',
+        q: t('demo.samsung.what_does_android_version_show'),
         options: [
-          { label: '12 or higher', go: 'alerts' },
-          { label: '11 or lower', go: 'update', at: 2 },
+          { label: t('demo.samsung.12_or_higher'), go: 'alerts' },
+          { label: t('demo.samsung.11_or_lower'), go: 'update', at: 2 },
         ],
       },
     },
     update: {
-      title: 'Update your phone',
+      title: t('demo.samsung.update_your_phone'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'swup', tap: 'swup', say: 'Scroll down and tap Software update.' },
-        { page: 'swupd', tap: 'check', say: 'Tap Check for updates. Connect to Wi‑Fi and a charger first.' },
-        { page: 'upd', action: 'download', ms: 4800, say: 'If an update is found, it starts downloading. On some phones, tap Download now first. You can keep using your phone while it downloads.' },
-        { page: 'upd', state: 'ready', scroll: 'caution', tap: 'install', say: 'When it says Update ready to install, read the Caution notes, then tap Install now.' },
-        { page: 'restart', action: 'restart', ms: 3800, say: 'Your phone restarts and installs the update. You can’t use it until it finishes, even for emergency calls. This can take a while.' },
-        { page: 'done', mark: 'uptodate', say: 'Open Software update and tap Check for updates again. It should say Your software is up to date.' },
+        { page: 'home', tap: 'settings', say: t('demo.samsung.open_settings') },
+        { page: 'settings', scroll: 'swup', tap: 'swup', say: t('demo.samsung.scroll_down_and_tap_software_update') },
+        { page: 'swupd', tap: 'check', say: t('demo.samsung.tap_check_for_updates_connect_to') },
+        { page: 'upd', action: 'download', ms: 4800, say: t('demo.samsung.if_an_update_is_found_it') },
+        { page: 'upd', state: 'ready', scroll: 'caution', tap: 'install', say: t('demo.samsung.when_it_says_update_ready_to') },
+        { page: 'restart', action: 'restart', ms: 3800, say: t('demo.samsung.your_phone_restarts_and_installs_the') },
+        { page: 'done', mark: 'uptodate', say: t('demo.samsung.open_software_update_and_tap_check') },
       ],
       end: {
-        q: 'Your phone is up to date. Now check Wireless emergency alerts.',
-        note: 'No update offered and still below Android 12? Your phone may be too old to receive MySiren alerts.',
-        options: [{ label: 'Next: check Wireless emergency alerts', go: 'alerts' }],
+        q: t('demo.samsung.your_phone_is_up_to_date'),
+        note: t('demo.samsung.no_update_offered_and_still_below'),
+        options: [{ label: t('demo.samsung.next_check_wireless_emergency_alerts'), go: 'alerts' }],
       },
     },
     alerts: {
-      title: 'Check Wireless emergency alerts',
+      title: t('demo.samsung.check_wireless_emergency_alerts'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'safety', tap: 'safety', say: 'Scroll down and tap Safety and emergency.' },
-        { page: 'safety', tap: 'wea', say: 'Tap Wireless emergency alerts.' },
-        { page: 'wea', mark: 'allow', say: 'Make sure Allow alerts is on.' },
-        { page: 'wea', scroll: 'types', action: 'switches', check: ['Severe Alert', 'Amber Alert', 'Active Shooter Alert', 'Exercise Alert', 'Informational - All Clear Alert'], optional: 'Test Alert', say: 'Check that every alert type is on. They are on by default; turn on any that is off. Test Alert is optional.' },
+        { page: 'home', tap: 'settings', say: t('demo.samsung.open_settings') },
+        { page: 'settings', scroll: 'safety', tap: 'safety', say: t('demo.samsung.scroll_down_and_tap_safety_and') },
+        { page: 'safety', tap: 'wea', say: t('demo.samsung.tap_wireless_emergency_alerts') },
+        { page: 'wea', mark: 'allow', say: t('demo.samsung.make_sure_allow_alerts_is_on') },
+        { page: 'wea', scroll: 'types', action: 'switches', check: ['severe', 'amber', 'shooter', 'exercise', 'allclear'], optional: 'test', say: t('demo.samsung.check_that_every_alert_type_is') },
       ],
       end: {
-        q: 'You’re set.',
-        note: 'Keep these alerts on. Your phone should then receive any MySiren alert that the relevant agency sends to the area you’re in.',
-        link: { href: '#/history', text: 'View past alerts' },
+        q: t('demo.samsung.youre_set'),
+        note: t('demo.samsung.keep_these_alerts_on_your_phone'),
+        link: { href: '#/history', text: t('demo.samsung.view_past_alerts') },
         options: [],
         help: {
-          q: 'Don’t see Wireless emergency alerts?',
+          q: t('demo.samsung.dont_see_wireless_emergency_alerts'),
           items: [
-            'Search Settings for “emergency alerts”.',
-            ['Check that your phone is on Android 12 or later.', { label: 'Check Android version', go: 'check' }],
+            t('demo.samsung.search_settings_for_emergency_alerts'),
+            [t('demo.samsung.check_that_your_phone_is_on'), { label: t('demo.samsung.check_android_version'), go: 'check' }],
           ],
         },
       },
     },
-  },
+  }; },
 };
 
 /* ------------------------------------------------------------------ Other Android: stock Android 16 (AOSP), Material 3 */
@@ -1358,7 +1384,10 @@ const SAMSUNG = {
 // stock Android's (English, UK); phone makers rename and move them. AOSP has no update screen of its own (each maker
 // supplies one), so System update is a generic design. Follows the site's light or dark theme, like the iPhone.
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** The At a Glance date, as stock Android writes it: "Thu, 3 Dec". */
+function aDate(d) {
+  return t('ui.date.aosp', { weekday: dname(d, { weekday: 'short' }, 'aosp'), day: d.getDate(), month: dname(d, { month: 'short' }, 'aosp') });
+}
 // Glyphs drawn in currentColor, so one icon serves light and dark.
 const G = (d, w = 1.8) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const GF = (d) => `<path d="${d}" fill="currentColor"/>`;
@@ -1436,17 +1465,17 @@ function aHome() {
   const cal = h('span', { class: 'gm-acal' }, h('i'), h('b', { dataset: { live: 'date' }, text: String(d.getDate()) }));
   return h('div', { class: 'gm-page gm-home gm-ahome' },
     h('div', { class: 'gm-glance' },
-      h('span', { class: 'gm-glance-date', dataset: { live: 'glance' }, text: `${DAYS[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS[d.getMonth()]}` }),
+      h('span', { class: 'gm-glance-date', dataset: { live: 'glance' }, text: aDate(d) }),
       h('span', { class: 'gm-glance-wx' }, wxIco, temp)),
     h('div', { class: 'gm-agrid' },
-      aApp('clock', 'Clock', 'grey', aClockGlyph()),
-      aApp('calendar', 'Calendar', 'blue', cal),
-      aApp('gallery', 'Gallery', 'teal', svg(G('M4.5 5.5h15v13h-15z') + G('M4.5 16l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5') + GD(15.5, 9, 1.4))),
-      aApp('files', 'Files', 'yellow', svg(G('M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z'))),
-      aApp('contacts', 'Contacts', 'orange', svg(GC(12, 9, 3.4) + G('M5.5 19c1-3.2 3.6-5 6.5-5s5.5 1.8 6.5 5'))),
-      aApp('calc', 'Calculator', 'purple', svg(G('M8 5v6M5 8h6M13.5 8h5.5M5.5 15.5l4 4M9.5 15.5l-4 4M13.5 15.5h5.5M13.5 19h5.5'))),
-      aApp('recorder', 'Recorder', 'red', svg(GD(12, 12, 4) + GC(12, 12, 7.5))),
-      aApp('settings', 'Settings', 'grey', svg(GEAR('currentColor')))),
+      aApp('clock', t('ui.aosp.clock'), 'grey', aClockGlyph()),
+      aApp('calendar', t('ui.aosp.calendar'), 'blue', cal),
+      aApp('gallery', t('ui.aosp.gallery'), 'teal', svg(G('M4.5 5.5h15v13h-15z') + G('M4.5 16l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5') + GD(15.5, 9, 1.4))),
+      aApp('files', t('ui.aosp.files'), 'yellow', svg(G('M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z'))),
+      aApp('contacts', t('ui.aosp.contacts'), 'orange', svg(GC(12, 9, 3.4) + G('M5.5 19c1-3.2 3.6-5 6.5-5s5.5 1.8 6.5 5'))),
+      aApp('calc', t('ui.aosp.calculator'), 'purple', svg(G('M8 5v6M5 8h6M13.5 8h5.5M5.5 15.5l4 4M9.5 15.5l-4 4M13.5 15.5h5.5M13.5 19h5.5'))),
+      aApp('recorder', t('ui.aosp.recorder'), 'red', svg(GD(12, 12, 4) + GC(12, 12, 7.5))),
+      aApp('settings', t('ui.aosp.settings'), 'grey', svg(GEAR('currentColor')))),
     h('div', { class: 'gm-adock' },
       aApp('phone', null, 'green', svg(G('M7.2 4.5l2.4 2.9-1.4 2a10.5 10.5 0 0 0 6.4 6.4l2-1.4 2.9 2.4-1.4 2.4C11.5 19.6 4.4 12.5 4.8 5.9z'))),
       aApp('msg', null, 'blue', svg(G('M5 5.5h14a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9l-4 3.5V6.5a1 1 0 0 1 1-1z'))),
@@ -1457,33 +1486,33 @@ function aHome() {
 
 function aSettings() {
   return aPage({
-    title: 'Settings', back: false, cls: 'gm-aset',
+    title: t('ui.aosp.settings'), back: false, cls: 'gm-aset',
     content: [
-      h('div', { class: 'gm-asearchbox' }, svg(A_GLYPH.search), h('span', { text: 'Search Settings' })),
+      h('div', { class: 'gm-asearchbox' }, svg(A_GLYPH.search), h('span', { text: t('ui.aosp.search_settings') })),
       aGroup([
-        aRow({ ico: 'network', tone: 'blue', label: 'Network & internet', sub: 'Mobile, Wi‑Fi, hotspot' }),
-        aRow({ ico: 'devices', tone: 'teal', label: 'Connected devices', sub: 'Bluetooth, pairing' }),
+        aRow({ ico: 'network', tone: 'blue', label: t('ui.aosp.network_and_internet'), sub: t('ui.aosp.mobile_wi_fi_hotspot') }),
+        aRow({ ico: 'devices', tone: 'teal', label: t('ui.aosp.connected_devices'), sub: t('ui.aosp.bluetooth_pairing') }),
       ]),
       aGroup([
-        aRow({ ico: 'apps', tone: 'orange', label: 'Apps', sub: 'Recent apps, default apps' }),
-        aRow({ ico: 'notif', tone: 'red', label: 'Notifications', sub: 'Notification history, conversations' }),
-        aRow({ ico: 'sound', tone: 'purple', label: 'Sound & vibration', sub: 'Volume, haptics, Do Not Disturb' }),
-        aRow({ ico: 'display', tone: 'yellow', label: 'Display', sub: 'Dark theme, font size, brightness' }),
-        aRow({ ico: 'wallpaper', tone: 'purple', label: 'Wallpaper & style', sub: 'Colours, themed icons, app grid' }),
+        aRow({ ico: 'apps', tone: 'orange', label: t('ui.aosp.apps'), sub: t('ui.aosp.recent_apps_default_apps') }),
+        aRow({ ico: 'notif', tone: 'red', label: t('ui.aosp.notifications'), sub: t('ui.aosp.notification_history_conversations') }),
+        aRow({ ico: 'sound', tone: 'purple', label: t('ui.aosp.sound_and_vibration'), sub: t('ui.aosp.volume_haptics_do_not_disturb') }),
+        aRow({ ico: 'display', tone: 'yellow', label: t('ui.aosp.display'), sub: t('ui.aosp.dark_theme_font_size_brightness') }),
+        aRow({ ico: 'wallpaper', tone: 'purple', label: t('ui.aosp.wallpaper_and_style'), sub: t('ui.aosp.colours_themed_icons_app_grid') }),
       ]),
       aGroup([
-        aRow({ ico: 'storage', tone: 'teal', label: 'Storage', sub: '45% used · 70 GB free' }),
-        aRow({ ico: 'battery', tone: 'green', label: 'Battery', liveSub: 'batpct' }),
-        aRow({ k: 'system', ico: 'system', tone: 'grey', label: 'System', sub: 'Languages, gestures, time, backup' }),
-        aRow({ k: 'about', ico: 'about', tone: 'blue', label: 'About phone', sub: 'Android phone' }),
+        aRow({ ico: 'storage', tone: 'teal', label: t('ui.aosp.storage'), sub: t('ui.aosp.45_used_70_gb_free') }),
+        aRow({ ico: 'battery', tone: 'green', label: t('ui.aosp.battery'), liveSub: 'batpct' }),
+        aRow({ k: 'system', ico: 'system', tone: 'grey', label: t('ui.aosp.system'), sub: t('ui.aosp.languages_gestures_time_backup') }),
+        aRow({ k: 'about', ico: 'about', tone: 'blue', label: t('ui.aosp.about_phone'), sub: t('ui.aosp.android_phone') }),
       ]),
       aGroup([
-        aRow({ ico: 'security', tone: 'green', label: 'Security & privacy', sub: 'App security, device lock, permissions' }),
-        aRow({ ico: 'location', tone: 'teal', label: 'Location', sub: 'On' }),
-        aRow({ ico: 'accounts', tone: 'orange', label: 'Passwords & accounts', sub: 'Saved passwords, autofill, synced accounts' }),
-        aRow({ k: 'emergency', ico: 'emergency', tone: 'red', label: 'Safety & emergency', sub: 'Emergency SOS, medical info, alerts' }),
+        aRow({ ico: 'security', tone: 'green', label: t('ui.aosp.security_and_privacy'), sub: t('ui.aosp.app_security_device_lock_permissions') }),
+        aRow({ ico: 'location', tone: 'teal', label: t('ui.aosp.location'), sub: t('ui.aosp.on') }),
+        aRow({ ico: 'accounts', tone: 'orange', label: t('ui.aosp.passwords_and_accounts'), sub: t('ui.aosp.saved_passwords_autofill_synced_accounts') }),
+        aRow({ k: 'emergency', ico: 'emergency', tone: 'red', label: t('ui.aosp.safety_and_emergency'), sub: t('ui.aosp.emergency_sos_medical_info_alerts') }),
       ]),
-      aGroup([aRow({ ico: 'access', tone: 'purple', label: 'Accessibility', sub: 'Display, interaction, audio' })]),
+      aGroup([aRow({ ico: 'access', tone: 'purple', label: t('ui.aosp.accessibility'), sub: t('ui.aosp.display_interaction_audio') })]),
     ],
   });
 }
@@ -1491,32 +1520,32 @@ function aSettings() {
 // About phone: no phone number, IMEI or addresses are drawn (see docs/GUIDE-MOCKUPS.md, privacy rules).
 function aAbout() {
   return aPage({
-    title: 'About phone',
+    title: t('ui.aosp.about_phone'),
     content: [
-      aGroup([aRow({ label: 'Device name', sub: 'Android phone' })]),
-      aGroup([aRow({ label: 'Legal information' }), aRow({ label: 'Regulatory labels' }), aRow({ label: 'Safety & regulatory manual' })]),
+      aGroup([aRow({ label: t('ui.aosp.device_name'), sub: t('ui.aosp.android_phone') })]),
+      aGroup([aRow({ label: t('ui.aosp.legal_information') }), aRow({ label: t('ui.aosp.regulatory_labels') }), aRow({ label: t('ui.aosp.safety_and_regulatory_manual') })]),
       aGroup([
-        aRow({ label: 'SIM status', sub: 'Carrier' }),
-        aRow({ label: 'Model', sub: 'Android phone' }),
-        aRow({ k: 'androidv', label: 'Android version', sub: '16' }),
-        aRow({ label: 'Battery information' }),
+        aRow({ label: t('ui.aosp.sim_status'), sub: t('ui.aosp.carrier') }),
+        aRow({ label: t('ui.aosp.model'), sub: t('ui.aosp.android_phone') }),
+        aRow({ k: 'androidv', label: t('ui.aosp.android_version'), sub: '16' }),
+        aRow({ label: t('ui.aosp.battery_information') }),
       ]),
-      aGroup([aRow({ label: 'Build number', sub: 'BP4A.251105.006' })]),
+      aGroup([aRow({ label: t('ui.aosp.build_number'), sub: 'BP4A.251105.006' })]),
     ],
   });
 }
 
 function aVersion() {
   return aPage({
-    title: 'Android version',
+    title: t('ui.aosp.android_version'),
     content: [
       aGroup([
-        aRow({ k: 'ver', label: 'Android version', sub: '16' }),
-        aRow({ label: 'Android security update', sub: '5 November 2026' }),
-        aRow({ label: 'Google Play system update', sub: '1 November 2026' }),
-        aRow({ label: 'Baseband version', sub: 'g5400-00123-251020' }),
-        aRow({ label: 'Kernel version', sub: '6.6.56-android16-11' }),
-        aRow({ label: 'Build number', sub: 'BP4A.251105.006' }),
+        aRow({ k: 'ver', label: t('ui.aosp.android_version'), sub: '16' }),
+        aRow({ label: t('ui.aosp.android_security_update'), sub: t('ui.aosp.5_november_2026') }),
+        aRow({ label: t('ui.aosp.google_play_system_update'), sub: t('ui.aosp.1_november_2026') }),
+        aRow({ label: t('ui.aosp.baseband_version'), sub: 'g5400-00123-251020' }),
+        aRow({ label: t('ui.aosp.kernel_version'), sub: '6.6.56-android16-11' }),
+        aRow({ label: t('ui.aosp.build_number'), sub: 'BP4A.251105.006' }),
       ]),
     ],
   });
@@ -1524,26 +1553,26 @@ function aVersion() {
 
 function aSystem() {
   return aPage({
-    title: 'System',
+    title: t('ui.aosp.system'),
     content: [
       aGroup([
-        aRow({ label: 'Languages', sub: 'System languages, app languages, speech' }),
-        aRow({ label: 'Keyboard', sub: 'On-screen keyboard, tools' }),
-        aRow({ label: 'Gestures' }),
-        aRow({ label: 'Date & time', sub: 'GMT+08:00 Malaysia Time' }),
+        aRow({ label: t('ui.aosp.languages'), sub: t('ui.aosp.system_languages_app_languages_speech') }),
+        aRow({ label: t('ui.aosp.keyboard'), sub: t('ui.aosp.on_screen_keyboard_tools') }),
+        aRow({ label: t('ui.aosp.gestures') }),
+        aRow({ label: t('ui.aosp.date_and_time'), sub: t('ui.aosp.gmt_08_00_malaysia_time') }),
       ]),
-      aGroup([aRow({ k: 'swup', ico: 'update', tone: 'blue', label: 'Software updates', sub: 'Update available' })]),
-      aGroup([aRow({ label: 'Multiple users' }), aRow({ label: 'Reset options' })]),
+      aGroup([aRow({ k: 'swup', ico: 'update', tone: 'blue', label: t('ui.aosp.software_updates'), sub: t('ui.aosp.update_available') })]),
+      aGroup([aRow({ label: t('ui.aosp.multiple_users') }), aRow({ label: t('ui.aosp.reset_options') })]),
     ],
   });
 }
 
 function aSwUpdates() {
   return aPage({
-    title: 'Software updates',
+    title: t('ui.aosp.software_updates'),
     content: [aGroup([
-      aRow({ k: 'sysupd', label: 'System update', sub: 'Update available' }),
-      aRow({ label: 'Google Play system update', sub: '1 November 2026' }),
+      aRow({ k: 'sysupd', label: t('ui.aosp.system_update'), sub: t('ui.aosp.update_available') }),
+      aRow({ label: t('ui.aosp.google_play_system_update'), sub: t('ui.aosp.1_november_2026') }),
     ])],
   });
 }
@@ -1553,19 +1582,19 @@ function aSwUpdates() {
  * The download action (aospDownload) moves 'avail' to 'ready' in place; a jump lands on the step's own state.
  */
 function aSysUpdate(v, step = {}) {
-  const head = h('h3', { text: 'Update available' });
+  const head = h('h3', { text: t('ui.aosp.update_available') });
   const meta = h('p', { class: 'gm-asys-meta', text: 'Android 16 · 1.2 GB' });
-  const label = h('span', { class: 'gm-asys-label', text: 'Downloading update… 0%' });
+  const label = h('span', { class: 'gm-asys-label', text: t('ui.aosp.downloading_pct', { pct: 0 }) });
   const bar = h('span', { class: 'gm-aprog' }, h('i'));
-  const sub = h('span', { class: 'gm-asys-sub', text: 'You can keep using your phone.' });
+  const sub = h('span', { class: 'gm-asys-sub', text: t('ui.aosp.you_can_keep_using_your_phone') });
   const prog = h('div', { class: 'gm-asys-prog', hidden: true }, label, bar, sub);
-  const dl = h('span', { class: 'gm-abtn', dataset: { k: 'dl' }, text: 'Download and install' });
-  const rs = h('span', { class: 'gm-abtn', dataset: { k: 'restart' }, text: 'Restart now', hidden: true });
+  const dl = h('span', { class: 'gm-abtn', dataset: { k: 'dl' }, text: t('ui.aosp.download_and_install') });
+  const rs = h('span', { class: 'gm-abtn', dataset: { k: 'restart' }, text: t('ui.aosp.restart_now'), hidden: true });
   const scroller = h('div', { class: 'gm-scroll' },
     h('span', { class: 'gm-asys-ico' }, svg(A_GLYPH.update)),
     head, meta,
-    h('p', { text: 'This update brings the latest Android features and security fixes. Your phone restarts to finish installing it.' }),
-    h('p', { class: 'gm-asys-tip', text: 'Connect to Wi‑Fi and keep your phone charged.' }),
+    h('p', { text: t('ui.aosp.this_update_brings_the_latest_android') }),
+    h('p', { class: 'gm-asys-tip', text: t('ui.aosp.connect_to_wi_fi_and_keep') }),
     prog, h('div', { class: 'gm-bottom-space' }));
   const el = h('div', { class: 'gm-page gm-apage gm-asys' }, scroller, h('div', { class: 'gm-abar' }, aBack()), dl, rs);
   el.scroller = scroller;
@@ -1574,10 +1603,10 @@ function aSysUpdate(v, step = {}) {
     const ready = s === 'ready';
     dl.hidden = ready; rs.hidden = !ready; prog.hidden = !ready;
     if (ready) {
-      head.textContent = 'Restart to finish';
-      label.textContent = 'Update installed';
+      head.textContent = t('ui.aosp.restart_to_finish');
+      label.textContent = t('ui.aosp.update_installed');
       bar.firstChild.style.transition = 'none'; bar.firstChild.style.width = '100%';
-      sub.textContent = 'Restart your phone to finish installing the update.';
+      sub.textContent = t('ui.aosp.restart_your_phone_to_finish_installing');
     }
   };
   if (step.state) el.setState(step.state);
@@ -1593,34 +1622,34 @@ function aDone() {
   const scroller = h('div', { class: 'gm-scroll' },
     h('div', { dataset: { k: 'uptodate' }, class: 'gm-asys-done' },
       h('span', { class: 'gm-asys-ico gm-asys-ico--ok' }, svg(A_GLYPH.done)),
-      h('h3', { text: 'Your system is up to date' })),
+      h('h3', { text: t('ui.aosp.your_system_is_up_to_date') })),
     aGroup([
-      aRow({ label: 'Android version', sub: '16' }),
-      aRow({ label: 'Android security update', sub: '5 December 2026' }),
-      aRow({ label: 'Last checked for update', sub: 'Just now' }),
+      aRow({ label: t('ui.aosp.android_version'), sub: '16' }),
+      aRow({ label: t('ui.aosp.android_security_update'), sub: t('ui.aosp.5_december_2026') }),
+      aRow({ label: t('ui.aosp.last_checked_for_update'), sub: t('ui.aosp.just_now') }),
     ]),
     h('div', { class: 'gm-bottom-space' }));
   const el = h('div', { class: 'gm-page gm-apage gm-asys' }, scroller, h('div', { class: 'gm-abar' }, aBack()),
-    h('span', { class: 'gm-abtn gm-abtn--tonal', text: 'Check for update' }));
+    h('span', { class: 'gm-abtn gm-abtn--tonal', text: t('ui.aosp.check_for_update') }));
   el.scroller = scroller;
   return el;
 }
 
 function aEmergency() {
   return aPage({
-    title: 'Safety & emergency',
+    title: t('ui.aosp.safety_and_emergency'),
     content: [
-      aGroup([aRow({ label: 'Medical information', sub: 'Name, blood type and more' }), aRow({ label: 'Emergency contacts', sub: 'Add contacts' })]),
-      aGroup([aRow({ label: 'Emergency SOS' }), aRow({ label: 'Emergency Location Service', sub: 'On' })]),
-      aGroup([aRow({ label: 'Earthquake alerts', sub: 'On' }), aRow({ label: 'Crisis alerts' })]),
-      aGroup([aRow({ k: 'wea', label: 'Wireless emergency alerts' })]),
+      aGroup([aRow({ label: t('ui.aosp.medical_information'), sub: t('ui.aosp.name_blood_type_and_more') }), aRow({ label: t('ui.aosp.emergency_contacts'), sub: t('ui.aosp.add_contacts') })]),
+      aGroup([aRow({ label: t('ui.aosp.emergency_sos') }), aRow({ label: t('ui.aosp.emergency_location_service'), sub: t('ui.aosp.on') })]),
+      aGroup([aRow({ label: t('ui.aosp.earthquake_alerts'), sub: t('ui.aosp.on') }), aRow({ label: t('ui.aosp.crisis_alerts') })]),
+      aGroup([aRow({ k: 'wea', label: t('ui.aosp.wireless_emergency_alerts') })]),
     ],
   });
 }
 
 // Wireless emergency alerts: the same Material module as on the Xiaomi screen (see weaContent).
 function aWea() {
-  return aPage({ title: 'Wireless emergency alerts', cls: 'gm-awea', content: weaContent() });
+  return aPage({ title: t('ui.aosp.wireless_emergency_alerts'), cls: 'gm-awea', content: weaContent('aosp') });
 }
 
 const AOSP = {
@@ -1629,66 +1658,66 @@ const AOSP = {
     home: aHome, settings: aSettings, about: aAbout, version: aVersion, system: aSystem, swup: aSwUpdates,
     sysupd: aSysUpdate, restart: aRestart, done: aDone, emergency: aEmergency, wea: aWea,
   },
-  demos: {
+  get demos() { return {
     check: {
-      title: 'Check your Android version',
+      title: t('demo.aosp.check_your_android_version'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'about', tap: 'about', say: 'Scroll down and tap About phone.' },
-        { page: 'about', scroll: 'androidv', tap: 'androidv', say: 'Tap Android version.' },
-        { page: 'version', mark: 'ver', say: 'Android version shows your version, e.g. 16. Only the first number counts.' },
+        { page: 'home', tap: 'settings', say: t('demo.aosp.open_settings') },
+        { page: 'settings', scroll: 'about', tap: 'about', say: t('demo.aosp.scroll_down_and_tap_about_phone') },
+        { page: 'about', scroll: 'androidv', tap: 'androidv', say: t('demo.aosp.tap_android_version') },
+        { page: 'version', mark: 'ver', say: t('demo.aosp.android_version_shows_your_version_e') },
       ],
       end: {
-        q: 'What does Android version show?',
+        q: t('demo.aosp.what_does_android_version_show'),
         options: [
-          { label: '12 or higher', go: 'alerts' },
-          { label: '11 or lower', go: 'update', at: 1 },
+          { label: t('demo.aosp.12_or_higher'), go: 'alerts' },
+          { label: t('demo.aosp.11_or_lower'), go: 'update', at: 1 },
         ],
       },
     },
     update: {
-      title: 'Update your phone',
+      title: t('demo.aosp.update_your_phone'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'system', tap: 'system', say: 'Scroll down and tap System.' },
-        { page: 'system', tap: 'swup', say: 'Tap Software updates.' },
-        { page: 'swup', tap: 'sysupd', say: 'Tap System update.' },
-        { page: 'sysupd', tap: 'dl', say: 'If an update is available, tap Download and install. Connect to Wi‑Fi and a charger first.' },
-        { page: 'sysupd', action: 'download', ms: 8600, say: 'Wait while the update downloads and installs. You can keep using your phone.' },
-        { page: 'sysupd', state: 'ready', tap: 'restart', say: 'Tap Restart now to finish.' },
-        { page: 'restart', action: 'restart', ms: 3800, say: 'Your phone restarts. This can take a few minutes.' },
-        { page: 'done', mark: 'uptodate', say: 'Open System update again. It should say Your system is up to date.' },
+        { page: 'home', tap: 'settings', say: t('demo.aosp.open_settings') },
+        { page: 'settings', scroll: 'system', tap: 'system', say: t('demo.aosp.scroll_down_and_tap_system') },
+        { page: 'system', tap: 'swup', say: t('demo.aosp.tap_software_updates') },
+        { page: 'swup', tap: 'sysupd', say: t('demo.aosp.tap_system_update') },
+        { page: 'sysupd', tap: 'dl', say: t('demo.aosp.if_an_update_is_available_tap') },
+        { page: 'sysupd', action: 'download', ms: 8600, say: t('demo.aosp.wait_while_the_update_downloads_and') },
+        { page: 'sysupd', state: 'ready', tap: 'restart', say: t('demo.aosp.tap_restart_now_to_finish') },
+        { page: 'restart', action: 'restart', ms: 3800, say: t('demo.aosp.your_phone_restarts_this_can_take') },
+        { page: 'done', mark: 'uptodate', say: t('demo.aosp.open_system_update_again_it_should') },
       ],
       end: {
-        q: 'Your phone is up to date. Now check Wireless emergency alerts.',
-        note: 'No update offered and still below Android 12? Your phone may be too old to receive MySiren alerts.',
-        options: [{ label: 'Next: check Wireless emergency alerts', go: 'alerts' }],
+        q: t('demo.aosp.your_phone_is_up_to_date'),
+        note: t('demo.aosp.no_update_offered_and_still_below'),
+        options: [{ label: t('demo.aosp.next_check_wireless_emergency_alerts'), go: 'alerts' }],
       },
     },
     alerts: {
-      title: 'Check Wireless emergency alerts',
+      title: t('demo.aosp.check_wireless_emergency_alerts'),
       steps: [
-        { page: 'home', tap: 'settings', say: 'Open Settings.' },
-        { page: 'settings', scroll: 'emergency', tap: 'emergency', say: 'Scroll down and tap Safety & emergency.' },
-        { page: 'emergency', scroll: 'wea', tap: 'wea', say: 'Tap Wireless emergency alerts.' },
-        { page: 'wea', mark: 'allow', say: 'Make sure Allow alerts is on.' },
-        { page: 'wea', scroll: 'types', action: 'switches', check: ['Severe Alert', 'Amber Alert', 'Active Shooter Alert', 'Exercise Alert', 'Informational - All Clear Alert'], optional: 'Test Alert', say: 'Check that every alert type is on. They are on by default; turn on any that is off. Test Alert is optional.' },
+        { page: 'home', tap: 'settings', say: t('demo.aosp.open_settings') },
+        { page: 'settings', scroll: 'emergency', tap: 'emergency', say: t('demo.aosp.scroll_down_and_tap_safety_and') },
+        { page: 'emergency', scroll: 'wea', tap: 'wea', say: t('demo.aosp.tap_wireless_emergency_alerts') },
+        { page: 'wea', mark: 'allow', say: t('demo.aosp.make_sure_allow_alerts_is_on') },
+        { page: 'wea', scroll: 'types', action: 'switches', check: ['severe', 'amber', 'shooter', 'exercise', 'allclear'], optional: 'test', say: t('demo.aosp.check_that_every_alert_type_is') },
       ],
       end: {
-        q: 'You’re set.',
-        note: 'Keep these alerts on. Your phone should then receive any MySiren alert that the relevant agency sends to the area you’re in.',
-        link: { href: '#/history', text: 'View past alerts' },
+        q: t('demo.aosp.youre_set'),
+        note: t('demo.aosp.keep_these_alerts_on_your_phone'),
+        link: { href: '#/history', text: t('demo.aosp.view_past_alerts') },
         options: [],
         help: {
-          q: 'Don’t see Wireless emergency alerts?',
+          q: t('demo.aosp.dont_see_wireless_emergency_alerts'),
           items: [
-            'Phone makers move it. Try Settings → Notifications → Wireless emergency alerts, or search Settings for “emergency alerts”.',
-            ['Check that your phone is on Android 12 or later.', { label: 'Check Android version', go: 'check' }],
+            t('demo.aosp.phone_makers_move_it_try_settings'),
+            [t('demo.aosp.check_that_your_phone_is_on'), { label: t('demo.aosp.check_android_version'), go: 'check' }],
           ],
         },
       },
     },
-  },
+  }; },
 };
 
 IPHONE.pages = PAGES;
@@ -1764,7 +1793,7 @@ export function createPhone(brand, demoKey, opts = {}) {
     const samePage = animate && current && prev && prev.page === step.page;
     if (!samePage) {
       const next = tree.pages[step.page](v, step);
-      paintLive(next);
+      paintLive(next, tree.skin);
       if (animate && current && !reduced) {
         const old = current;
         // Into and out of the restart, the screen fades; from the home screen an app zooms open.
@@ -1858,11 +1887,11 @@ export function createPhone(brand, demoKey, opts = {}) {
     const fill = bar.firstChild;
     fill.style.transition = 'none';
     fill.style.width = '0%';
-    meta.textContent = 'About 15 minutes remaining';
+    meta.textContent = t('ui.ios.minutes_left', { count: 15 });
     later(() => { fill.style.transition = reduced ? 'none' : 'width 5.6s linear'; fill.style.width = '100%'; }, 60);
-    for (let m = 14; m >= 1; m--) later(() => { meta.textContent = `About ${m} minute${m > 1 ? 's' : ''} remaining`; }, 60 + (15 - m) * 380);
-    later(() => { meta.textContent = 'Preparing Update…'; }, 5900);
-    later(() => { meta.textContent = 'Verifying Update…'; }, 6800);
+    for (let m = 14; m >= 1; m--) later(() => { meta.textContent = t('ui.ios.minutes_left', { count: m }); }, 60 + (15 - m) * 380);
+    later(() => { meta.textContent = t('ui.ios.preparing_update'); }, 5900);
+    later(() => { meta.textContent = t('ui.ios.verifying_update'); }, 6800);
   }
 
   /** The restart: the logo appears on black, then the install bar fills. */
@@ -1882,16 +1911,16 @@ export function createPhone(brand, demoKey, opts = {}) {
     if (!p) return;
     const fill = p.bar.firstChild;
     p.dl.hidden = true; p.rs.hidden = true; p.prog.hidden = false;
-    p.head.textContent = 'Update available';
-    p.sub.textContent = 'You can keep using your phone.';
+    p.head.textContent = t('ui.aosp.update_available');
+    p.sub.textContent = t('ui.aosp.you_can_keep_using_your_phone');
     const fillTo = (pct, ms) => { fill.style.transition = reduced || !ms ? 'none' : `width ${ms}ms linear`; fill.style.width = `${pct}%`; };
     fillTo(0, 0);
-    p.label.textContent = 'Downloading update… 0%';
+    p.label.textContent = t('ui.aosp.downloading_pct', { pct: 0 });
     later(() => fillTo(100, 3900), 60);
-    for (let n = 1; n <= 20; n++) later(() => { p.label.textContent = `Downloading update… ${n * 5}%`; }, 60 + n * 195);
-    later(() => { fillTo(0, 0); p.label.textContent = 'Installing update… (Step 1 of 2)'; }, 4300);
+    for (let n = 1; n <= 20; n++) later(() => { p.label.textContent = t('ui.aosp.downloading_pct', { pct: n * 5 }); }, 60 + n * 195);
+    later(() => { fillTo(0, 0); p.label.textContent = t('ui.aosp.installing_step', { step: 1, total: 2 }); }, 4300);
     later(() => fillTo(100, 1700), 4360);
-    later(() => { fillTo(0, 0); p.label.textContent = 'Installing update… (Step 2 of 2)'; }, 6200);
+    later(() => { fillTo(0, 0); p.label.textContent = t('ui.aosp.installing_step', { step: 2, total: 2 }); }, 6200);
     later(() => fillTo(100, 1500), 6260);
     later(() => pg.setState('ready'), 7900);
   }
@@ -1904,12 +1933,12 @@ export function createPhone(brand, demoKey, opts = {}) {
     p.card.classList.add('gm-xcard--small');
     const fillTo = (pct, ms) => { p.fill.style.transition = reduced || !ms ? 'none' : `width ${ms}ms linear`; p.fill.style.width = `${pct}%`; };
     fillTo(0, 0);
-    p.label.textContent = 'Downloading 0%';
+    p.label.textContent = t('ui.xiaomi.downloading_pct', { pct: 0 });
     later(() => fillTo(100, 4000), 60);
-    for (let n = 1; n <= 20; n++) later(() => { p.label.textContent = `Downloading ${n * 5}%`; }, 60 + n * 200);
-    later(() => { fillTo(0, 0); p.label.textContent = 'Installing 0%'; }, 4400);
+    for (let n = 1; n <= 20; n++) later(() => { p.label.textContent = t('ui.xiaomi.downloading_pct', { pct: n * 5 }); }, 60 + n * 200);
+    later(() => { fillTo(0, 0); p.label.textContent = t('ui.xiaomi.installing_pct', { pct: 0 }); }, 4400);
     later(() => fillTo(100, 2400), 4460);
-    for (let n = 1; n <= 10; n++) later(() => { p.label.textContent = `Installing ${n * 10}%`; }, 4460 + n * 240);
+    for (let n = 1; n <= 10; n++) later(() => { p.label.textContent = t('ui.xiaomi.installing_pct', { pct: n * 10 }); }, 4460 + n * 240);
     later(() => pg.setState('ready'), 7100);
   }
 
@@ -1919,12 +1948,12 @@ export function createPhone(brand, demoKey, opts = {}) {
     if (!p) return;
     pg.setState('dl');
     p.fill.style.transition = 'none'; p.fill.style.width = '0%';
-    p.pct.textContent = '0%'; p.left.textContent = 'Time left: 00:00:16';
+    p.pct.textContent = t('ui.samsung.pct', { pct: 0 }); p.left.textContent = t('ui.samsung.time_left', { time: '00:00:16' });
     later(() => { p.fill.style.transition = reduced ? 'none' : 'width 4s linear'; p.fill.style.width = '100%'; }, 60);
     for (let n = 1; n <= 20; n++) {
       later(() => {
-        p.pct.textContent = `${n * 5}%`;
-        p.left.textContent = `Time left: 00:00:${String(Math.round(16 * (1 - n / 20))).padStart(2, '0')}`;
+        p.pct.textContent = t('ui.samsung.pct', { pct: n * 5 });
+        p.left.textContent = t('ui.samsung.time_left', { time: `00:00:${String(Math.round(16 * (1 - n / 20))).padStart(2, '0')}` });
       }, 60 + n * 200);
     }
     later(() => pg.setState('ready'), 4400);

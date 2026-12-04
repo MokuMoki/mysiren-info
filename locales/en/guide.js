@@ -1,0 +1,65 @@
+// English, guide namespace: the Guide page around the phone (js/pages/guide.js). The phone's own screens and the
+// demos' narration are in the mockup namespace (locales/en/mockup.js).
+// {os} is "iOS" or "Android" and {min} the minimum version ("iOS 27.2", "Android 12"): OS names and versions, not translated.
+export default {
+  'guide.tab': 'Guide',
+  'guide.title': 'Set up emergency alerts',
+  'guide.sub': 'Answer two or three questions on the phone, then follow the demo.',
+
+  // The questions asked on the phone, and their names in the left column.
+  'guide.ask.phone': 'Phone',
+  'guide.ask.model': 'Model',
+  'guide.ask.brand': 'Brand',
+  'guide.ask.os': '{os} version',
+  'guide.q.phone': 'Which phone do you have?',
+  'guide.q.phone.sub': 'Tap your answer to start the demo.',
+  'guide.q.phone.android_sub': 'Samsung, Xiaomi and others',
+  'guide.q.model': 'Which iPhone?',
+  'guide.q.model.sub': 'It’s in Settings → General → About → Model Name.',
+  'guide.model.m11': 'iPhone 11 series or later',
+  'guide.model.se': 'iPhone SE (2020) or later',
+  'guide.model.old': 'iPhone XS or older',
+  'guide.q.old': 'This iPhone can’t receive MySiren alerts',
+  'guide.q.old.sub': 'MySiren alerts need an iPhone 11 or newer, or an iPhone SE (2020) or newer, on iOS 27.2 or later. Older iPhones can’t install iOS 27.2.',
+  'guide.start_over': 'Start over',
+  'guide.q.brand': 'Which brand?',
+
+  // Brand names on the phone's answers and in the left column. Translate where the language has its own name
+  // for the brand (Chinese: 苹果, 三星, 小米); otherwise keep it as written.
+  'guide.brand.apple': 'Apple',
+  'guide.brand.android': 'Android',
+  'guide.brand.iphone': 'iPhone',
+  'guide.brand.samsung': 'Samsung',
+  'guide.brand.xiaomi': 'Xiaomi / Redmi / POCO',
+  'guide.brand.other': 'Other Android',
+  'guide.q.os': 'Do you know your {os} version?',
+  'guide.q.os.sub': 'MySiren alerts need {min} or later.',
+  'guide.os.alerts': 'Yes, {min} or later',
+  'guide.os.alerts.sub': 'Show me how to check alerts',
+  'guide.os.update': 'Yes, older than {min}',
+  'guide.os.update.sub': 'Show me how to update',
+  'guide.os.check': 'No, I’m not sure',
+  'guide.os.check.sub': 'Show me how to check',
+
+  // Left column and controls.
+  'guide.guessed': '{answer} (guessed)',
+  'guide.answer_on_phone': 'Answer on the phone',
+  'guide.tap_answer': 'Tap your answer on the phone screen.',
+  'guide.select_device': 'Select your device information',
+  'guide.your_phone': 'Your phone',
+  'guide.change_phone': 'Change phone',
+  'guide.tab.check': 'Check {os} version',
+  'guide.tab.update': 'Update {os}',
+  'guide.tab.alerts': 'Check alerts',
+  'guide.note.other': 'Shown on stock Android. Your phone maker may name or place these menus differently. Huawei phones need EMUI 16 or later.',
+  'guide.all_steps': 'All steps',
+  'guide.steps': 'Steps',
+  'guide.optional': 'Optional',
+  'guide.step_of': 'Step {n} of {total}',
+  'guide.back': '‹ Back',
+  'guide.next': 'Next ›',
+  'guide.play': '▶ Play',
+  'guide.pause': '❚❚ Pause',
+  'guide.replay': '↺ Replay',
+  'guide.more': '{text} ›',
+};

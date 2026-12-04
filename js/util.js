@@ -1,6 +1,8 @@
 // Shared helpers. No framework. Every page module imports from here.
 // Rules: verbatim alert text is only ever set via textContent (never trimmed or changed);
 // all dates are formatted in Asia/Kuala_Lumpur, never with local Date getters.
+// UI text comes from the i18n catalogues (js/i18n.js); dates follow the current locale.
+import { t, has, intlLocale } from './i18n.js';
 
 export const TZ = 'Asia/Kuala_Lumpur';
 
@@ -22,28 +24,32 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
-const fmt = (opts) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, ...opts });
-const fDate = fmt({ day: 'numeric', month: 'short', year: 'numeric' });
-const fDateShort = fmt({ day: 'numeric', month: 'short' });
-const fHM = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const fHMS = fmt({ hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+// Formatters are built on first use for the current locale, and rebuilt if the locale changes.
+const FORMATS = {
+  date: { day: 'numeric', month: 'short', year: 'numeric' },
+  dateShort: { day: 'numeric', month: 'short' },
+  hm: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+  hms: { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' },
+};
+const fmtCache = {};
+const fmt = (name) => (fmtCache[intlLocale() + name] ||= new Intl.DateTimeFormat(intlLocale(), { timeZone: TZ, ...FORMATS[name] }));
 
 /** "28 Nov 2026" */
-export const fmtDate = (iso) => fDate.format(new Date(iso));
+export const fmtDate = (iso) => fmt('date').format(new Date(iso));
 /** "28 Nov" */
-export const fmtDateShort = (iso) => fDateShort.format(new Date(iso));
+export const fmtDateShort = (iso) => fmt('dateShort').format(new Date(iso));
 /** Time respecting precision: second/exact → 10:10:06, minute → 10:10, approx → ~18:00, date_only → '' */
 export function fmtTime(iso, precision = 'minute') {
   const d = new Date(iso);
   if (precision === 'date_only') return '';
-  if (precision === 'second' || precision === 'exact') return fHMS.format(d);
-  if (precision === 'approx') return '~' + fHM.format(d);
-  return fHM.format(d);
+  if (precision === 'second' || precision === 'exact') return fmt('hms').format(d);
+  if (precision === 'approx') return t('time.approx', { time: fmt('hm').format(d) });
+  return fmt('hm').format(d);
 }
 /** "28 Nov 2026, 16:47" (time omitted for date_only) */
 export function fmtDateTime(iso, precision = 'minute') {
-  const t = fmtTime(iso, precision);
-  return t ? `${fmtDate(iso)}, ${t}` : fmtDate(iso);
+  const time = fmtTime(iso, precision);
+  return time ? t('time.date_time', { date: fmtDate(iso), time }) : fmtDate(iso);
 }
 
 /** Outlined pill in the tier colour. The words carry the meaning. */
@@ -61,13 +67,17 @@ export function verbatimBlock(text, extraClass = '') {
   return h('pre', { class: 'verbatim ' + extraClass, text });
 }
 
-export const stateName = (code, config) => config.states[code] || code;
+/** A state's name: the catalogue's "state.<code>" if the locale has one, else site.config.json's. */
+export const stateName = (code, config) => (has('state.' + code) ? t('state.' + code) : config.states[code] || code);
+
+/** [code, name] for every state, in site.config.json order. */
+export const stateEntries = (config) => Object.keys(config.states).map((c) => [c, stateName(c, config)]);
 
 /** Area chips: "Nationwide", state names, or grey "Not stated". */
 export function areaChips(alert, config) {
   const a = alert.area;
-  if (a.scope === 'nationwide') return h('span', { class: 'chips' }, h('span', { class: 'chip', text: 'Nationwide' }));
-  if (!a.states.length) return h('span', { class: 'chips' }, h('span', { class: 'muted small', text: 'Not stated' }));
+  if (a.scope === 'nationwide') return h('span', { class: 'chips' }, h('span', { class: 'chip', text: t('area.nationwide') }));
+  if (!a.states.length) return h('span', { class: 'chips' }, h('span', { class: 'muted small', text: t('area.not_stated') }));
   return h('span', { class: 'chips' }, a.states.map((s) => h('span', { class: 'chip', text: stateName(s, config) })));
 }
 
@@ -95,16 +105,18 @@ export function toast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove('toast--show'), 1800);
 }
 
-/** Copies text. With a button, the button says "Copied"; with a label, a toast says "<label> copied". */
-export async function copyText(text, btn, label) {
+/** Copies text. With a button, the button says "Copied"; with a toast key (e.g. 'toast.copied.link'), a toast says so. */
+export async function copyText(text, btn, toastKey) {
   try {
     await navigator.clipboard.writeText(text);
-    if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = o), 1500); }
-    if (label) toast(`${label} copied`);
-  } catch { if (label) toast('Could not copy. Your browser blocked the clipboard.'); }
+    if (btn) { const o = btn.textContent; btn.textContent = t('common.copied'); setTimeout(() => (btn.textContent = o), 1500); }
+    if (toastKey) toast(t(toastKey));
+  } catch { if (toastKey) toast(t('toast.copy_failed')); }
 }
 
-export function setTitle(t) { document.title = t ? `${t} · MySiren Info` : 'MySiren Info'; }
+export function setTitle(page) {
+  document.title = page ? t('site.title', { page, site: t('site.name') }) : t('site.name');
+}
 
 /** Detect a phone brand key from the UA (sync guess). Help page does the full async detection. */
 export function guessBrandSync() {
@@ -119,11 +131,10 @@ export function guessBrandSync() {
 /** "5 minutes ago", "3 hours ago", "4 days ago". */
 export function timeAgo(iso, now = nowMs()) {
   const s = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
-  const unit = (n, u) => `${n} ${u}${n === 1 ? '' : 's'} ago`;
-  if (s < 60) return 'just now';
-  if (s < 3600) return unit(Math.floor(s / 60), 'minute');
-  if (s < 86400) return unit(Math.floor(s / 3600), 'hour');
-  return unit(Math.floor(s / 86400), 'day');
+  if (s < 60) return t('ago.now');
+  if (s < 3600) return t('ago.minutes', { count: Math.floor(s / 60) });
+  if (s < 86400) return t('ago.hours', { count: Math.floor(s / 3600) });
+  return t('ago.days', { count: Math.floor(s / 86400) });
 }
 
 /** Page title with one short grey line under it, used on every page. */

@@ -1,8 +1,8 @@
 # Guide mockups: how to build one for a phone brand
 
-The Guide page (`#/guide?brand=<key>`) can show an interactive phone instead of static screenshots. The user moves through it one step at a time. Each step plays a short animation on a drawn phone (tap, scroll, open a page, flip a switch), and the step list beside it (below it on mobile) highlights the current step's caption. Use this document every time a new brand or OS version gets a mockup.
+The Guide page (`#/guide?brand=<key>`) shows every phone as an interactive drawing; screenshots are never shown on the page. The user moves through it one step at a time. Each step plays a short animation on a drawn phone (tap, scroll, open a page, flip a switch), and the step list beside it (below it on mobile) highlights the current step's caption. Use this document every time a new brand or OS version gets a mockup.
 
-The first finished example is the iPhone (iOS 27.2) in `js/guide-mockup.js` and `css/guide-mockup.css`.
+Four phones are finished: iPhone (iOS 27.2), Samsung (One UI 9), Xiaomi / Redmi / POCO (HyperOS 3) and Other Android (stock Android 16). All live in `js/guide-mockup.js` and `css/guide-mockup.css`; the iPhone and Xiaomi are the quality reference.
 
 ## 1. What the owner supplies
 
@@ -70,7 +70,7 @@ The phone's body changes with the answers (`data-frame` on `.gm-phone`, set by `
 | Android, or Other Android | `android`: generic, centred punch-hole camera |
 | A brand | `samsung`, `xiaomi`: that brand's shape, camera cut-out and rail colour |
 
-The demo and static-guide phones keep the same frame. The static guide (for a brand in `PATHS` with no demo; none at the moment) starts as `android` and morphs into the brand.
+The demo keeps the frame the questions ended on.
 
 The three demos are also tabs above the phone, in setup order (Check version · Update · Check alerts), and "Change phone" starts the questions again. The URL becomes `#/guide?brand=<key>` once a demo opens, and that link skips straight to the OS question.
 
@@ -84,7 +84,7 @@ The three demos are also tabs above the phone, in setup order (Check version · 
 
 ## 5. Code layout
 
-The phone lives in `js/guide-mockup.js` and `css/guide-mockup.css`. The questions, step list, controls and overlays (red box, finger dot, Optional tag) live in `js/pages/guide.js` and `css/guide.css`. Brands with a demo are the keys of `TREES` in `js/guide-mockup.js` and of `CHAPTERS` in `js/pages/guide.js`; brands without one get a menu path in `PATHS`.
+The phone lives in `js/guide-mockup.js` and `css/guide-mockup.css`. The questions, step list, controls and overlays (red box, finger dot, Optional tag) live in `js/pages/guide.js` and `css/guide.css`. Every brand in `BRANDS` must have a demo: a key in `TREES` in `js/guide-mockup.js` and in `CHAPTERS` in `js/pages/guide.js`. A phone with no demo of its own goes to Other Android (`FOLDED`).
 
 `createPhone(brand, demoKey, { frame })` returns `{ el, screen, start(key, at), go(n, animate), advance(), stop(), destroy(), i, demo }`, or `null` if the brand has no tree. `frame` sets `data-frame` (and the iPhone SE variant of each page). `destroy()` stops the demo and the live ticker; call it when the view goes away. The page drives the phone; it never advances by itself.
 
@@ -111,16 +111,17 @@ To add a brand:
 
 1. In `js/guide-mockup.js`, add the brand's tree next to `IPHONE`, `SAMSUNG`, `XIAOMI` and `AOSP`: `skin`, `pages` (page builders, built with `h()`, no `innerHTML`), and `demos.check / update / alerts`. Each demo has `title`, `steps` and `end`.
    - A step is `{ page, scroll?, tap?, mark?, action?, flip?, check?, optional?, ms?, say }`. `ms` adds the step's own animation time to how long autoplay waits on it (the iPhone `download` and `restart` actions). `tap` and `mark` name a `data-k` on the page; `action: 'switches'` with `check: [...]` walks the red box down switches that are already on (draw them on). `flip: [...]` still exists and turns switches on one by one (draw them off), but no demo uses it: alerts are on by default. `optional` names the switch that gets the "Optional" tag.
+   - Words go in `locales/en/mockup.js`, never in the code (see `docs/I18N.md`): screen labels as `ui.<skin>.*`, and titles, captions and end text as `demo.<skin>.*`, read with `t()`. `demos` is a getter (`get demos() { return {…}; }`) so its `t()` calls run after the catalogue has loaded. Switches get an ID apart from their label (`gov('amber', label, on)`, `r('severe', label, sub)`), and `check`, `optional` and `scroll` name those IDs, so a translated label can't break a demo. Dates on the home screens take their names from `Intl` (`dname(d, opt, skin)`) and their order from a `ui.date.<skin>` template. The `t()` in this file is the mockup's own: it shows a phone in the visitor's language only when that phone is in the locale's `phones` list, else in English (see "The drawn phones" in `docs/I18N.md`). Name keys by their phone (`ui.<skin>.*`, `demo.<skin>.*`); a key several phones share passes the phone as the third argument, `t(key, params, skin)`.
    - `end` is `{ q, note?, link?, options: [{ label, go, at? }], help? }`. `help` is `{ q, items }`: a troubleshooting list under the end, headed by an orange question-mark circle. Each item is text, or `[text, { label, go }]`, where `go` opens that demo. The iPhone's Check alerts demo uses it for "Don't see Government Alerts?".
    - Register the tree in `TREES`.
 2. Brand styles go in `css/guide-mockup.css`, scoped under `.gm--<skin>`. The phone's body (corners, bezels, camera, rail colour) is a frame: add `.gm-phone[data-frame="<brand>"]` rules in the Frames section, and the key to `ANDROID_FRAMES` in `js/pages/guide.js`. Use real colours where they help recognition: the HyperOS blue, the One UI blue, the iOS switch green.
-3. In `js/pages/guide.js`, add the brand to `BRANDS`, `CHAPTERS` (tab labels) and, if its model codes are known, `MODEL_RULES`; and to `osName` / `osMin` if its OS minimum differs. Remove it from `PATHS` and `FOLDED`.
+3. In `js/pages/guide.js`, add the brand to `BRANDS`, its name as `guide.brand.<key>` in `locales/en/guide.js` (and in each other language that has its own name for it, such as 三星 in `locales/zh/guide.js`), `CHAPTERS` (tab labels: `guide.tab.*`) and, if its model codes are known, `MODEL_RULES`; and to `osName` / `osMin` if its OS minimum differs. Remove it from `FOLDED`.
 4. Respect `prefers-reduced-motion`: autoplay is off and the finger dot is hidden. The existing CSS handles the rest.
 5. Accessibility: the phone is `aria-hidden` during demos, and the caption (a screen-reader-only `aria-live` line), step list and Back / Next buttons carry the meaning. Every caption must make sense without seeing the phone. The question screens are real buttons and are keyboard-reachable.
 
 ## 6. Checklist before showing it
 
-- [ ] Nothing personal from section 2 is drawn (check each scene at full size).
+- [ ] Nothing personal from section 2 is drawn (check each page, light and dark, at full size).
 - [ ] Menu labels match the screenshots word for word.
 - [ ] Each step lands on the right row, and the red box frames it; the target isn't hidden under the top bar or search field.
 - [ ] Next, Back, tapping the target, the tabs and "Change phone" all work; changing phone mid-demo stops the timers.
@@ -129,4 +130,5 @@ To add a brand:
 - [ ] `node --input-type=module --check < js/guide-mockup.js` passes, and the console is clean.
 - [ ] `python3 scripts/validate.py` passes.
 - [ ] The OS version in the guide text matches the screenshots (set C).
+- [ ] Every new word is a key in `locales/en/mockup.js`, and `python3 scripts/check_locales.py` passes.
 - [ ] The acceptance list in `docs/MOCKUP-STANDARD.md` Part C is met.

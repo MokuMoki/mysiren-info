@@ -3,18 +3,16 @@
 // (js/guide-mockup.js). Left column: the answers so far, then the demo's steps. Stacked on mobile.
 // No innerHTML, no storage, no external hosts. Detection runs in the browser only.
 import { h, setTitle, pageHead } from '../util.js';
+import { t } from '../i18n.js';
 import { createPhone, startLive } from '../guide-mockup.js';
 
-export const BRANDS = [
-  { key: 'iphone', label: 'iPhone' },
-  { key: 'samsung', label: 'Samsung' },
-  { key: 'xiaomi', label: 'Xiaomi / Redmi / POCO' },
-  { key: 'other', label: 'Other Android' },
-];
+// Brands, in the order the phone lists them. Their names are translated (guide.brand.<key>), e.g. 三星 for Samsung.
+export const BRANDS = ['iphone', 'samsung', 'xiaomi', 'other'];
 // Brands that had their own entry before: their phones and old links now get Other Android (stock Android).
 const FOLDED = new Set(['pixel', 'oppo', 'realme', 'vivo', 'honor', 'huawei']);
 
-const LABEL = Object.fromEntries(BRANDS.map((b) => [b.key, b.label]));
+const isBrand = (key) => BRANDS.includes(key);
+const brandLabel = (key) => (isBrand(key) ? t('guide.brand.' + key) : '');
 
 // Model prefix table, checked in order. Model strings come from
 // navigator.userAgentData.getHighEntropyValues(['model']) or the old UA string.
@@ -71,20 +69,15 @@ export async function detectBrand() {
 // Brands with a drawn demo (js/guide-mockup.js), and the tabs that switch between their demos.
 const CHAPTERS = {
   // Tab order follows the setup sequence: check the version, update it, then the alerts.
-  iphone: [['check', 'Check iOS version'], ['update', 'Update iOS'], ['alerts', 'Check alerts']],
-  samsung: [['check', 'Check Android version'], ['update', 'Update Android'], ['alerts', 'Check alerts']],
-  xiaomi: [['check', 'Check Android version'], ['update', 'Update Android'], ['alerts', 'Check alerts']],
-  other: [['check', 'Check Android version'], ['update', 'Update Android'], ['alerts', 'Check alerts']],
+  // Tab labels: guide.tab.<chapter>, with {os} the OS name.
+  iphone: ['check', 'update', 'alerts'],
+  samsung: ['check', 'update', 'alerts'],
+  xiaomi: ['check', 'update', 'alerts'],
+  other: ['check', 'update', 'alerts'],
 };
-// Shown under the phone's name for demos drawn from a generic OS rather than the visitor's own make.
-const DEMO_NOTE = { other: 'Shown on stock Android. Your phone maker may name or place these menus differently. Huawei phones need EMUI 16 or later.' };
-// Menu paths for brands without a demo (none at the moment). Not yet checked on a device.
-const PATHS = {};
-const MODELS = [
-  { id: 'm11', label: 'iPhone 11 series or later' },
-  { id: 'se', label: 'iPhone SE (2020) or later' },
-  { id: 'old', label: 'iPhone XS or older' },
-];
+// Shown under the phone's name for demos drawn from a generic OS rather than the visitor's own make (guide.note.<brand>).
+const DEMO_NOTE = new Set(['other']);
+const MODELS = ['m11', 'se', 'old']; // labels: guide.model.<id>
 // MCMC preliminary minimums.
 const osName = (brand) => (brand === 'iphone' ? 'iOS' : 'Android');
 const osMin = (brand) => (brand === 'iphone' ? 'iOS 27.2' : 'Android 12');
@@ -99,30 +92,30 @@ const atOsQuestion = (p) => p.length === 2 && !!CHAPTERS[brandOf(p)];
 function screenFor(p) {
   if (!p.length) {
     return {
-      ask: 'Phone', q: 'Which phone do you have?', sub: 'Tap your answer to start the demo.',
-      rows: [{ id: 'apple', label: 'Apple', sub: 'iPhone' }, { id: 'android', label: 'Android', sub: 'Samsung, Xiaomi and others' }],
+      ask: t('guide.ask.phone'), q: t('guide.q.phone'), sub: t('guide.q.phone.sub'),
+      rows: [{ id: 'apple', label: t('guide.brand.apple'), sub: t('guide.brand.iphone') }, { id: 'android', label: t('guide.brand.android'), sub: t('guide.q.phone.android_sub') }],
     };
   }
   if (p[0] === 'apple' && p.length === 1) {
-    return { ask: 'Model', q: 'Which iPhone?', sub: 'It’s in Settings → General → About → Model Name.', rows: MODELS };
+    return { ask: t('guide.ask.model'), q: t('guide.q.model'), sub: t('guide.q.model.sub'), rows: MODELS.map((id) => ({ id, label: t('guide.model.' + id) })) };
   }
   if (p[0] === 'apple' && p[1] === 'old') {
     return {
-      ask: 'Model', q: 'This iPhone can’t receive MySiren alerts', stop: true,
-      sub: 'MySiren alerts need an iPhone 11 or newer, or an iPhone SE (2020) or newer, on iOS 27.2 or later. Older iPhones can’t install iOS 27.2.',
-      rows: [{ id: 'restart', label: 'Start over' }],
+      ask: t('guide.ask.model'), q: t('guide.q.old'), stop: true,
+      sub: t('guide.q.old.sub'),
+      rows: [{ id: 'restart', label: t('guide.start_over') }],
     };
   }
   if (p[0] === 'android' && p.length === 1) {
-    return { ask: 'Brand', q: 'Which brand?', rows: BRANDS.filter((b) => b.key !== 'iphone').map((b) => ({ id: b.key, label: b.label })) };
+    return { ask: t('guide.ask.brand'), q: t('guide.q.brand'), rows: BRANDS.filter((b) => b !== 'iphone').map((b) => ({ id: b, label: brandLabel(b) })) };
   }
   const b = brandOf(p); const os = osName(b); const min = osMin(b);
   return {
-    ask: `${os} version`, q: `Do you know your ${os} version?`, sub: `MySiren alerts need ${min} or later.`,
+    ask: t('guide.ask.os', { os }), q: t('guide.q.os', { os }), sub: t('guide.q.os.sub', { min }),
     rows: [
-      { id: 'alerts', label: `Yes, ${min} or later`, sub: 'Show me how to check alerts' },
-      { id: 'update', label: `Yes, older than ${min}`, sub: 'Show me how to update' },
-      { id: 'check', label: 'No, I’m not sure', sub: 'Show me how to check' },
+      { id: 'alerts', label: t('guide.os.alerts', { min }), sub: t('guide.os.alerts.sub') },
+      { id: 'update', label: t('guide.os.update', { min }), sub: t('guide.os.update.sub') },
+      { id: 'check', label: t('guide.os.check'), sub: t('guide.os.check.sub') },
     ],
   };
 }
@@ -143,14 +136,17 @@ function frameFor(path) {
 
 /* ------------------------------------------------------------------ page */
 
+// Where the visitor was when the language changed: the page re-renders, then picks up here.
+let resume = null;
+
 export function render(root, ctx, params) { // eslint-disable-line no-unused-vars
   ensureCss();
-  setTitle('Guide');
+  setTitle(t('guide.tab'));
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const body = h('div', { class: 'g-body' });
   const page = h('div', { class: 'g-page' },
-    pageHead('Set up emergency alerts', 'Answer two or three questions on the phone, then follow the demo.'),
+    pageHead(t('guide.title'), t('guide.sub')),
     body);
   root.replaceChildren(h('div', { class: 'wrap' }, page));
 
@@ -162,6 +158,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
   let scale = 1;
   let askUI = null; // { stage, left } while the questions are showing
   let stopView = () => {};
+  let shownPhone = null; // the demo's phone while one is showing
 
   /** Phone drawn at 300×640, scaled so it and its buttons fit the screen. */
   function fit() {
@@ -179,15 +176,24 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
   const query = ctx?.query?.get?.('brand');
   const linked = FOLDED.has(query) ? 'other' : query;
   if (linked === 'iphone') path = ['apple'];
-  else if (LABEL[linked]) path = ['android', linked];
-  if (path.length === 2 && !CHAPTERS[linked]) staticGuide(); else ask();
+  else if (isBrand(linked)) path = ['android', linked];
+  const resumed = resume;
+  resume = null;
+  if (resumed) {
+    ({ path, guessed } = resumed);
+    if (resumed.chapter) { chapter = resumed.chapter; startAt = resumed.step; demo(); } else ask();
+  } else ask();
+  const onLocale = () => {
+    resume = { path, guessed, chapter: shownPhone ? chapter : null, step: shownPhone ? shownPhone.i : 0 };
+  };
+  document.addEventListener('mysiren:locale', onLocale);
 
-  if (!linked) {
+  if (!linked && !resumed) {
     detectBrand().then((d) => {
       if (!alive || path.length || !askUI) return; // the visitor already answered
       if (d.brand === 'iphone') { path = ['apple']; guessed = 1; } else if (d.brand) { path = ['android', d.brand]; guessed = 2; } else if (d.platform === 'android') { path = ['android']; guessed = 1; }
       if (!path.length) return;
-      if (path.length === 2 && !CHAPTERS[d.brand]) staticGuide(); else ask();
+      ask();
     }).catch(() => { /* no guess: the visitor answers */ });
   }
 
@@ -211,7 +217,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
         type: 'button', disabled: !done, on: { click: () => back(k) },
       }, h('span', { class: 'g-n', text: String(k + 1) }), h('span', { class: 'g-qa' },
         h('span', { text: screenFor(path.slice(0, k)).ask }),
-        h('span', { class: 'g-a', text: done ? answerLabel(path, k) + (k < guessed ? ' (guessed)' : '') : 'Answer on the phone' }))));
+        h('span', { class: 'g-a', text: done ? (k < guessed ? t('guide.guessed', { answer: answerLabel(path, k) }) : answerLabel(path, k)) : t('guide.answer_on_phone') }))));
     }));
   }
 
@@ -224,6 +230,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
   function ask(dir) {
     if (!askUI) {
       stopView();
+      shownPhone = null;
       let stopClock = () => {};
       stopView = () => { askUI = null; stopClock(); };
       if (!path.length) setUrl(null);
@@ -232,7 +239,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
         h('div', { class: 'gm-island' }), h('div', { class: 'g-pick-time', 'aria-hidden': 'true', dataset: { live: 'time' } }), stage, h('div', { class: 'gm-homebar' })));
       const left = h('div', { class: 'g-left' });
       body.replaceChildren(h('div', { class: 'g-main' }, left,
-        h('div', { class: 'g-right' }, phoneBox(phone), h('p', { class: 'g-cap', text: 'Tap your answer on the phone screen.' }))));
+        h('div', { class: 'g-right' }, phoneBox(phone), h('p', { class: 'g-cap', text: t('guide.tap_answer') }))));
       askUI = { stage, left, phone };
       stopClock = startLive(phone); // the clock shows the visitor's own time
       dir = null;
@@ -240,8 +247,8 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     const s = screenFor(path);
     askUI.phone.dataset.frame = frameFor(path); // morphs to the phone picked so far
     askUI.left.replaceChildren(
-      h('p', { class: 'g-summary' }, h('span', { class: 'g-summary-phone', text: 'Select your device information' })),
-      h('h3', { class: 'g-steps-h', text: 'Your phone' }),
+      h('p', { class: 'g-summary' }, h('span', { class: 'g-summary-phone', text: t('guide.select_device') })),
+      h('h3', { class: 'g-steps-h', text: t('guide.your_phone') }),
       answersList(!s.stop));
     showScreen(s, dir);
   }
@@ -254,7 +261,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     }, h('div', { class: 'gm-row-main' },
       h('span', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: r.label }), r.sub ? h('span', { class: 'gm-row-sub', text: r.sub }) : null))));
     const pg = h('div', { class: 'g-pp' + (s.stop ? ' g-pp--stop' : '') },
-      path.length ? h('button', { type: 'button', class: 'g-pp-back', on: { click: () => back(path.length - 1) } }, '‹ Back') : null,
+      path.length ? h('button', { type: 'button', class: 'g-pp-back', on: { click: () => back(path.length - 1) } }, t('guide.back')) : null,
       h('div', { class: 'g-pp-body' },
         s.stop ? h('div', { class: 'g-pp-icon', 'aria-hidden': 'true', text: '!' }) : null,
         h('p', { class: 'g-pick-title', text: s.q }),
@@ -276,21 +283,19 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     if (atOsQuestion(path)) { chapter = id; startAt = 0; demo(); return; }
     const next = [...path, id];
     path = next;
-    const b = brandOf(next);
-    if (next[0] === 'android' && b && !CHAPTERS[b]) { staticGuide(); return; }
     ask('fwd');
   }
 
   /** One line above the guide: the phone picked, and a way back to the questions. */
   function summary() {
     return h('p', { class: 'g-summary' },
-      h('span', { class: 'g-summary-phone', text: path[0] === 'apple' ? answerLabel(path, 1) : LABEL[brandOf(path)] }),
-      h('button', { type: 'button', class: 'g-link', on: { click: () => { path = []; guessed = 0; ask(); } } }, 'Change phone'));
+      h('span', { class: 'g-summary-phone', text: path[0] === 'apple' ? answerLabel(path, 1) : brandLabel(brandOf(path)) }),
+      h('button', { type: 'button', class: 'g-link', on: { click: () => { path = []; guessed = 0; ask(); } } }, t('guide.change_phone')));
   }
 
   function tabs(brand) {
-    return h('div', { class: 'tabs g-tabs', role: 'tablist' }, CHAPTERS[brand].map(([k, label]) => h('button', {
-      role: 'tab', type: 'button', 'aria-selected': String(k === chapter), text: label,
+    return h('div', { class: 'tabs g-tabs', role: 'tablist' }, CHAPTERS[brand].map((k) => h('button', {
+      role: 'tab', type: 'button', 'aria-selected': String(k === chapter), text: t('guide.tab.' + k, { os: osName(brand) }),
       on: { click: () => { chapter = k; startAt = 0; demo(); } },
     })));
   }
@@ -302,6 +307,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     const brand = brandOf(path);
     setUrl(brand);
     const P = createPhone(brand, chapter, { frame: frameFor(path) });
+    shownPhone = P;
     if (startAt) { P.go(startAt, false); startAt = 0; }
     const steps = P.demo.steps;
     let playing = !reduced;
@@ -318,24 +324,24 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     const prog = h('div', { class: 'g-prog', 'aria-hidden': 'true' }, steps.map(() => h('i', null, h('b'))));
     // The step text is in the step list, so the caption is for screen readers only: it announces each step.
     const cap = h('p', { class: 'sr-only', 'aria-live': 'polite' });
-    const backBtn = h('button', { type: 'button', class: 'btn', on: { click: () => { pause(); if (P.i > 0) P.go(P.i - 1, false); } } }, '‹ Back');
+    const backBtn = h('button', { type: 'button', class: 'btn', on: { click: () => { pause(); if (P.i > 0) P.go(P.i - 1, false); } } }, t('guide.back'));
     const playBtn = h('button', { type: 'button', class: 'btn g-play', on: { click: togglePlay } });
-    const nextBtn = h('button', { type: 'button', class: 'btn', on: { click: () => { pause(); stepForward(); } } }, 'Next ›');
+    const nextBtn = h('button', { type: 'button', class: 'btn', on: { click: () => { pause(); stepForward(); } } }, t('guide.next'));
     const count = h('span', { class: 'g-count muted' });
 
     // Drawn over the screen: the red box, the "Optional" tag and the finger dot.
     const box = h('div', { class: 'g-box' });
-    const opt = h('div', { class: 'g-opt' }, h('span', { text: 'Optional' }));
+    const opt = h('div', { class: 'g-opt' }, h('span', { text: t('guide.optional') }));
     const tap = h('div', { class: 'g-tap' });
     P.screen.append(box, opt, tap);
 
     body.replaceChildren(h('div', { class: 'g-main' },
       h('div', { class: 'g-left' },
         summary(),
-        DEMO_NOTE[brand] ? h('p', { class: 'unverified', text: DEMO_NOTE[brand] }) : null,
+        DEMO_NOTE.has(brand) ? h('p', { class: 'unverified', text: t('guide.note.' + brand) }) : null,
         tabs(brand),
-        h('h3', { class: 'g-steps-h', text: 'All steps' }),
-        h('ol', { class: 'g-steps', 'aria-label': 'Steps' }, items),
+        h('h3', { class: 'g-steps-h', text: t('guide.all_steps') }),
+        h('ol', { class: 'g-steps', 'aria-label': t('guide.steps') }, items),
         end),
       h('div', { class: 'g-right g-enter' },
         phoneBox(P.el), prog, cap,
@@ -385,7 +391,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
           }
         });
         cap.textContent = steps[n].say;
-        count.textContent = `Step ${n + 1} of ${steps.length}`;
+        count.textContent = t('guide.step_of', { n: n + 1, total: steps.length });
         backBtn.disabled = n === 0;
         nextBtn.disabled = last;
         // The end block appears once the last step has finished playing. The demo then stops.
@@ -489,7 +495,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
 
     function setPlayLabel() {
       const atEnd = !playing && end.classList.contains('on');
-      playBtn.textContent = playing ? '❚❚ Pause' : atEnd ? '↺ Replay' : '▶ Play';
+      playBtn.textContent = t(playing ? 'guide.pause' : atEnd ? 'guide.replay' : 'guide.play');
       playBtn.setAttribute('aria-pressed', String(playing));
     }
     function pause() { playing = false; clearTimeout(timer); setPlayLabel(); freezeBar(); }
@@ -514,7 +520,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       el.append(...[
         h('p', { class: 'g-end-q' }, done ? h('span', { class: 'dot-ok' }) : null, h('strong', { text: e.q })),
         e.note ? h('p', { class: 'muted', text: e.note }) : null,
-        e.link ? h('p', null, h('a', { href: e.link.href, text: e.link.text + ' ›' })) : null,
+        e.link ? h('p', null, h('a', { href: e.link.href, text: t('guide.more', { text: e.link.text }) })) : null,
         done ? null : h('div', { class: 'g-end-opts' }, e.options.map((o) => h('button', {
           type: 'button', class: 'btn', text: o.label,
           on: { click: () => { startAt = o.at || 0; chapter = o.go; demo(); } },
@@ -524,7 +530,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
           h('ul', { class: 'muted' }, e.help.items.map((it) => {
             const [text, go] = [].concat(it);
             return h('li', null, text, go ? ' ' : null, go ? h('button', {
-              type: 'button', class: 'g-link', text: go.label + ' ›',
+              type: 'button', class: 'g-link', text: t('guide.more', { text: go.label }),
               on: { click: () => { startAt = 0; chapter = go.go; demo(); } },
             }) : null);
           }))) : null,
@@ -533,46 +539,9 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     }
   }
 
-  /** Brands without a drawn demo yet: text steps, and a phone showing the menu path. */
-  function staticGuide() {
-    stopView();
-    stopView = () => {};
-    const brand = brandOf(path);
-    setUrl(brand);
-    const menu = PATHS[brand];
-    const steps = [
-      `Update your phone to the latest software, then restart it. MySiren alerts need ${osMin(brand)} or later.`,
-      menu ? `Open ${menu.join(' → ')}.` : 'Open Settings and search for “emergency alerts”. The menu differs by model and OS version.',
-      'Check that every alert type is on, and turn on any that is off. Test Alert is optional.',
-    ];
-    const rows = (menu || ['Settings', 'Search “emergency alerts”']).map((t, n) => h('div', { class: 'gm-row gm-row--plain', style: `animation-delay:${n * 0.9 + 0.4}s` },
-      h('div', { class: 'gm-row-main' }, h('span', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: t })))));
-    // Starts as a generic Android, then morphs into the brand's phone.
-    const phone = h('div', { class: 'gm-phone g-schem', 'aria-hidden': 'true', dataset: { frame: 'android' } }, h('div', { class: 'gm-screen' },
-      h('div', { class: 'gm-island' }),
-      h('div', { class: 'g-schem-body' },
-        h('p', { class: 'g-schem-title', text: 'Menu path' }),
-        h('div', { class: 'gm-group g-schem-rows' }, rows),
-        h('p', { class: 'g-schem-soon', text: `Animated demo for ${LABEL[brand]} coming soon` })),
-      h('div', { class: 'gm-homebar' })));
-
-    body.replaceChildren(h('div', { class: 'g-main' },
-      h('div', { class: 'g-left' },
-        summary(),
-        h('p', { class: 'unverified', text: 'Not yet checked on a device' }),
-        h('h3', { class: 'g-steps-h', text: 'All steps' }),
-        h('ol', { class: 'g-steps', 'aria-label': 'Steps' }, steps.map((s, n) => h('li', { class: 'g-step' },
-          h('div', { class: 'g-row' }, h('span', { class: 'g-n', text: String(n + 1) }), h('span', { text: s }))))),
-        h('div', { class: 'g-end on' },
-          h('p', { class: 'g-end-q' }, h('strong', { text: 'Then confirm it worked.' })),
-          h('p', { class: 'muted' }, 'After the next alert, check ', h('a', { href: '#/history', text: 'History' }),
-            '. Many Android phones also list received alerts at the bottom of the same settings page.'))),
-      h('div', { class: 'g-right g-enter' }, phoneBox(phone))));
-    setTimeout(() => { phone.dataset.frame = frameFor(path); }, 80);
-  }
-
   return () => {
     alive = false;
+    document.removeEventListener('mysiren:locale', onLocale);
     stopView();
     removeEventListener('resize', fit);
   };

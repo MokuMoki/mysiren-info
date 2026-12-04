@@ -2,7 +2,8 @@
 // GET {base}/hit/{ns}/{alert_id}__{state}  adds one; /get/ reads without adding (404 = never hit = 0).
 // A third counter {alert_id}__ALL holds the total, so an alert nobody reported costs one request, not 17.
 // If Abacus fails (network / 5xx), the feature hides itself silently.
-import { h, alertHref, alertStates, isActive, nowMs, toast } from './util.js';
+import { h, alertHref, alertStates, isActive, nowMs, toast, stateEntries } from './util.js';
+import { t } from './i18n.js';
 
 export const OUTSIDE = 'OUTSIDE';
 const ALL = 'ALL';
@@ -58,7 +59,7 @@ const already = (id) => { try { return !!localStorage.getItem(lsKey(id)); } catc
 const WEEK = 7 * 864e5;
 /** Reports are taken while the alert is live and for 7 days after it was issued. */
 export const canReport = (alert) => isActive(alert) || nowMs() - Date.parse(alert.issued_at) < WEEK;
-const people = (n) => (n === 1 ? '1 person got this' : `${n} people got this`);
+const people = (n) => t('metoo.people', { count: n });
 
 /** Live row: a quiet "N people got this" link, or nothing while the count is 0 or Abacus is down. */
 export function metooCount(alert, cfg) {
@@ -77,25 +78,25 @@ export function metooButton(alert, cfg, { onCounts } = {}) {
   const closed = h('span', { class: 'muted small' });
   let total = 0;
   const label = () => {
-    if (already(alert.id)) { btn.textContent = `✓ You reported · ${total}`; btn.disabled = true; }
-    else btn.textContent = `I got this too · ${total}`;
+    if (already(alert.id)) { btn.textContent = t('metoo.reported', { count: total }); btn.disabled = true; }
+    else btn.textContent = t('metoo.button', { count: total });
   };
 
   const targets = alertStates(alert, cfg);
   const select = h('select', { class: 'metoo-select', required: true },
-    h('option', { value: '', text: 'Choose a state…' }),
-    [...Object.entries(cfg.states), [OUTSIDE, 'Outside Malaysia']].map(([code, name]) => h('option', { value: code, text: name })));
+    h('option', { value: '', text: t('metoo.choose') }),
+    [...stateEntries(cfg), [OUTSIDE, t('metoo.outside')]].map(([code, name]) => h('option', { value: code, text: name })));
   if (targets.length === 1) select.value = targets[0];
-  const send = h('button', { type: 'submit', class: 'btn btn-primary', text: 'Send' });
-  const err = h('p', { class: 'small', hidden: true, text: 'Could not send. Please try again later.' });
+  const send = h('button', { type: 'submit', class: 'btn btn-primary', text: t('metoo.send') });
+  const err = h('p', { class: 'small', hidden: true, text: t('metoo.error') });
   const dlg = h('dialog', { class: 'metoo-dialog' },
     h('form', { method: 'dialog' },
-      h('h3', { text: 'I got this alert too' }),
-      h('label', { class: 'small' }, 'Where were you when it arrived?', select),
+      h('h3', { text: t('metoo.title') }),
+      h('label', { class: 'small' }, t('metoo.where'), select),
       err,
-      h('p', { class: 'small muted', text: 'Self-reported, not verified. One report per browser, as a courtesy rather than a lock.' }),
+      h('p', { class: 'small muted', text: t('metoo.note') }),
       h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn', text: 'Cancel', on: { click: () => dlg.close() } }), send)));
+        h('button', { type: 'button', class: 'btn', text: t('common.cancel'), on: { click: () => dlg.close() } }), send)));
   dlg.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!select.value) return;
@@ -110,7 +111,7 @@ export function metooButton(alert, cfg, { onCounts } = {}) {
       if (c) onCounts?.(c);
       label();
       dlg.close();
-      toast('Thanks, your report was added');
+      toast(t('metoo.thanks'));
     } catch { err.hidden = false; } finally { send.disabled = false; }
   });
   btn.addEventListener('click', () => { document.body.append(dlg); dlg.showModal(); select.focus(); });

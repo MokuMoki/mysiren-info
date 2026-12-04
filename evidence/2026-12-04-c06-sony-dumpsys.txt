@@ -1,0 +1,9 @@
+MYSIREN-LOG v1
+device: Sony XQ-EC72
+android: 16
+network: MY MAXIS,
+phone_time: 2026-12-04T07:18:41+0800
+SERVICE com.google.android.cellbroadcastservice/com.android.cellbroadcastservice.DefaultCellBroadcastService cc84ea5 pid=4131 user=0
+    2026-11-28T16:46:49.008729 - Dispatching emergency SMS CB, SmsCbMessage is: SmsCbMessage{geographicalScope=1, serialNumber=18832, location=[...], serviceCategory=4380, language=en, body=UJIAN TEKNIKAL MYSIREN ? Ini merupakan ujian sistem amaran. Ujian amaran di seluruh negara pada 29 November 2026, jam 10.10 pagi, kekal seperti yang dijadualkan. Anda menerima mesej ini kerana telah mengaktifkan tetapan Test Alerts. _____________________MYSIREN TECHNICAL TEST ? This is a system Test Alert. The National Alert on 29 November 2026 at 10.10 am remains as scheduled. You have received this message because you have enabled Test Alerts., priority=3, SmsCbCmasInfo{messageClass=4, category=-1, responseType=-1, severity=-1, urgency=-1, certainty=-1}, maximumWaitingTime=255, received time=1795855608961, slotIndex = 0, geo=null}
+    2026-11-29T10:10:07.065244 - Dispatching emergency SMS CB, SmsCbMessage is: SmsCbMessage{geographicalScope=1, serialNumber=18848, location=[...], serviceCategory=4370, language=en, body=MySiren UJIAN. Ini adalah Ujian Sistem Amaran MySiren di seluruh negara pada 29 November 2026. Sila abaikan mesej ini kerana tiada tindakan diperlukan_________________________________ MySiren TEST. This is MySiren?s National Alert Test, conducted on 29 November 2026. Please ignore this message as no action is required., priority=3, SmsCbCmasInfo{messageClass=0, category=-1, responseType=-1, severity=-1, urgency=-1, certainty=-1}, maximumWaitingTime=255, received time=1795918207051, slotIndex = 0, geo=null}
+END

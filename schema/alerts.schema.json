@@ -26,6 +26,18 @@
     }
   },
   "$defs": {
+    "localizedText": {
+      "description": "Prose that can be translated: a plain string (shown in every language), or an object of language code to text with English required, e.g. {\"en\": \"Electricity supply disruption\", \"ms\": \"Gangguan bekalan elektrik\"}. Never used for message text, which keeps its own language parts. See docs/I18N.md.",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "required": ["en"],
+          "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+          "additionalProperties": { "type": "string" }
+        }
+      ]
+    },
     "stateCode": {
       "description": "ISO 3166-2:MY. 01 Johor, 02 Kedah, 03 Kelantan, 04 Melaka, 05 Negeri Sembilan, 06 Pahang, 07 Pulau Pinang, 08 Perak, 09 Perlis, 10 Selangor, 11 Terengganu, 12 Sabah, 13 Sarawak, 14 WP Kuala Lumpur, 15 WP Labuan, 16 WP Putrajaya",
       "enum": [
@@ -181,13 +193,14 @@
             "districts": {
               "type": "array",
               "items": {
-                "type": "string"
+                "$ref": "#/$defs/localizedText"
               },
-              "uniqueItems": true
+              "uniqueItems": true,
+              "description": "District names. Translatable (localizedText)."
             },
             "description": {
-              "type": "string",
-              "description": "Human text shown on the page, e.g. 'Sabah, statewide'."
+              "$ref": "#/$defs/localizedText",
+              "description": "Human text shown on the page, e.g. 'Sabah, statewide'. Translatable (localizedText)."
             },
             "geometry": {
               "type": [
@@ -230,18 +243,12 @@
           "format": "date-time"
         },
         "reason": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Short cause in plain words, e.g. 'Electricity supply disruption'."
+          "anyOf": [{ "$ref": "#/$defs/localizedText" }, { "type": "null" }],
+          "description": "Short cause in plain words, e.g. 'Electricity supply disruption'. Translatable (localizedText)."
         },
         "issuer": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Agency named in the message or by official source, e.g. NADMA, MCMC."
+          "anyOf": [{ "$ref": "#/$defs/localizedText" }, { "type": "null" }],
+          "description": "Agency named in the message or by official source, e.g. NADMA, MCMC. Translatable (localizedText)."
         },
         "channel": {
           "type": "object",
@@ -257,11 +264,8 @@
               "description": "3GPP TS 23.041 Message Identifier, if known (needs Android or SDR)."
             },
             "ios_setting": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "iOS Government Alerts toggle that controls it, e.g. 'Test Alert'."
+              "anyOf": [{ "$ref": "#/$defs/localizedText" }, { "type": "null" }],
+              "description": "iOS Government Alerts toggle that controls it, e.g. 'Test Alert'. Translatable (localizedText), as iOS names it in each language."
             },
             "serial_number": {
               "type": [
@@ -339,11 +343,8 @@
                 "format": "date-time"
               },
               "device": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "e.g. 'iPhone', 'Android (Xiaomi)'."
+                "anyOf": [{ "$ref": "#/$defs/localizedText" }, { "type": "null" }],
+                "description": "e.g. 'iPhone', 'Android (Xiaomi)'. Translatable (localizedText): the words around the product name, such as 'Malay UI', are prose."
               },
               "carrier": {
                 "type": [
@@ -380,8 +381,8 @@
                     "maximum": 119.5
                   },
                   "label": {
-                    "type": "string",
-                    "description": "Coarse place name. Round coordinates to 2 decimals (~1 km) for privacy."
+                    "$ref": "#/$defs/localizedText",
+                    "description": "Coarse place name. Round coordinates to 2 decimals (~1 km) for privacy. Translatable (localizedText)."
                   }
                 }
               },
@@ -422,10 +423,8 @@
           }
         },
         "notes": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "anyOf": [{ "$ref": "#/$defs/localizedText" }, { "type": "null" }],
+          "description": "Free notes, one per line. Translatable (localizedText)."
         }
       },
       "allOf": [

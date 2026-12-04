@@ -1,7 +1,8 @@
 // Malaysia map: two SVG panels (Peninsular, Borneo), the same design as airquality.mokumoki.dev.
 // Shapes come from assets/malaysia-states.json (geoBoundaries / OpenStreetMap, ODbL), pre-projected.
 // No map library and no tiles.
-import { h, tierBadge, alertHref, alertStates, timeAgo } from './util.js';
+import { h, tierBadge, alertHref, alertStates, timeAgo, stateName } from './util.js';
+import { t, tn, localized } from './i18n.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs = {}) => {
@@ -23,7 +24,7 @@ function geometryPath(geom, p) {
   return polys.map((rings) => rings.map((ring) => 'M' + ring.map(([x, y]) => project(x, y, p).map((n) => n.toFixed(1)).join(' ')).join('L') + 'Z').join('')).join('');
 }
 
-const PANELS = [['peninsular', 'Peninsular Malaysia'], ['borneo', 'Sabah, Sarawak and Labuan']];
+const PANELS = ['peninsular', 'borneo']; // labels: map.panel.<panel>
 let uid = 0;
 
 /**
@@ -35,7 +36,10 @@ export function createMap(el, ctx, { interactive = true } = {}) {
   el.classList.add('map');
   const panelsEl = h('div', { class: 'map-panels' });
   const info = h('div', { class: 'map-info', hidden: true });
-  const attrib = h('div', { class: 'map-attrib' }, 'Map boundaries: ', h('a', { href: 'https://www.geoboundaries.org', target: '_blank', rel: 'noopener', text: 'geoBoundaries' }), ' (OpenStreetMap, Wambacher; ODbL 1.0)');
+  const attrib = h('div', { class: 'map-attrib' }, tn('map.attrib', {
+    osm: (s) => h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener', text: s }),
+    link: (s) => h('a', { href: 'https://www.geoboundaries.org', target: '_blank', rel: 'noopener', text: s }),
+  }));
   el.append(panelsEl, info, attrib);
   if (!interactive) el.dataset.static = 'true';
   info.addEventListener('click', (e) => e.stopPropagation());
@@ -50,17 +54,17 @@ export function createMap(el, ctx, { interactive = true } = {}) {
 
   function showInfo(iso) {
     selected = iso;
-    const name = ctx.config.states[iso] || iso;
+    const name = stateName(iso, ctx.config);
     const hits = state.alerts.filter((a) => alertStates(a, ctx.config).includes(iso));
     const last = hits.length ? null : ctx.alerts.find((a) => alertStates(a, ctx.config).includes(iso));
     const n = state.metoo?.byState?.[iso];
     info.replaceChildren(
       h('div', { class: 'map-info__head' }, h('strong', { text: name }),
-        h('button', { type: 'button', class: 'map-info__close', 'aria-label': 'Close', text: '×', on: { click: (e) => { e.stopPropagation(); hideInfo(); } } })),
+        h('button', { type: 'button', class: 'map-info__close', 'aria-label': t('common.close'), text: '×', on: { click: (e) => { e.stopPropagation(); hideInfo(); } } })),
       ...hits.map(row),
-      ...(last ? [h('div', { class: 'small muted', text: 'No active alert.' }), h('div', { class: 'small muted', text: 'Last alert:' }), row(last)] : []),
-      ...(!hits.length && !last ? [h('div', { class: 'small muted', text: 'No alerts recorded for this state yet.' })] : []),
-      ...(n ? [h('div', { class: 'small muted', text: `${n} self-reported “I got this too”` })] : []),
+      ...(last ? [h('div', { class: 'small muted', text: t('map.no_active') }), h('div', { class: 'small muted', text: t('map.last') }), row(last)] : []),
+      ...(!hits.length && !last ? [h('div', { class: 'small muted', text: t('map.none') })] : []),
+      ...(n ? [h('div', { class: 'small muted', text: t('map.metoo_state', { count: n }) })] : []),
     );
     info.hidden = false;
     for (const [k, r] of Object.entries(regionEls)) r.g.dataset.active = String(k === iso);
@@ -85,7 +89,8 @@ export function createMap(el, ctx, { interactive = true } = {}) {
 
   function build() {
     const p = asset.projection;
-    for (const [panel, label] of PANELS) {
+    for (const panel of PANELS) {
+      const label = t('map.panel.' + panel);
       const [vx, vy, vw, vh] = asset.panels[panel].viewBox;
       const svg = s('svg', { class: 'map-svg', viewBox: `${vx} ${vy} ${vw} ${vh}`, preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': label });
       const defs = s('defs');
@@ -96,7 +101,7 @@ export function createMap(el, ctx, { interactive = true } = {}) {
       for (const shape of Object.values(asset.regions)) {
         if (shape.panel !== panel) continue;
         const g = s('g', interactive
-          ? { class: 'map-region', 'data-iso': shape.iso, 'data-active': 'false', tabindex: '0', role: 'button', 'aria-label': ctx.config.states[shape.iso] || shape.iso }
+          ? { class: 'map-region', 'data-iso': shape.iso, 'data-active': 'false', tabindex: '0', role: 'button', 'aria-label': stateName(shape.iso, ctx.config) }
           : { class: 'map-region', 'data-iso': shape.iso, 'data-active': 'false' });
         const path = s('path', { d: shape.path, 'fill-rule': 'evenodd', 'vector-effect': 'non-scaling-stroke' });
         g.append(path);
@@ -139,7 +144,7 @@ export function createMap(el, ctx, { interactive = true } = {}) {
           if (!inPanel(pt)) continue;
           const c = s('circle', { cx: pt[0], cy: pt[1], r: vw / 120, class: 'map-pin' });
           c.append(s('title'));
-          c.firstChild.textContent = rep.location.label || 'Report';
+          c.firstChild.textContent = localized(rep.location.label) || t('map.report');
           g.append(c);
         }
       }
@@ -150,7 +155,7 @@ export function createMap(el, ctx, { interactive = true } = {}) {
           const r = Math.min(vw / 18, vw / 140 * (1.5 + Math.sqrt(n)));
           const c = s('circle', { cx: shape.centroid[0], cy: shape.centroid[1], r, class: 'map-metoo' });
           c.append(s('title'));
-          c.firstChild.textContent = `${n} self-reported`;
+          c.firstChild.textContent = t('map.metoo_dot', { count: n });
           g.append(c);
         }
       }
@@ -159,7 +164,7 @@ export function createMap(el, ctx, { interactive = true } = {}) {
   }
 
   loadAsset().then((a) => { if (!dead) { asset = a; build(); } }).catch(() => {
-    el.append(h('p', { class: 'muted', text: 'Map could not load.' }));
+    el.append(h('p', { class: 'muted', text: t('map.failed') }));
   });
 
   return {

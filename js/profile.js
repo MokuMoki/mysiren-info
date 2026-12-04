@@ -1,6 +1,7 @@
 // Two-sided profile card, ported from airquality.mokumoki.dev/about (without the secret-code button).
 // Front: MokuMoki (Reddit, GitHub). Back: Cheng Wei Lun (Facebook, LinkedIn). Click anywhere but a link to flip.
 import { h } from './util.js';
+import { t } from './i18n.js';
 
 const EMAIL = 'contact@mokumoki.dev';
 const KOFI = 'https://ko-fi.com/Q4L3292ZCJ';
@@ -36,7 +37,7 @@ function link(brand, href, label) {
 
 function kofi() {
   const a = h('a', { class: 'kofi-button', href: KOFI, target: '_blank', rel: 'noopener noreferrer' },
-    icon('kofi', 22, 'kofi-button__cup'), 'Support on Ko-fi', h('span', { class: 'sr-only', text: ' (opens in a new tab)' }));
+    icon('kofi', 22, 'kofi-button__cup'), t('profile.kofi'), h('span', { class: 'sr-only', text: t('profile.new_tab') }));
   a.addEventListener('click', (e) => e.stopPropagation());
   return a;
 }
@@ -47,10 +48,10 @@ function face(side) {
     h('img', {
       class: 'profile-card__photo', width: 112, height: 112, loading: 'lazy', decoding: 'async',
       src: front ? '/assets/profile/mokumoki.jpg' : '/assets/profile/cheng-wei-lun.jpg',
-      alt: front ? 'MokuMoki\'s avatar: a drawing of Hitori "Bocchi" Gotoh from Bocchi the Rock!' : 'Photo of Cheng Wei Lun',
+      alt: t(front ? 'profile.avatar_alt' : 'profile.photo_alt'),
     }),
     h('p', { class: 'profile-card__name', text: front ? 'MokuMoki' : 'Cheng Wei Lun' }),
-    h('p', { class: 'profile-card__role', text: front ? 'Creator of MySiren Info' : 'IT Administrator' }),
+    h('p', { class: 'profile-card__role', text: t(front ? 'profile.role.front' : 'profile.role.back') }),
     h('div', { class: 'profile-card__links' }, front
       ? [link('reddit', 'https://www.reddit.com/user/NicholasCWL/', 'Reddit'), link('github', 'https://github.com/MokuMoki', 'GitHub')]
       : [link('facebook', 'https://www.facebook.com/nicholascwl25/', 'Facebook'), link('linkedin', 'https://www.linkedin.com/in/nicholascwl25/', 'LinkedIn')]),
@@ -62,7 +63,7 @@ function face(side) {
 export function profileCard() {
   const front = face('front'), back = face('back');
   const card = h('div', { class: 'profile-card', 'data-flipped': 'false' }, h('div', { class: 'profile-card__inner' }, front, back));
-  const hint = h('button', { type: 'button', class: 'profile-hint', 'aria-pressed': 'false', text: 'Tap or click the card to meet the person behind the name.' });
+  const hint = h('button', { type: 'button', class: 'profile-hint', 'aria-pressed': 'false', text: t('profile.hint') });
   const set = (flipped) => {
     card.dataset.flipped = String(flipped);
     hint.setAttribute('aria-pressed', String(flipped));

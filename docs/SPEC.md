@@ -39,7 +39,7 @@ The design follows the Healthchecks.io dashboard: a white page, one thin top bar
 
 **Tier badges** are small outlined pills, each in its tier's colour from the Tier naming table: dark red for National, red for Severe, green for All clear, grey for Test, blue for Exercise and amber for AMBER. The words always carry the meaning and the colour only supports it.
 
-**Footer** is one grey line: "Unofficial. Not affiliated with MCMC or NADMA.", then links to GitHub, the JSON data and About.
+**Footer** is one grey line: "Unofficial. Not affiliated with MCMC or NADMA.", then links to GitHub, the JSON data and About. At its right end, after "Updated …", the **language switch**: English · Melayu · 华语 as one pill-shaped button group, each name in its own language. A grey chip slides to the language picked (no animation under `prefers-reduced-motion`), and the page re-renders in place. The first visit follows the browser's languages (`navigator.languages`: any `ms-*` → Melayu, any `zh-*` → 华语), else English. A pick is saved in `localStorage` key `lang`; nothing is saved before that. Text not yet translated shows in English (`docs/I18N.md`).
 
 ## Live page (`#/live`, the home page)
 
@@ -82,7 +82,7 @@ Rows are 70 px with a hairline between them, as in the reference. On mobile, eac
 
 ## Guide page (`#/guide`)
 
-The Guide page walks the visitor through setup on an animated phone mockup. It asks its questions on the phone itself: **Apple or Android**, then **which iPhone** (iPhone 11 series or later / iPhone SE (2020) or later / iPhone XS or older, which can't receive alerts) or **which brand**, then **"Do you know your iOS / Android version?"** (Yes, at the minimum or later → check alerts; Yes, older → update; No → check the version). The answers show beside the phone and each can be changed. Every brand has a mockup (iPhone, Samsung, Xiaomi / Redmi / POCO, and Other Android, drawn as stock Android 16 with a note that each maker may differ) with three demos, shown as tabs in setup order: Check version, Update, Check alerts. Every alert type is drawn on except Test Alert, as on a new phone, and the demo has the visitor check they are still on. A brand without a mockup would get a static guide with its menu path (`PATHS` in `js/pages/guide.js`; none at the moment). The phone's body morphs with the answers (no phone, iPhone, iPhone SE, Android, brand). Every mockup follows the site's light or dark theme and shows the visitor's real time, date and (in Chromium) battery level, and a weather widget for the Malaysian city nearest the Cloudflare data centre serving them (from `/cdn-cgi/trace`, else Kuala Lumpur), fetched from Open-Meteo. No browser location is used. Build details are in `docs/GUIDE-MOCKUPS.md`.
+The Guide page walks the visitor through setup on an animated phone mockup. It asks its questions on the phone itself: **Apple or Android**, then **which iPhone** (iPhone 11 series or later / iPhone SE (2020) or later / iPhone XS or older, which can't receive alerts) or **which brand**, then **"Do you know your iOS / Android version?"** (Yes, at the minimum or later → check alerts; Yes, older → update; No → check the version). The answers show beside the phone and each can be changed. Every brand has a mockup (iPhone, Samsung, Xiaomi / Redmi / POCO, and Other Android, drawn as stock Android 16 with a note that each maker may differ) with three demos, shown as tabs in setup order: Check version, Update, Check alerts. Every alert type is drawn on except Test Alert, as on a new phone, and the demo has the visitor check they are still on. The phone's body morphs with the answers (no phone, iPhone, iPhone SE, Android, brand). Every mockup follows the site's light or dark theme and shows the visitor's real time, date and (in Chromium) battery level, and a weather widget for the Malaysian city nearest the Cloudflare data centre serving them (from `/cdn-cgi/trace`, else Kuala Lumpur), fetched from Open-Meteo. No browser location is used. Build details are in `docs/GUIDE-MOCKUPS.md`.
 
 Detection only prefills the answers, marked "(guessed)". "Change phone" starts the questions again, so a wrong guess costs one tap.
 
@@ -113,7 +113,7 @@ Nothing is stored or sent anywhere.
 
 Troubleshooting and "My phone reads alerts aloud" live in the FAQ, not on the Guide page.
 
-**Screenshots** supplied for a brand are the source for its drawn mockup (see `docs/GUIDE-MOCKUPS.md`); they are not shown on the page. Keep any that are committed in `assets/guide/<brand>/step-<n>.webp`: 1080 px wide, WebP, under 150 KB each, with personal details cropped out.
+**Screenshots** supplied for a brand are the source for its drawn mockup (see `docs/GUIDE-MOCKUPS.md`); they are not shown on the page. They stay out of the repo (`evidence/raw/` or elsewhere).
 
 ## Submit page (`#/submit`)
 
@@ -125,10 +125,10 @@ The page is a single 720 px column with two sections divided by a hairline, in t
 
 | Form | Tally title | Link | Embed URL |
 | --- | --- | --- | --- |
-| A: screenshot | mySirenInfo General Submission Form | [tally.so/r/gbMMEP](https://tally.so/r/gbMMEP) | `https://tally.so/embed/gbMMEP?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1` |
-| B: adb output | mySirenInfo ADB Output Submission Form | [tally.so/r/Kpl6Q8](https://tally.so/r/Kpl6Q8) | `https://tally.so/embed/Kpl6Q8?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1` |
+| A: screenshot | Screenshot Submission Form | [tally.so/r/gbMMEP](https://tally.so/r/gbMMEP) | `https://tally.so/embed/gbMMEP?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1` |
+| B: adb output | ADB Output Submission Form | [tally.so/r/Kpl6Q8](https://tally.so/r/Kpl6Q8) | `https://tally.so/embed/Kpl6Q8?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1` |
 
-For the alert pre-fill, append `&alert_id=<id>&page_url=<url>` to the embed URL. This only works if both forms have Tally hidden fields with exactly those names.
+For the alert pre-fill, append `&alert_id=<id>&page_url=<url>` to the embed URL. Both forms have Tally hidden fields with exactly those names (checked 4 Dec through the Tally connector).
 
 As built, form A always asks for the title shown on the phone and the message text, with a tip to press and hold the alert to copy it on Android. That replaces the planned show-only-for-new-alerts logic and gives an exact-text source for every submission. Form B has the three fields: raw output, email and attribution.
 
@@ -211,13 +211,13 @@ END
 | --- | --- | --- | --- |
 | 1 | Script output: "Paste everything from MYSIREN-LOG v1 to END" | Long answer, no character limit | Yes |
 | 2 | Email: "Only if you're happy to be contacted. Leave blank to stay anonymous." | Email | No |
-| 3 | "I agree the alert details in this output may be published on mysiren.mokumoki.dev under CC BY 4.0." | Checkbox | Yes |
+| 3 | "I agree the alert details in this output, and the output itself with the cell location removed, may be published under CC BY 4.0" (as in Tally since 4 Dec) | Checkbox | Yes |
 
 All three are visible. Two hidden fields, `alert_id` and `page_url`, can ride along to show which alert page sent the visitor. They're optional and the submitter never sees them.
 
-**Privacy note on the page:** the output holds the phone model, Android version, network name and the emergency alerts. Android already hides the cell location in it (`location=SmsCbLocation:[...]`). Submissions are anonymous unless you add an email. The raw paste stays in Tally and is deleted within 30 days. Only the extracted alert details are published, credited as "Android cell broadcast log".
+**Privacy note on the page:** the output holds the phone model, Android version, network name and the emergency alerts. Some phones also log a cell location on each alert line: the network code, the location area code and the cell ID (`location=[<network code>,<area code>,<cell ID>]`, first seen in a Sony XQ-EC72 log, 4 Dec), which places the phone within one mast's coverage. Others, such as the Xiaomi, hide it themselves (`location=SmsCbLocation:[...]`). Before a log goes into `evidence/`, every cell location is replaced with `location=[...]`, and the page says so. Submissions are anonymous unless you add an email. The raw paste stays in Tally and is deleted within 30 days. Only the extracted alert details and the redacted log are published, credited under Sources as "Broadcast dump (adb)".
 
-**Processing:** Nicholas pastes the submission into the same parser. Each new serial or channel goes into `channel.*` and `message.parts`, and the `device` and `network` lines become a `reports[]` entry. A message code not yet on the site starts a new alert.
+**Processing:** Nicholas pastes the submission into the same parser, then saves it to `evidence/` with the cell locations redacted (`sed -E 's/location=\[[^]]*\]/location=[...]/g'`). Each new serial or channel goes into `channel.*` and `message.parts`, and the `device` and `network` lines become a `reports[]` entry. A message code not yet on the site starts a new alert.
 
 ## About page (`#/about`)
 
@@ -297,7 +297,7 @@ Every alert has a **Preview** button, both in its History row menu and on its de
 | Kitten TTS (tiny neural) | About 8 MB model plus 2 MB runtime | No, English (US) only | More natural | Optional "English voice" mode only |
 | Piper (neural) | 15–60 MB per voice | No standard Malay voice | Very natural | Not used: too big for a preview button |
 
-**Decision:** English voice only. The browser's own English voice is the default. The fallback is eSpeak-NG with only its `en` data bundled (under 3.2 MB), loaded after the warning is accepted. Reading the Malay text with an English voice matches what users reported. eSpeak-NG is GPL-3.0, so serve it as a separate, unmodified file with its licence and a source link. Cloudflare Pages serves static files free, and the file is well under the 25 MiB per-file cap.
+**Decision:** English voice only, whatever language the site is shown in. The browser's own English voice is the default. The fallback is eSpeak-NG with only its `en` data bundled (under 3.2 MB), loaded after the warning is accepted. Reading the Malay text with an English voice matches what users reported. eSpeak-NG is GPL-3.0, so serve it as a separate, unmodified file with its licence and a source link. Cloudflare Pages serves static files free, and the file is well under the 25 MiB per-file cap.
 
 **FAQ entry:** "My phone reads alerts aloud". Android: Settings → Safety & emergency → Wireless emergency alerts → **Speak alert message**, if your phone shows it. If not, the phone maker has hidden it.
 
@@ -407,18 +407,21 @@ Confirmed on 2 Dec on a phone with Google's cell broadcast module: \`adb shell d
 | `message.verified` | bool | no | Set to true after checking it character by character against a device. |
 | `area.scope` | enum | yes | `nationwide`, `states`, `districts`, `local` or `unknown` |
 | `area.states` | array | yes | ISO 3166-2:MY codes, MY-01 to MY-16. At least one when scope is `states`. |
-| `area.districts` | array | no | Free text, as officially named. |
-| `area.description` | string | yes | The words shown on the page. |
+| `area.districts` | array | no | Free text, as officially named. Each name is translatable text. |
+| `area.description` | text | yes | The words shown on the page. Translatable. |
 | `area.geometry` | GeoJSON | no | Only when an official target area is known. |
 | `status` | enum | yes | `active` or `ended` |
 | `expires_at` | date-time | when active | The live map hides after this time. |
 | `ended_at` | date-time | no | When it was officially cancelled or closed. |
-| `reason`, `issuer` | string | no | For example "Electricity supply disruption", "NADMA". |
+| `reason`, `issuer` | text | no | For example "Electricity supply disruption", "NADMA". Translatable. |
 | `channel.cbs_message_id` | int | no | 3GPP Message Identifier, readable only from Android or an SDR. |
-| `channel.ios_setting` | string | no | The iOS toggle that controls it. |
+| `channel.ios_setting` | text | no | The iOS toggle that controls it. Translatable. |
 | `related[]` | array | no | `update_of`, `cancels`, `announces` or `test_for`, plus an id. |
 | `reports[]` | array | no | One per device sighting: time, device, carrier, header as displayed, coarse location, screenshot path. These give the map pins. |
 | `sources[]` | array | no | `device`, `official`, `news` or `social`, plus a URL. |
+| `notes` | text | no | Free notes, one per line. Translatable. |
+
+**Translatable** fields (`reason`, `issuer`, `notes`, `channel.ios_setting`, `area.description`, `area.districts[]`, and each report's `device` and `location.label`) take a plain string, shown in every language, or an object such as `{"en": "Electricity supply disruption", "ms": "Gangguan bekalan elektrik"}`, with English required. Message text never does: it has its own `parts`. See `docs/I18N.md`.
 
 The schema applies two conditional rules. An `active` alert must have `expires_at`, and scope `states` needs at least one state. Report coordinates are rounded to 2 decimals (about 1 km) before commit, so the repo doesn't publish anyone's exact location.
 
@@ -427,7 +430,7 @@ The schema applies two conditional rules. An `active` alert must have `expires_a
 **From the cell broadcast log** (added 2 Dec, all optional):
 
 - `channel.serial_number` is the 16-bit serial. It splits into `geographical_scope` (2 bits: `cell_immediate`, `plmn` for network-wide, `location_area`, `cell_normal`), `message_code` (10 bits) and `update_number` (4 bits). The same serial with a higher update number means an edited re-send of the same alert, so it stays one alert. A new message code means a new alert.
-- `message.parts[]` lists one entry per broadcast that carried the alert: `cbs_message_id`, `language`, `verbatim`, `received_at`. Some alerts arrive as an English broadcast plus a Malay copy on the matching additional-language channel (channel + 13, e.g. 4380 → 4393), with the same serial. The detail page shows each part under an EN / BM tab.
+- `message.parts[]` lists one entry per broadcast that carried the alert: `cbs_message_id`, `language`, `verbatim`, `received_at`. Some alerts arrive as an English broadcast plus a Malay copy on the matching additional-language channel (channel + 13, e.g. 4380 → 4393), with the same serial. The detail page shows each part under an EN / BM tab. The tab opened first follows the site language: BM for Malay visitors when the alert has a Malay part, EN otherwise (Chinese included), and an alert with one part shows that part.
 - `time_precision: "second"` is for times taken from the log.
 
 So far the message codes are 148 (26 Nov test), 153 (28 Nov) and 154 (29 Nov), all network-wide. The numbering looks sequential, so codes 149–152 were probably other broadcasts this phone didn't receive, such as the Sabah alerts. A gap in the codes is a hint to look for a missed alert.
@@ -463,7 +466,7 @@ mysiren-info/
 ├─ style.css
 ├─ data/alerts.json      # the only file edited per alert
 ├─ schema/alerts.schema.json
-├─ assets/my-states.geojson   # 16 state boundaries; assets/guide/<brand>/ holds guide screenshots
+├─ assets/my-states.geojson   # 16 state boundaries; assets/guide/ios-27.png is the iOS 27 icon
 ├─ evidence/             # redacted screenshots
 └─ .github/workflows/validate.yml
 ```
@@ -496,9 +499,11 @@ Two things carry over. First, the NZ map shows that full text plus a map is the 
 
 - [ ] Sabah alerts (26 Nov, 1 Dec): no access to their exact text, so they stay `verified: false`. The two tests and the National Alert were verified on 2 Dec from Android alert history.
 - [ ] Test the Submit page's MySiren command on the Xiaomi and Samsung, in PowerShell and on macOS, and log channel numbers from the next alert (see "Capturing channel numbers").
-- [ ] Help screenshots from iPhone, Xiaomi and Samsung. Other brands get text-only guides until someone submits screenshots.
-- [ ] Tally forms are built (A gbMMEP, B Kpl6Q8). Still to do: confirm both have the hidden fields alert\_id and page\_url, then put the IDs into `app.js`.
+- [ ] Help screenshots from iPhone, Xiaomi and Samsung. Other brands use the Other Android demo until someone submits screenshots.
+- [ ] Malay and Chinese screenshots from Nicholas's iPhone, Samsung and Xiaomi, so those Guide phones can show in Malay and Chinese. Until then every phone is English (`docs/I18N.md`, "The drawn phones").
+- [ ] Malay and Chinese Tally forms, built by Nicholas. The page already takes one form ID per language (`docs/I18N.md`, "Tally forms").
+- [ ] Not yet decided: a phone-side `sed` in the MySiren command that removes the cell location before the output is copied. The script must stay free of double quotes (PowerShell 5.1), and the command would need testing again on a phone.
 - [ ] Connect the custom domain `mysiren.mokumoki.dev` to the Pages project `mysiren-info`.
 - [ ] Reopened: the 26 Nov Sabah alert's "OK (1/2)". The 26 Nov test showed MySiren sends a Malay copy on the additional-language channel with the same serial, so the Sabah Severe alert most likely had one too, on 4386–4391. It may not be online, but anyone who was in the 7 districts may still have it in their phone's alert history. Ask for it through Submit evidence.
 
-**Closed:** Malay TTS voice (not needed). Channel numbers for the 3 tests (from adb). Data licence (CC BY 4.0). Tally retention (30 days). Abacus namespace (`mysiren.mokumoki.dev`).
+**Closed:** Malay TTS voice (not needed). Channel numbers for the 3 tests (from adb). Data licence (CC BY 4.0). Tally retention (30 days). Tally hidden fields alert\_id and page\_url on forms A and B (checked 4 Dec; the IDs are in `site.config.json`). Abacus namespace (`mysiren.mokumoki.dev`).

@@ -138,18 +138,6 @@
 @keyframes g-pop-out { to { transform: translateX(100%); } }
 @keyframes g-row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* ---------- Brands without a demo: the menu path on a plain phone ---------- */
-.g-schem .gm-screen { background: #f2f2f7; }
-.g-schem .gm-island { width: 12px; height: 12px; margin-left: -6px; top: 13px; border-radius: 50%; }
-.g-schem-body { position: absolute; inset: 56px 13px 0; }
-.g-schem-title { font-size: 22px; font-weight: 700; margin: 0 0 12px 2px; }
-.g-schem-rows .gm-row { animation: g-row-in .5s ease backwards; font-size: 13px; }
-.g-schem-rows .gm-row-main::after { content: '›'; color: #c4c4c7; font-size: 16px; }
-.g-schem-rows .gm-row:last-child .gm-row-main::after { content: ''; }
-.g-schem-rows .gm-row:last-child { animation: g-row-in .5s ease backwards, g-row-hi 1.6s ease 3.2s infinite; }
-@keyframes g-row-hi { 50% { background: #e4efff; } }
-.g-schem-soon { font-size: 11px; color: #8a8a8e; text-align: center; margin: 16px 0 0; }
-
 @media (max-width: 767px) {
   /* One column: summary and tabs, then the phone with its caption and buttons, then the steps */
   .g-main { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -173,26 +161,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .g-tap { display: none; }
-  .g-schem-rows .gm-row, .g-schem-rows .gm-row:last-child, .g-pick-row { animation: none; }
+  .g-pick-row { animation: none; }
   .g-box, .g-box.on, .g-end.on, .g-enter .g-phonebox { animation: none; transition: none; }
   .g-step > button, .g-n { transition: none; }
   .g-pick-time, .g-pp-body, .g-pp-back { transition: none; }
 }
 
-/* ---------- Dark theme: the questions and menu-path phones follow the site (iOS dark appearance) ---------- */
-:root[data-theme="dark"] :is(.g-pick, .g-pp, .g-schem .gm-screen) { background: #000; color: #fff; }
+/* ---------- Dark theme: the question phone follows the site (iOS dark appearance) ---------- */
+:root[data-theme="dark"] :is(.g-pick, .g-pp) { background: #000; color: #fff; }
 :root[data-theme="dark"] .g-pick-sub { color: #8d8d93; }
 :root[data-theme="dark"] :is(.g-pick-row:hover, .g-pick-row:focus-visible) { background: #2c2c2e; }
 :root[data-theme="dark"] .g-pick-row + .g-pick-row .gm-row-main { box-shadow: inset 0 .5px 0 #38383a; }
-:root[data-theme="dark"] .g-schem-rows .gm-row-main::after { color: #5a5a5f; }
 :root[data-theme="dark"] .g-pop-out { box-shadow: -8px 0 20px rgba(0, 0, 0, .5); }
-:root[data-theme="dark"] .g-schem-soon { color: #8d8d93; }
-:root[data-theme="dark"] .g-schem-rows .gm-row:last-child { animation-name: g-row-in, g-row-hi-dark; }
-@keyframes g-row-hi-dark { 50% { background: #0a2a4d; } }
 :root[data-theme="dark"] .g-opt { border-color: #8d8d93; }
 :root[data-theme="dark"] .g-opt span { color: #aeaeb2; background: #2c2c2e; }
-:root[data-theme="dark"] .g-schem .gm-group { background: #1c1c1e; }
-:root[data-theme="dark"] .g-schem :is(.gm-status) { color: #fff; }
-:root[data-theme="dark"] .g-schem .gm-homebar { background: #fff; }
-:root[data-theme="dark"] .g-schem .gm-row + .gm-row .gm-row-main { box-shadow: inset 0 .5px 0 #38383a; }
-:root[data-theme="dark"] .g-schem :is(.gm-row-sub, .gm-row-val, .gm-sec) { color: #8d8d93; }

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Validate data/alerts.json against schema/alerts.schema.json, plus checks the schema can't express.
+"""Validate data/alerts.json against schema/alerts.schema.json, plus checks the schema can't express,
+then the i18n catalogues in locales/ (scripts/check_locales.py).
 
 Usage: python3 scripts/validate.py      (needs: pip install jsonschema)
 Exit code 1 on any error, so CI blocks a bad push.
@@ -35,7 +36,16 @@ for a in alerts:
     if not any(r.get("evidence") for r in a.get("reports", [])):
         errors.append(f"{a['id']}: needs at least one screenshot or log in reports[].evidence")
 
-for e in errors:
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_locales import check as check_locales  # noqa: E402
+from purge_raw import purge  # noqa: E402
+
+# Keep the 30-day promise: delete raw submissions that are due (local only; CI has no evidence/raw/).
+for gone in purge():
+    print('deleted raw', gone)
+
+loc_errors = check_locales()
+for e in errors + loc_errors:
     print("ERROR", e)
-print(f"{len(alerts)} alerts, {len(errors)} errors")
-sys.exit(1 if errors else 0)
+print(f"{len(alerts)} alerts, {len(errors)} errors; locales: {len(loc_errors)} errors")
+sys.exit(1 if errors or loc_errors else 0)

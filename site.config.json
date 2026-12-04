@@ -1,5 +1,6 @@
 {
   "site_name": "MySiren Info",
+  "version": "0.9.0",
   "domain": "mysiren.mokumoki.dev",
   "pages_project": "mysiren-info",
   "timezone": "Asia/Kuala_Lumpur",

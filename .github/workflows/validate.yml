@@ -1,7 +1,8 @@
-name: Validate alerts.json
+name: Validate
 on:
-  push:
   pull_request:
+  push:
+    branches-ignore: [main] # main is checked by deploy.yml before it deploys
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -10,6 +11,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - run: pip install jsonschema
       - run: python3 scripts/validate.py
+      - run: python3 scripts/check_js.py
       - run: python3 scripts/parse_cblog.py tests/fixtures/mysiren-log-xiaomi-2026-12-02.txt --diff data/alerts.json

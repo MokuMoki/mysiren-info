@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MySiren Info</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<meta name="description" content="An unofficial log of every MySiren cell broadcast alert seen in Malaysia: when it arrived, its exact text, its tier and where it reached.">
+<meta name="description" data-i18n-content="site.description" content="An unofficial log of every MySiren cell broadcast alert seen in Malaysia: when it arrived, its exact text, its tier and where it reached.">
 <script src="/js/theme-init.js"></script>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/css/submit.css">
@@ -16,39 +16,46 @@
 <header class="topbar">
   <div class="wrap">
     <a class="wordmark" href="#/live"><img class="logo-light" src="/assets/logo.svg" alt="" width="29" height="28"><img class="logo-dark" src="/assets/logo-dark.svg" alt="" width="29" height="28">MySiren Info</a>
-    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav">&#9776;</button>
-    <nav aria-label="Main"><ul class="nav" id="nav">
-      <li><a href="#/live" data-route="live" data-label="Live">Live</a></li>
-      <li><a href="#/history" data-route="history" data-label="History">History</a></li>
-      <li><a href="#/guide" data-route="guide" data-label="Guide">Guide</a></li>
-      <li><a href="#/submit" data-route="submit" data-label="Submit">Submit</a></li>
-      <li><a href="#/faq" data-route="faq" data-label="FAQ">FAQ</a></li>
-      <li><a href="#/about" data-route="about" data-label="About">About</a></li>
+    <button class="menu-btn" type="button" data-i18n-aria-label="nav.menu" aria-label="Menu" aria-expanded="false" aria-controls="nav">&#9776;</button>
+    <nav data-i18n-aria-label="nav.main" aria-label="Main"><ul class="nav" id="nav">
+      <li><a href="#/live" data-route="live" data-i18n="nav.live" data-i18n-data-label="nav.live" data-label="Live">Live</a></li>
+      <li><a href="#/history" data-route="history" data-i18n="nav.history" data-i18n-data-label="nav.history" data-label="History">History</a></li>
+      <li><a href="#/guide" data-route="guide" data-i18n="nav.guide" data-i18n-data-label="nav.guide" data-label="Guide">Guide</a></li>
+      <li><a href="#/submit" data-route="submit" data-i18n="nav.submit" data-i18n-data-label="nav.submit" data-label="Submit">Submit</a></li>
+      <li><a href="#/faq" data-route="faq" data-i18n="nav.faq" data-i18n-data-label="nav.faq" data-label="FAQ">FAQ</a></li>
+      <li><a href="#/about" data-route="about" data-i18n="nav.about" data-i18n-data-label="nav.about" data-label="About">About</a></li>
     </ul></nav>
     <div class="theme-wrap">
-      <button class="theme-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" aria-label="Theme: System" title="Theme">
+      <button class="theme-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" aria-label="Theme: System" data-i18n-title="theme.menu" title="Theme">
         <svg class="ti ti-system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>
         <svg class="ti ti-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg class="ti ti-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       </button>
-      <div class="menu-pop theme-pop" id="theme-menu" role="menu" aria-label="Theme" hidden>
-        <button type="button" role="menuitemradio" aria-checked="false" data-mode="system">System</button>
-        <button type="button" role="menuitemradio" aria-checked="false" data-mode="light">Light</button>
-        <button type="button" role="menuitemradio" aria-checked="false" data-mode="dark">Dark</button>
+      <div class="menu-pop theme-pop" id="theme-menu" role="menu" data-i18n-aria-label="theme.menu" aria-label="Theme" hidden>
+        <button type="button" role="menuitemradio" aria-checked="false" data-mode="system" data-i18n="theme.system">System</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-mode="light" data-i18n="theme.light">Light</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-mode="dark" data-i18n="theme.dark">Dark</button>
       </div>
     </div>
   </div>
 </header>
-<main id="main"><div class="wrap"><p class="muted">Loading…</p></div></main>
+<main id="main"><div class="wrap"><p class="muted" data-i18n="site.loading">Loading…</p></div></main>
 <footer class="footer">
   <div class="wrap footer-row">
-    <span>
-      Unofficial. Not affiliated with MCMC or NADMA.
-      <a href="https://github.com/MokuMoki/mysiren-info">GitHub</a>
-      <a href="/data/alerts.json">JSON data</a>
-      <a href="#/about">About</a>
+    <span class="footer-main">
+      <span class="footer-line">
+        <span data-i18n="footer.unofficial">Unofficial. Not affiliated with MCMC or NADMA.</span>
+        <span class="footer-links">
+          <a href="https://github.com/MokuMoki/mysiren-info" data-i18n="footer.github">GitHub</a>
+          <a href="/data/alerts.json" data-i18n="footer.json">JSON data</a>
+          <a href="#/about" data-i18n="footer.about">About</a>
+        </span>
+      </span>
+      <span class="footer-meta"><span class="updated" id="updated"></span><a class="version" id="version" hidden></a><a class="version" id="commit-site" hidden></a><a class="version" id="commit-data" hidden></a></span>
     </span>
-    <span class="updated" id="updated"></span>
+    <span class="footer-end">
+      <span class="lang-switch" id="lang-switch" role="radiogroup" data-i18n-aria-label="footer.language" aria-label="Language" hidden></span>
+    </span>
   </div>
 </footer>
 <noscript><p class="wrap">This site needs JavaScript. The raw data is at <a href="/data/alerts.json">/data/alerts.json</a>.</p></noscript>

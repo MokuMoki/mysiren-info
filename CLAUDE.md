@@ -1,20 +1,40 @@
 # MySiren Info: project instructions for Claude Code
 
-An unofficial static site that logs every MySiren cell broadcast alert seen in Malaysia: when it arrived, its exact text, its tier, and where it reached. It's deployed on **Cloudflare Pages** (project `mysiren-info`) at **https://mysiren.mokumoki.dev**, and auto-deployed on every push to `main`.
+An unofficial static site that logs every MySiren cell broadcast alert seen in Malaysia: when it arrived, its exact text, its tier, and where it reached. It's deployed on **Cloudflare Pages** (project `mysiren-info`) at **https://mysiren.mokumoki.dev**, and deployed by GitHub Actions on every push to `main`, only after the checks pass (`.github/workflows/deploy.yml`, Direct Upload; setup in `docs/DEPLOY.md`).
 
 **Read `docs/SPEC.md` before building anything.** It is the full, authoritative spec. `docs/wireframes.png` shows the Live and History layouts. `docs/reference-healthchecks.png` is the visual reference.
 
 ## Hard rules
 
-1. **Static only.** Plain HTML + CSS + vanilla JS (ES modules). No framework, no build step, no bundler, no npm runtime dependencies. Cloudflare Pages build command: none. Output directory: `/`.
+1. **Static only.** Plain HTML + CSS + vanilla JS (ES modules). No framework, no build step, no bundler, no npm runtime dependencies. No Cloudflare build step: the deploy workflow uploads the committed files and adds `version.json` (site commit and last data commit, shown in the footer; gitignored).
 2. **No database of our own.** All data lives in `data/alerts.json`, edited by hand and pushed with git. Me too uses the Abacus counter API, and submissions use Tally forms (IDs are in `site.config.json`).
 3. **Never alter alert text.** `message.verbatim` and `message.parts[].verbatim` are shown exactly as stored: keep `?` characters, underscore runs and spacing, and never trim, translate or "fix" them. Render them in a monospace `<pre>`-style block with `white-space: pre-wrap`.
 4. **Official tier names only**, exactly as in `site.config.json → tiers`. Headers in other languages come from `reports[].header_as_displayed` and are never used as the tier.
-5. **`python3 scripts/validate.py` must pass before any commit.** CI runs it too (`.github/workflows/validate.yml`).
-6. **Never commit `evidence/raw/`.** It holds uncropped screenshots and is gitignored.
-7. **No cookies, analytics or trackers.** `localStorage` only for the Me too "already reported" flag and the theme choice (`theme`: `light` or `dark`; System saves nothing).
+5. **`python3 scripts/validate.py` must pass before any commit.** It also checks the i18n catalogues (`scripts/check_locales.py`). So must `python3 scripts/check_js.py` (needs Node.js). CI runs both (`.github/workflows/validate.yml`, and `deploy.yml` before deploying).
+6. **Never commit `evidence/raw/`.** It holds uncropped screenshots and is gitignored. **adb logs in `evidence/` must have every cell location replaced with `location=[...]`**: some phones log the network code, area code and cell ID, and the Submit page promises they are never published.
+7. **No cookies, analytics or trackers.** `localStorage` only for the Me too "already reported" flag, the theme choice (`theme`: `light` or `dark`; System saves nothing) and the language choice (`lang`: `en`, `ms` or `zh`, saved only when picked in the footer; until then the browser's languages decide, else English).
 8. **Times:** stored ISO 8601 with `+08:00`, shown in MYT. Respect `time_precision`: `second` → 10:10:06, `minute` → 10:10, `approx` → ~18:00, `date_only` → date only.
 9. Keep `_headers` in sync with every external host the page loads from (CSP).
+10. **No hard-coded interface text.** Words on the page come from `locales/<code>/<namespace>.js` through `t()` / `tn()` in `js/i18n.js`, except what is never translated (alert text, tier names, source credits, dump data, product names). See `docs/I18N.md`.
+
+## Launch blockers (must be done before the first production deploy)
+
+- **Malay and Chinese translations complete:** every catalogue in `locales/en/` has a full `locales/ms/` and `locales/zh/` copy, reviewed by a native speaker, and `ns` in `js/i18n.js` lists them all.
+- **Malay and Chinese Tally forms** built by Nicholas and wired as `{ "en", "ms", "zh" }` IDs in `site.config.json`.
+- GitHub repo `MokuMoki/mysiren-info` with `main`, connected to Cloudflare Pages, custom domain `mysiren.mokumoki.dev`.
+- The one-time setup in `docs/DEPLOY.md`: Direct Upload Pages project, API token and the two GitHub secrets.
+
+## Planned: Guide Easter eggs (pending from Nicholas)
+
+- **iPhone 11 series and later:** a video app on the drawn home screen that opens a video list of Nicholas's favourite and quirky videos. Needs the video list from Nicholas. Draw a generic video app, not YouTube's logo or interface artwork.
+- **REDMAGIC phone:** Nicholas will supply REDMAGIC screenshots for a new drawn phone. A game icon opens a white splash screen, a loading/login screen, then "crashes" back to Home. Use an original made-up game name and art, not Genshin Impact's logo, art or screens.
+
+## Pending from Nicholas (i18n)
+
+- **Guide phones in Malay and Chinese:** Nicholas will supply Malay and Chinese screenshots from his iPhone, Samsung and Xiaomi in a later conversation. Until then every drawn phone stays in English (`phones: []` for `ms` and `zh` in `js/i18n.js`). When they arrive, follow "The drawn phones" in `docs/I18N.md`.
+- **Tally forms in Malay and Chinese:** see the Tally embeds note under "Features with traps".
+- **Raw evidence deletion (pending, Nicholas):** the laptop side is done (`scripts/purge_raw.py`, `evidence/raw/RETENTION.json`, daily Windows task "MySiren raw evidence purge" at 9:00 with catch-up, also run by `validate.py`). Still to do: a private Cloudflare R2 bucket (e.g. `mysiren-raw`) with a lifecycle rule deleting objects 29 days after upload, then `"in_cloud": true` on uploaded entries so laptop copies go after 1 day; and deleting Tally submissions older than 29 days (monthly, unless Tally can auto-delete). About promises deletion within 30 days.
+- Decided: the Preview voice stays English for everyone; the first message tab is EN (English, Chinese) or BM (Malay, when the alert has it); URLs carry no language.
 
 ## Pages (hash routes in one `index.html`)
 
@@ -28,7 +48,7 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 | `#/faq` | FAQ | MySiren explainer, myths, iPhone vs Android, other countries, common problems, site FAQ. One row open at a time, animated. Sources in `docs/MYSIREN-FAQ.md`. |
 | `#/about` | About | Intro, factuality, privacy, disclaimers. Licence line: data CC BY 4.0, code MIT. |
 
-Nav order: **Live · History · Guide · Submit · FAQ · About** (sentence case, FAQ stays capitalised). Every page starts with a title and one grey line under it (`pageHead()` in `js/util.js`). Wordmark: **MySiren Info**.
+Nav order: **Live · History · Guide · Submit · FAQ · About** (sentence case, FAQ stays capitalised). The footer has the language switch: **English · Melayu · 华语**, each name in its own language, with a chip that slides to the one in use. Every page starts with a title and one grey line under it (`pageHead()` in `js/util.js`). Wordmark: **MySiren Info**.
 
 ## Visual style (Healthchecks.io-like)
 
@@ -42,7 +62,7 @@ White page, 70 px top bar with a bottom border `#e5e5e5`, grey sentence-case nav
   - Siren: Web Audio, 853 Hz + 960 Hz sine waves, cadence = AOSP vibration pattern `[0,2000,500,1000,500,1000,500,2000,500,1000,500,1000]` ms. `navigator.vibrate` with the same pattern where supported.
   - Voice: **English only.** `speechSynthesis` first. Fallback is eSpeak-NG WASM with English data only (GPL-3.0: serve as a separate unmodified file with its licence and source link), loaded only after the warning is accepted.
 - **Me too:** `GET {abacus}/hit/{namespace}/{alert_id}__{state}` after the user picks a state. Read totals with `/get/`. Set the `localStorage` key `metoo:<alert_id>`. If Abacus fails, hide the feature silently. Map dots sized by count, with a "Self-reported, not verified" legend.
-- **Tally embeds:** `https://tally.so/embed/<id>?<embed_params>&alert_id=<id>&page_url=<url>`, using Tally's embed script for dynamic height.
+- **Tally embeds:** `https://tally.so/embed/<id>?<embed_params>&alert_id=<id>&page_url=<url>`, using Tally's embed script for dynamic height. **i18n pending from Nicholas:** the forms are English only; he will build Malay and Chinese versions in Tally. A form ID in `site.config.json` may be `{ "en": …, "ms": …, "zh": … }` and the page picks the visitor's language, else English. Anyone touching the Tally forms: read "Tally forms" in `docs/I18N.md` first (same hidden fields in every language; don't create forms).
 - **Check my output parser:** regexes must match `scripts/parse_cblog.py`, since `body=` contains commas and ends at `, priority=<n>`. Test against `tests/fixtures/mysiren-log-xiaomi-2026-12-02.txt`: expect 4 messages, codes 148/148/153/154, and channels 4380/4393/4380/4370. Network `CMLink,` must parse to `["CMLink"]`.
 
 ## The MySiren command (show verbatim on the Submit page)
@@ -59,7 +79,7 @@ macOS (`brew install android-platform-tools`). For Linux, swap `pbcopy` for `xcl
 o=$(adb shell 'echo MYSIREN-LOG v1; echo device: $(getprop ro.product.manufacturer) $(getprop ro.product.model); echo android: $(getprop ro.build.version.release); echo network: $(getprop gsm.operator.alpha); echo phone_time: $(date +%Y-%m-%dT%H:%M:%S%z); dumpsys activity service cellbroadcast | grep -e SERVICE -e SmsCbMessage; echo END'); printf '%s\n' "$o" | pbcopy; if printf '%s' "$o" | grep -q SmsCbMessage; then printf '\033[32mCopied! Paste it into the MySiren form to submit.\033[0m\n'; elif printf '%s' "$o" | grep -q MYSIREN-LOG; then printf '\033[33mCopied, but no alerts found. Has the phone restarted since the alert?\033[0m\n'; else printf '\033[31mCould not read the phone. Run adb devices and accept the USB debugging prompt.\033[0m\n'; fi
 ```
 
-The phone-side script must stay free of double quotes, because Windows PowerShell 5.1 mangles them when passing arguments to native programs. Neither the macOS command nor Samsung phones are tested yet.
+The phone-side script must stay free of double quotes, because Windows PowerShell 5.1 mangles them when passing arguments to native programs. The macOS command was tested by NRockhouse in Dec 2026. Samsung phones are not tested yet.
 
 ## Files
 
@@ -70,18 +90,19 @@ data/alerts.json                       ← the only file edited per alert
 schema/alerts.schema.json
 assets/my-states.geojson               ← to fetch: geoBoundaries MYS ADM1 (simplified, <500 KB), credit it in the footer
 assets/guide/ios-27.png                ← iOS 27 icon for the iPhone update demo
-assets/guide/<brand>/step-<n>.webp     ← to add when Nicholas supplies screenshots (iPhone, Xiaomi, Samsung)
 evidence/                              ← cropped screenshots + logs (raw/ is gitignored)
-scripts/validate.py  scripts/parse_cblog.py
+scripts/validate.py  scripts/check_locales.py  scripts/check_js.py  scripts/parse_cblog.py  scripts/purge_raw.py
 tests/fixtures/
-_headers  .github/workflows/validate.yml  LICENSE
+_headers  .github/workflows/validate.yml  .github/workflows/deploy.yml  LICENSE
+docs/DEPLOY.md                                   ← deploy pipeline and one-time setup
 docs/SPEC.md  docs/wireframes.png  docs/reference-healthchecks.png
 docs/GUIDE-MOCKUPS.md  docs/MOCKUP-STANDARD.md   ← Guide phone mockups: code, and capture + quality standard
+js/i18n.js  locales/en/*.js  docs/I18N.md          ← i18n: lookup, English catalogues, how to translate
 ```
 
 ## Adding an alert (Nicholas's workflow, keep working)
 
 1. Add the entry to the **top** of `alerts[]` (newest first). While it's live, set `status: "active"` and `expires_at`.
 2. Crop the screenshots from `evidence/raw/` into `evidence/` with the same name.
-3. `python3 scripts/validate.py`, then `git push`. Cloudflare Pages redeploys in about 1 minute.
+3. `python3 scripts/validate.py`, then `git push`. GitHub Actions checks and deploys in about 1 minute; if a check fails nothing is deployed.
 4. When it's over: set `status: "ended"` and `ended_at`, then push.

@@ -4,3 +4,7 @@ evidence/raw/
 Thumbs.db
 node_modules/
 .wrangler/
+
+# Written at deploy time (commit and data commit for the footer)
+version.json
+__pycache__/

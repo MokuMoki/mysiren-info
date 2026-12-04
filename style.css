@@ -55,8 +55,23 @@ code { font-family: var(--mono); font-size: 13px; background: var(--bg-hover); p
 .nav a[aria-current="page"] { color: var(--text); border-bottom-color: var(--red); font-weight: 600; }
 /* Reserve the bold width on every item so the nav doesn't shift when the current page changes. */
 .nav a::after { content: attr(data-label); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; }
-.footer-row { display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+.footer-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 24px; flex-wrap: wrap; }
+.footer-main { display: flex; flex-direction: column; gap: 4px; }
+.footer-meta { display: flex; flex-wrap: wrap; }
+.footer .footer-meta .version { margin-left: 0; color: var(--muted); }
+.footer-meta .version::before { content: '·'; margin: 0 8px; display: inline-block; }
 .updated { font-size: 13px; color: var(--muted); white-space: nowrap; }
+/* Language switch: one pill per language, in its own script; a chip slides behind the one in use. */
+.footer-end { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.lang-switch { position: relative; display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 999px; }
+.lang-switch[hidden] { display: none; }
+.lang-switch button { position: relative; z-index: 1; padding: 3px 12px; font: inherit; font-size: 13px; line-height: 1.4; color: var(--muted); background: none; border: 0; border-radius: 999px; cursor: pointer; transition: color .25s; }
+.lang-switch button:hover { color: var(--text); }
+.lang-switch button[aria-checked="true"] { color: var(--text); cursor: default; }
+.lang-switch button:focus-visible { outline: 2px solid var(--a); outline-offset: 1px; }
+.lang-thumb { position: absolute; top: 2px; bottom: 2px; left: 0; width: 0; border-radius: 999px; background: var(--chip-bg); transition: transform .3s cubic-bezier(.2, .8, .2, 1), width .3s cubic-bezier(.2, .8, .2, 1); }
+.lang-switch:not(.ready) .lang-thumb { transition: none; }
+@media (prefers-reduced-motion: reduce) { .lang-thumb, .lang-switch button { transition: none; } }
 .menu-btn { display: none; }
 
 /* Theme selector: right end of the top bar (beside the hamburger on mobile). Neutral grey; red stays for the current page. */
@@ -211,6 +226,16 @@ details.faq > div { padding-top: 8px; }
   .arow .when small { display: inline; margin-left: 6px; }
   .arow .when small::before { content: '· '; }
   .kv { grid-template-columns: 1fr; }
+  /* Footer stacks: language switch (full width), links, notice, update time. */
+  .footer-row { flex-direction: column; gap: 14px; }
+  .footer-end { display: contents; }
+  .lang-switch { order: -1; display: flex; width: 100%; }
+  .lang-switch button { flex: 1; padding: 6px 0; font-size: 14px; }
+  .footer-main { gap: 6px; }
+  .footer-line { display: flex; flex-direction: column; gap: 6px; }
+  .footer-links { order: -1; display: flex; flex-wrap: wrap; }
+  .footer-links a { margin-left: 0; }
+  .footer-links a + a::before { content: '·'; color: var(--muted); margin: 0 8px; display: inline-block; }
   .kv dt { margin-top: 6px; }
 }
 
@@ -267,3 +292,17 @@ details.faq > div { padding-top: 8px; }
 
 /* Every page and subpage: same width as the top bar (logo to last nav item), same bottom space. */
 main > .wrap { padding-bottom: 40px; }
+
+/* Live: how the list is kept, under the status line. */
+.live-note { white-space: pre-line; font-size: 13px; margin: -4px 0 12px 30px; max-width: 760px; }
+/* FAQ deep link (#/faq?q=<id>): brief highlight on the opened question. */
+details.faq { transition: background 1s; }
+details.faq.faq-flash { background: rgba(217,83,79,.08); }
+
+/* About: other projects by the author. */
+.app-card { display: flex; gap: 14px; align-items: flex-start; max-width: 560px; padding: 12px 0; color: var(--text); }
+.app-card:hover { text-decoration: none; }
+.app-card:hover strong { text-decoration: underline; }
+.app-card img { flex-shrink: 0; }
+.app-card strong { display: block; color: var(--a, #337ab7); }
+.app-card-desc { display: block; font-size: 14px; color: var(--muted); }

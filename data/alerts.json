@@ -34,7 +34,7 @@
       },
       "status": "ended",
       "expires_at": null,
-      "ended_at": null,
+      "ended_at": "2026-12-02T14:00:00+08:00",
       "reason": "Power supply fully restored",
       "issuer": null,
       "channel": {
@@ -108,7 +108,7 @@
       },
       "status": "ended",
       "expires_at": null,
-      "ended_at": null,
+      "ended_at": "2026-11-29T11:10:06+08:00",
       "reason": "Scheduled nationwide test of the National Alert channel",
       "issuer": null,
       "channel": {
@@ -149,6 +149,14 @@
           "header_as_displayed": "National Alert",
           "location": null,
           "evidence": "evidence/2026-11-29-national-iphone.jpg"
+        },
+        {
+          "received_at": "2026-11-29T10:10:07+08:00",
+          "device": "Android (Sony)",
+          "carrier": "Maxis",
+          "header_as_displayed": null,
+          "location": null,
+          "evidence": "evidence/2026-12-04-c06-sony-dumpsys.txt"
         }
       ],
       "sources": [
@@ -159,9 +167,13 @@
         {
           "type": "device",
           "title": "Broadcast dump (adb) by MokuMoki (site owner)"
+        },
+        {
+          "type": "device",
+          "title": "Broadcast dump (adb) by NRockhouse"
         }
       ],
-      "notes": "Reason: MCMC announced a nationwide MySiren test for Sunday 29 Nov, 10.10–10.30 am (The Star, 23 Nov 2026: https://www.thestar.com.my/tech/tech-news/2026/11/23/malaysia039s-early-warning-system-now-called-mysiren-nationwide-test-on-nov-29).\nReceived 10:10:06 on channel 4370 (Presidential/National level, CMAS message class 0), sent network-wide as one bilingual message.\nText verified: a 33-underscore separator, then a space before 'MySiren TEST'.\nThe '?' in 'MySiren?s' is in the stored text."
+      "notes": "Reason: MCMC announced a nationwide MySiren test for Sunday 29 Nov, 10.10–10.30 am (The Star, 23 Nov 2026: https://www.thestar.com.my/tech/tech-news/2026/11/23/malaysia039s-early-warning-system-now-called-mysiren-nationwide-test-on-nov-29).\nReceived 10:10:06 on channel 4370 (Presidential/National level, CMAS message class 0), sent network-wide as one bilingual message.\nText verified: a 33-underscore separator, then a space before 'MySiren TEST'.\nThe '?' in 'MySiren?s' is in the stored text.\nA second adb log, from a Sony on Maxis (4 Dec), has the same text, channel and serial; that phone received it at 10:10:07."
     },
     {
       "id": "2026-11-28-test",
@@ -192,7 +204,7 @@
       },
       "status": "ended",
       "expires_at": null,
-      "ended_at": null,
+      "ended_at": "2026-11-28T17:46:49+08:00",
       "reason": "System test",
       "issuer": null,
       "channel": {
@@ -228,6 +240,14 @@
           "header_as_displayed": "Test Alert",
           "location": null,
           "evidence": "evidence/2026-11-28-test-xiaomi.jpg"
+        },
+        {
+          "received_at": "2026-11-28T16:46:48+08:00",
+          "device": "Android (Sony)",
+          "carrier": "Maxis",
+          "header_as_displayed": null,
+          "location": null,
+          "evidence": "evidence/2026-12-04-c06-sony-dumpsys.txt"
         }
       ],
       "sources": [
@@ -238,9 +258,13 @@
         {
           "type": "device",
           "title": "Broadcast dump (adb) by MokuMoki (site owner)"
+        },
+        {
+          "type": "device",
+          "title": "Broadcast dump (adb) by NRockhouse"
         }
       ],
-      "notes": "Received 16:46:49 on channel 4380 (Required Monthly Test), sent network-wide as one bilingual message.\nThe message itself announces the 29 Nov nationwide test, and only reaches phones with Test Alerts turned on.\nText verified from Android alert history: a space, then a 21-underscore separator; the '?' characters are in the stored text.\nArea: nationwide. The serial's scope bits say network-wide (PLMN), and reactions on social media from across the country confirm it."
+      "notes": "Received 16:46:49 on channel 4380 (Required Monthly Test), sent network-wide as one bilingual message.\nThe message itself announces the 29 Nov nationwide test, and only reaches phones with Test Alerts turned on.\nText verified from Android alert history: a space, then a 21-underscore separator; the '?' characters are in the stored text.\nArea: nationwide. The serial's scope bits say network-wide (PLMN), and reactions on social media from across the country confirm it.\nA second adb log, from a Sony on Maxis (4 Dec), has the same text, channel and serial; that phone received it at 16:46:48."
     },
     {
       "id": "2026-11-26-test",
@@ -277,7 +301,7 @@
       },
       "status": "ended",
       "expires_at": null,
-      "ended_at": null,
+      "ended_at": "2026-11-26T19:35:36+08:00",
       "reason": "System test",
       "issuer": null,
       "channel": {
@@ -361,7 +385,7 @@
       },
       "status": "ended",
       "expires_at": null,
-      "ended_at": "2026-12-01T14:00:00+08:00",
+      "ended_at": "2026-12-02T14:00:00+08:00",
       "reason": "Power transmission incident, east coast Sabah",
       "issuer": "MCMC",
       "channel": {

@@ -3,6 +3,7 @@
 // Exports the MySiren commands so tests/cblog.test.mjs can check them against CLAUDE.md.
 import { h, setTitle, pageHead, alertHref, copyText, fmtDateTime } from '../util.js';
 import { parse, markKnown } from '../cblog.js';
+import { t, tn, localized } from '../i18n.js';
 import { accordion } from './faq.js';
 
 // A collapsible step, using the FAQ page's row style and animation.
@@ -19,26 +20,10 @@ export const CMD_LINUX = CMD_MAC.replace('pbcopy', 'xclip -selection clipboard')
 
 const TALLY_SCRIPT = 'https://tally.so/widgets/embed.js';
 const OS_KEYS = ['windows', 'mac', 'linux'];
-const OS_LABELS = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };
 const CMDS = { windows: CMD_WINDOWS, mac: CMD_MAC, linux: CMD_LINUX };
 
-const ADB_INSTALL = {
-  windows: [
-    ['Install', 'Open PowerShell, then run `winget install -e --id Google.PlatformTools`.'],
-    ['Then', 'Close PowerShell and open a new one, so it picks up `adb`. Check with `adb version`.'],
-    ['If the phone isn\'t found', 'Install your brand\'s USB driver (Samsung USB Driver, Google USB Driver for Pixel).'],
-  ],
-  mac: [
-    ['Install', 'Run `brew install android-platform-tools`.'],
-    ['Then', 'Check with `adb version`.'],
-    ['If the phone isn\'t found', 'Try another cable or port.'],
-  ],
-  linux: [
-    ['Install', 'Debian/Ubuntu: `sudo apt install adb`. Fedora: `sudo dnf install android-tools`. Arch: `sudo pacman -S android-tools`.'],
-    ['Then', 'Check with `adb version`.'],
-    ['If the phone isn\'t found', 'Add the Android udev rules package (e.g. `android-sdk-platform-tools-common`), then reconnect.'],
-  ],
-};
+// Install steps per OS: submit.install.label.<step> and submit.install.<os>.<step>.
+const ADB_INSTALL_STEPS = ['install', 'then', 'notfound'];
 
 const EXAMPLE_OUTPUT = `MYSIREN-LOG v1
 device: Xiaomi 2201117TG
@@ -89,7 +74,7 @@ function osTabs(panels) {
   const bar = h('div', { class: 'tabs', role: 'tablist' });
   for (const k of OS_KEYS) {
     buttons[k] = h('button', {
-      type: 'button', role: 'tab', text: OS_LABELS[k],
+      type: 'button', role: 'tab', text: t('submit.os.' + k),
       on: { click: () => selectOs(k) },
     });
     bar.append(buttons[k]);
@@ -99,29 +84,26 @@ function osTabs(panels) {
   return h('div', {}, bar, ...OS_KEYS.map((k) => panels[k]));
 }
 
-/** Text with `backticks` turned into <code>. Never used for alert text. */
+/** Text with `backticks` turned into <code>. Never used for alert text. Takes translated text (t()). */
 function rich(str) {
   return str.split('`').map((part, i) => (i % 2 ? h('code', { text: part }) : part));
 }
 
 function adbInstallPanel(k) {
   return h('div', { class: 'os-panel' },
-    ADB_INSTALL[k].map(([label, body]) => h('p', {}, h('strong', { text: label + ': ' }), rich(body))));
+    ADB_INSTALL_STEPS.map((step) => h('p', {},
+      h('strong', { text: t('submit.install.label_sep', { label: t('submit.install.label.' + step) }) }),
+      rich(t(`submit.install.${k}.${step}`)))));
 }
 
 function cmdPanel(k) {
   const cmd = CMDS[k];
   const copyBtn = h('button', {
-    type: 'button', class: 'btn btn-sm', text: 'Copy',
+    type: 'button', class: 'btn btn-sm', text: t('submit.cmd.copy'),
     on: { click: (e) => copyText(cmd, e.currentTarget) },
   });
-  const notes = {
-    windows: 'Open PowerShell, paste the whole line and press Enter.',
-    mac: 'Open Terminal, paste the whole line and press Enter. Not tested yet on macOS.',
-    linux: 'Open a terminal, paste the whole line and press Enter. Needs xclip (X11). On Wayland, replace `xclip -selection clipboard` with `wl-copy`.',
-  };
   return h('div', { class: 'os-panel' },
-    h('p', {}, rich(notes[k])),
+    h('p', {}, rich(t('submit.cmd.' + k))),
     h('div', { class: 'cmd-bar' }, copyBtn),
     h('pre', { class: 'verbatim cmd', text: cmd }));
 }
@@ -131,17 +113,21 @@ function cmdPanel(k) {
 function alertSummary(alert) {
   return h('div', { class: 'submit-summary' },
     h('dl', { class: 'submit-summary-list' },
-      h('dt', { text: 'Alert title' }),
+      h('dt', { text: t('submit.alert_title') }),
       h('dd', { text: alert.tier }),
-      h('dt', { text: 'Alert message' }),
+      h('dt', { text: t('submit.alert_message') }),
       h('dd', null, h('pre', { class: 'verbatim verbatim-box', text: alert.message.verbatim }))));
 }
 
-/** Tally embed for one form. The iframe gets its src from loadTallyEmbeds.
- *  A placeholder covers it until the form loads; if it never does, offer a refresh,
- *  which keeps the alert_id in the URL. */
+/**
+ * Tally embed for one form. formId is from site.config.json: a plain ID (one form for every language) or
+ * { en: '…', ms: '…', zh: '…' }, one form per language with English as the fallback. Pending: the Malay and
+ * Chinese forms (docs/I18N.md, "Tally forms").
+ * The iframe gets its src from loadTallyEmbeds. A placeholder covers it until the form loads; if it never does,
+ * offer a refresh, which keeps the alert_id in the URL.
+ */
 function tallyEmbed(tally, formId, title, alertId) {
-  const src = `https://tally.so/embed/${formId}?${tally.embed_params}` +
+  const src = `https://tally.so/embed/${encodeURIComponent(localized(formId))}?${tally.embed_params}` +
     `&alert_id=${encodeURIComponent(alertId || '')}` +
     `&page_url=${encodeURIComponent(location.href)}`;
   const frame = h('iframe', {
@@ -149,7 +135,7 @@ function tallyEmbed(tally, formId, title, alertId) {
     frameborder: '0', title, class: 'tally-embed',
   });
   const status = h('p', { class: 'tally-status', 'aria-live': 'polite' },
-    h('span', { class: 'tally-spinner', 'aria-hidden': 'true' }), 'Loading the form…');
+    h('span', { class: 'tally-spinner', 'aria-hidden': 'true' }), t('submit.form.loading'));
   const holder = h('div', { class: 'tally-placeholder' }, status);
   const wrap = h('div', { class: 'tally-wrap is-loading' }, frame, holder);
 
@@ -159,9 +145,9 @@ function tallyEmbed(tally, formId, title, alertId) {
     if (!wrap.classList.contains('is-loading') || !wrap.isConnected) return;
     wrap.classList.add('is-failed');
     holder.replaceChildren(
-      h('p', { class: 'tally-status', text: 'The form didn’t load.' }),
-      h('p', { class: 'small muted', text: 'Refreshing usually fixes it. Your link, including the alert, is kept.' }),
-      h('button', { type: 'button', class: 'btn', text: 'Refresh the page', on: { click: () => location.reload() } }));
+      h('p', { class: 'tally-status', text: t('submit.form.failed') }),
+      h('p', { class: 'small muted', text: t('submit.form.failed_sub') }),
+      h('button', { type: 'button', class: 'btn', text: t('submit.form.refresh'), on: { click: () => location.reload() } }));
   }, 6000);
   return wrap;
 }
@@ -198,38 +184,38 @@ function loadTallyEmbeds(root) {
 function checkOutput(input, out, alerts) {
   out.replaceChildren();
   if (!input.trim()) {
-    out.append(h('p', { class: 'muted', text: 'Paste your output into the box first.' }));
+    out.append(h('p', { class: 'muted', text: t('submit.check.empty') }));
     return;
   }
   let parsed;
   try {
     parsed = markKnown(parse(input), alerts);
   } catch (err) {
-    out.append(h('p', { class: 'result-err', text: `Could not read this text (${err.message}).` }));
+    out.append(h('p', { class: 'result-err', text: t('submit.check.unreadable', { error: err.message }) }));
     return;
   }
 
   const hd = parsed.header;
   const network = (hd.network || []).join(', ') || '?';
   out.append(h('p', {},
-    h('strong', { text: 'Phone: ' }),
-    `${hd.device || '?'}, Android ${hd.android || '?'}, network ${network}`));
+    h('strong', { text: t('submit.check.phone') }),
+    t('submit.check.phone_line', { device: hd.device || '?', android: hd.android || '?', network })));
 
   if (parsed.format !== 'MYSIREN-LOG v1') {
-    out.append(h('p', { class: 'result-warn', text: 'The MYSIREN-LOG v1 line is missing. Copy the whole output, from the first line.' }));
+    out.append(h('p', { class: 'result-warn', text: t('submit.check.no_header') }));
   }
   if (!parsed.complete) {
-    out.append(h('p', { class: 'result-warn', text: 'The END line is missing, so the paste may be cut short. Copy again, from the first line to END.' }));
+    out.append(h('p', { class: 'result-warn', text: t('submit.check.no_end') }));
   }
   if (!parsed.messages.length) {
-    out.append(h('p', { class: 'result-warn', text: 'No alert lines found. The phone may have restarted since the alert, or it uses a different service.' }));
+    out.append(h('p', { class: 'result-warn', text: t('submit.check.no_lines') }));
     return;
   }
 
-  const heads = ['Time (MYT)', 'Channel', 'Serial', 'Language', 'Start of text', 'On the site'];
+  const heads = ['time', 'channel', 'serial', 'language', 'text', 'known'].map((k) => t('submit.check.col.' + k));
   out.append(h('div', { class: 'check-table-wrap' },
     h('table', { class: 'check-table' },
-      h('thead', {}, h('tr', {}, heads.map((t) => h('th', { text: t })))),
+      h('thead', {}, h('tr', {}, heads.map((label) => h('th', { text: label })))),
       h('tbody', {}, parsed.messages.map((m) => h('tr', {},
         h('td', { text: fmtDateTime(m.received_at, 'second') }),
         h('td', { text: String(m.cbs_message_id) }),
@@ -237,8 +223,8 @@ function checkOutput(input, out, alerts) {
         h('td', { text: m.language }),
         h('td', {}, h('span', { class: 'preview', text: m.verbatim })),
         h('td', {}, m.known_as
-          ? h('span', {}, 'On the site: ', h('a', { href: alertHref(m.known_as), text: m.known_as }))
-          : h('span', { class: 'result-new', text: 'New' }))))))));
+          ? h('span', {}, tn('submit.check.known', { link: h('a', { href: alertHref(m.known_as), text: m.known_as }) }))
+          : h('span', { class: 'result-new', text: t('submit.check.new') }))))))));
 }
 
 // Static icons for the Submit choice buttons (written here, never from data).
@@ -256,7 +242,7 @@ function choiceIcon(key) {
 }
 
 export function render(root, ctx, params) {
-  setTitle('Submit');
+  setTitle(t('submit.tab'));
   const { config, query } = ctx;
   const alerts = ctx.alerts ?? ctx.data?.alerts ?? [];
   osGroups = [];
@@ -269,14 +255,14 @@ export function render(root, ctx, params) {
   const alert = alertId ? (ctx.data?.alerts || []).find((a) => a.id === alertId) : null;
   const prefill = () => (alertId
     ? h('div', { class: 'submit-for', role: 'note' },
-      h('span', { class: 'submit-for-label', text: 'Submitting evidence for' }),
+      h('span', { class: 'submit-for-label', text: t('submit.for') }),
       h('span', { class: 'submit-for-alert' }, h('a', { href: alertHref(alertId), text: alertId })),
-      alert ? h('span', { class: 'submit-for-time' }, 'Alert timestamp: ', fmtDateTime(alert.issued_at, alert.time_precision)) : null,
+      alert ? h('span', { class: 'submit-for-time' }, t('submit.for_time', { when: fmtDateTime(alert.issued_at, alert.time_precision) })) : null,
       alert ? alertSummary(alert) : null)
     : null);
   const view = params?.[0] || '';
   const withAlert = (path) => path + (alertId ? '?alert=' + encodeURIComponent(alertId) : '');
-  const back = h('p', { class: 'back-link' }, h('a', { href: withAlert('#/submit'), text: '‹ Submit evidence' }));
+  const back = h('p', { class: 'back-link' }, h('a', { href: withAlert('#/submit'), text: t('submit.back') }));
 
   // Choice page: two large buttons, no form loaded.
   if (view !== 'screenshot' && view !== 'raw') {
@@ -289,96 +275,88 @@ export function render(root, ctx, params) {
         h('span', { class: 'submit-choice-sub', text: sub })));
     root.replaceChildren(h('div', { class: 'wrap' },
       h('div', { class: 'submit-page' },
-        pageHead('Submit evidence', alertId ? 'Help confirm this alert with a screenshot or your phone’s broadcast data.' : 'Got an alert that isn’t listed yet, or one you can help confirm? Send a screenshot or your phone’s broadcast data.'),
+        pageHead(t('submit.title'), t(alertId ? 'submit.sub.alert' : 'submit.sub')),
         prefill(),
         h('div', { class: 'submit-choices' },
-          choice('#/submit/screenshot', 'screenshot', 'Submit a screenshot', { kind: 'rec', text: 'Recommended' },
-            'Works on any phone, takes a minute.'),
-          choice('#/submit/raw', 'raw', 'Submit broadcast data', { kind: 'adv', text: 'Advanced' },
-            'Requires an Android and a computer. Provide the exact broadcast content.')))));
+          choice('#/submit/screenshot', 'screenshot', t('submit.choice.shot.title'), { kind: 'rec', text: t('submit.choice.shot.pill') },
+            t('submit.choice.shot.sub')),
+          choice('#/submit/raw', 'raw', t('submit.choice.raw.title'), { kind: 'adv', text: t('submit.choice.raw.pill') },
+            t('submit.choice.raw.sub'))))));
     return;
   }
 
   const section1 = h('section', { id: 'screenshot' },
-    pageHead('Submit a screenshot', 'Works on any phone, takes a minute.'),
+    pageHead(t('submit.choice.shot.title'), t('submit.choice.shot.sub')),
     prefill(),
-    alert
-      ? h('p', {}, 'Send your screenshot of this alert with the form below. Your screenshot is linked to this alert, so you don’t need to type its title or message.')
-      : h('p', {}, 'Have a screenshot of an alert? Send it with the form below, and include the alert title and text as shown. On Android, press and hold the alert to copy its text.'),
-    tallyEmbed(config.tally, config.tally.screenshot_form_id, 'Screenshot submission form', alertId));
+    h('p', {}, t(alert ? 'submit.shot.intro.alert' : 'submit.shot.intro')),
+    tallyEmbed(config.tally, config.tally.screenshot_form_id, t('submit.shot.form'), alertId));
 
   // Section 2: raw data
-  const step1 = stepRow('Step 1: install adb',
+  const step1 = stepRow(t('submit.step1.title'),
     osTabs({ windows: adbInstallPanel('windows'), mac: adbInstallPanel('mac'), linux: adbInstallPanel('linux') }));
 
-  const step2 = stepRow('Step 2: check the connection',
-    h('p', {}, rich('Run `adb devices`. It should list one device marked `device`. If it says `unauthorized`, accept the ADB request notification shown on the phone.')));
+  const step2 = stepRow(t('submit.step2.title'),
+    h('p', {}, rich(t('submit.step2.body'))));
 
   const resultMeanings = h('ul', { class: 'result-list' },
-    h('li', {}, h('span', { class: 'result-ok', text: 'Green' }), ' "Copied! Paste it into the MySiren form to submit." when alerts were found.'),
-    h('li', {}, h('span', { class: 'result-warn', text: 'Yellow' }), ' "Copied, but no alerts found" when the phone answered but its log is empty, usually after a restart.'),
-    h('li', {}, h('span', { class: 'result-err', text: 'Red' }), ' "Could not read the phone" when adb could not reach it.'));
+    [['ok', 'green'], ['warn', 'yellow'], ['err', 'red']].map(([cls, k]) =>
+      h('li', {}, h('span', { class: 'result-' + cls, text: t(`submit.result.${k}`) }), t(`submit.result.${k}_text`))));
 
-  const step3 = stepRow('Step 3: run the data dump command',
-    h('p', {}, 'It collects everything the submission needs into one block of text, copies it to the clipboard, and then prints a coloured result line:'),
+  const step3 = stepRow(t('submit.step3.title'),
+    h('p', {}, t('submit.step3.intro')),
     resultMeanings,
-    h('p', { class: 'small muted', text: 'The output is stored in a variable before copying, so a failed run cannot leave an old clipboard in place and still show green.' }),
+    h('p', { class: 'small muted', text: t('submit.step3.variable') }),
     osTabs({ windows: cmdPanel('windows'), mac: cmdPanel('mac'), linux: cmdPanel('linux') }),
-    stepRow('What it outputs (example only)',
+    stepRow(t('submit.example.title'),
       h('pre', { class: 'verbatim example', text: EXAMPLE_OUTPUT }),
       h('ul', { class: 'explain' },
-      h('li', {}, rich('`MYSIREN-LOG v1` and `END` mark the start and end, so a paste that got cut short is easy to spot.')),
-      h('li', {}, rich('`device`, `android` and `network` replace the form questions about phone, OS version and carrier. `network` lists every SIM\'s operator name, comma-separated. An empty SIM slot leaves a trailing comma ("CelcomDigi,"), which the parser drops.')),
-      h('li', {}, rich('`phone_time` shows the phone\'s clock and time zone when the command ran, to check the log\'s times against.')),
-      h('li', {}, rich('`dumpsys activity service cellbroadcast` matches any cell broadcast service by partial name, so it also works where a maker renamed the package. `grep` keeps only the service header and the alert lines. IMEI, phone number and SIM IDs are never read. The script uses no double quotes on Windows, because Windows PowerShell 5.1 mangles them when passing arguments to adb.')))),
-    h('p', {}, h('strong', { text: 'If no SmsCbMessage line appears: ' }),
-      'the phone was restarted after the alert (the log is empty), or the maker keeps alerts in its own app. Submit the output anyway: the SERVICE lines show which service the phone uses, which helps the guide.'),
-    h('p', {}, h('strong', { text: 'No cable? ' }),
-      rich('On Android 11 or newer, use Wireless debugging in Developer options. Tap Pair device with pairing code, then run `adb pair <ip>:<port>` and `adb connect <ip>:<port>` with the numbers the phone shows. Steps 2 and 3 are then the same.')));
+        ['markers', 'header', 'time', 'dumpsys'].map((k) => h('li', {}, rich(t('submit.example.' + k)))))),
+    h('p', {}, h('strong', { text: t('submit.nolines.strong') }), t('submit.nolines')),
+    h('p', {}, h('strong', { text: t('submit.nocable.strong') }), rich(t('submit.nocable'))));
 
   // Step 4: check my output
-  const input = h('textarea', { rows: '8', 'aria-label': 'Pasted MySiren output', placeholder: 'Paste the output here' });
+  const input = h('textarea', { rows: '8', 'aria-label': t('submit.step4.aria'), placeholder: t('submit.step4.placeholder') });
   const checkOut = h('div', { class: 'check-out', 'aria-live': 'polite' });
   const checkBtn = h('button', {
-    type: 'button', class: 'btn', text: 'Check',
+    type: 'button', class: 'btn', text: t('submit.step4.check'),
     on: {
       click: () => {
         try {
           checkOutput(input.value, checkOut, alerts);
         } catch (err) {
-          checkOut.replaceChildren(h('p', { class: 'result-err', text: `Something went wrong (${err.message}).` }));
+          checkOut.replaceChildren(h('p', { class: 'result-err', text: t('submit.check.failed', { error: err.message }) }));
         }
       },
     },
   });
-  const step4 = stepRow('Step 4: check my output (optional)',
-    h('p', {}, 'Paste the output into the box and press Check. Nothing is sent anywhere; this runs in your browser.'),
+  const step4 = stepRow(t('submit.step4.title'),
+    h('p', {}, t('submit.step4.intro')),
     input,
     h('div', { class: 'cmd-bar' }, checkBtn),
     checkOut);
 
   // Step 5: send it
-  const step5 = stepRow('Step 5: send it',
-    h('p', {}, 'Paste everything from MYSIREN-LOG v1 to END into the form below and tick the agreement box.'),
-    h('p', { class: 'small muted', text: 'The output holds the phone model, Android version, network name and the emergency alerts. Android already hides the cell location in it. Submissions are anonymous unless you add an email. The raw paste stays in Tally and is deleted within 30 days. Only the extracted alert details are published, credited under Sources on the alert’s page as "Broadcast dump (adb)".' }));
-  const rawForm = tallyEmbed(config.tally, config.tally.adb_form_id, 'Raw data submission form', alertId);
+  const step5 = stepRow(t('submit.step5.title'),
+    h('p', {}, t('submit.step5.intro')),
+    h('p', { class: 'small muted', text: t('submit.step5.privacy') }));
+  const rawForm = tallyEmbed(config.tally, config.tally.adb_form_id, t('submit.raw.form'), alertId);
 
   const section2 = h('section', { id: 'raw' },
-    pageHead('Submit broadcast data', 'Requires an Android and a computer. Provide the exact broadcast content.'),
+    pageHead(t('submit.choice.raw.title'), t('submit.choice.raw.sub')),
     prefill(),
-    h('p', {}, 'Android phones keep a log of every alert received since the last restart. With a computer and a USB cable you can copy it. It shows the exact channel and time, which helps confirm where and how an alert was sent.'),
+    h('p', {}, t('submit.raw.intro')),
     isMobileDevice()
       ? h('div', { class: 'submit-note', role: 'note' },
-        h('strong', { text: 'You’ll need a computer for this. ' }),
-        'These steps run adb from a Windows, macOS or Linux computer connected to your phone. Open this page on one, or send a screenshot instead. ',
-        h('span', { class: 'muted', text: '(And yes, I know Shizuku exists. If you can pull the cell broadcast log straight from your phone with it, you have my full respect, power user. Paste it in the form below.)' }))
+        h('strong', { text: t('submit.raw.mobile.strong') }),
+        t('submit.raw.mobile'),
+        h('span', { class: 'muted', text: t('submit.raw.mobile.aside') }))
       : null,
     h('div', { class: 'step-list' },
-    stepRow('Before you start', h('ul', { class: 'explain' },
-      h('li', {}, h('strong', { text: 'Don’t restart your phone after the alert.' }), ' The log is cleared on restart.'),
-      h('li', {}, 'Turn on Developer options: Settings → About phone → tap Build number (Xiaomi: OS version) 7 times.'),
-      h('li', {}, rich('Turn on USB debugging under Settings → Developer options (Samsung and Pixel: Settings → System → Developer options). Turn it off again when you\'re done.')),
-      h('li', {}, 'Connect the phone by USB, and tap Allow on the "Allow USB debugging?" prompt.'))),
+    stepRow(t('submit.before.title'), h('ul', { class: 'explain' },
+      h('li', {}, h('strong', { text: t('submit.before.restart.strong') }), t('submit.before.restart')),
+      h('li', {}, t('submit.before.dev')),
+      h('li', {}, rich(t('submit.before.usb'))),
+      h('li', {}, t('submit.before.allow')))),
     step1,
     step2,
     step3,
