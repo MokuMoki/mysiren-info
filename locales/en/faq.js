@@ -39,7 +39,7 @@ export default {
   'faq.data.q': 'Can I use the data?',
   'faq.data.a1': 'Yes. Use the <json>JSON file</json> and the licence: the alert log is CC BY 4.0 and the site code is MIT. Alert texts are reproduced from official MySiren broadcasts, and their wording belongs to the issuing agency.',
   'faq.track.q': 'Does this site track me?',
-  'faq.track.a1': 'No. There are no cookies, analytics, trackers or ads. Privacy, below, has the details.',
+  'faq.track.a1': 'No. There are no cookies, analytics, trackers or ads. Privacy, on the About page, has the details.',
 
   // About MySiren itself
   'faq.what_is.q': 'What is MySiren?',

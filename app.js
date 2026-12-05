@@ -279,7 +279,7 @@ function linkIcon() {
 
 // Notes: one point per line; bare https:// links become clickable (text stays text).
 function linkify(text) {
-  return text.split(/(https:\/\/[^\s);,]+)/).map((part, i) => (i % 2
+  return text.split(/(https:\/\/[^\s);,）；，。]+)/).map((part, i) => (i % 2
     ? h('a', { href: part, target: '_blank', rel: 'noopener', text: part.replace(/^https:\/\/(www\.)?/, '').split('/')[0] })
     : part));
 }

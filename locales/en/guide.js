@@ -18,10 +18,14 @@ export default {
   'guide.q.model.sub': 'It’s in Settings → General → About → Model Name.',
   'guide.model.m11': 'iPhone 11 series or later',
   'guide.model.se': 'iPhone SE (2020) or later',
-  'guide.model.old': 'iPhone XS or older',
+  'guide.model.old': 'iPhone Xs or older',
   'guide.q.old': 'This iPhone can’t receive MySiren alerts',
   'guide.q.old.sub': 'MySiren alerts need an iPhone 11 or newer, or an iPhone SE (2020) or newer, on iOS 27.2 or later. Older iPhones can’t install iOS 27.2.',
   'guide.start_over': 'Start over',
+  'guide.missing.title': 'Can’t find your brand?',
+  'guide.missing.sub': 'Send us screenshots of your phone’s alert settings and we’ll draw a demo for it.',
+  'guide.missing.button': 'Submit your phone',
+  'guide.missing.new_tab': 'opens in a new tab',
   'guide.q.brand': 'Which brand?',
 
   // Brand names on the phone's answers and in the left column. Translate where the language has its own name
@@ -52,6 +56,8 @@ export default {
   'guide.tab.update': 'Update {os}',
   'guide.tab.alerts': 'Check alerts',
   'guide.note.other': 'Shown on stock Android. Your phone maker may name or place these menus differently. Huawei phones need EMUI 16 or later.',
+  // Shown only in a language the demo's phone isn't drawn in yet (LOCALES[…].phones in js/i18n.js).
+  'guide.note.english_phone': 'This demo phone is shown in English. On your phone, the menus are in your phone’s language.',
   'guide.all_steps': 'All steps',
   'guide.steps': 'Steps',
   'guide.optional': 'Optional',

@@ -19,7 +19,7 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 
 ## Launch blockers (must be done before the first production deploy)
 
-- **Malay and Chinese translations complete:** every catalogue in `locales/en/` has a full `locales/ms/` and `locales/zh/` copy, reviewed by a native speaker, and `ns` in `js/i18n.js` lists them all.
+- **Malay and Chinese translations reviewed:** every catalogue in `locales/en/` has a full `locales/ms/` and `locales/zh/` draft, listed in `ns` in `js/i18n.js`; a native speaker still has to review them ("Review before launch" in `docs/I18N.md`).
 - **Malay and Chinese Tally forms** built by Nicholas and wired as `{ "en", "ms", "zh" }` IDs in `site.config.json`.
 - GitHub repo `MokuMoki/mysiren-info` with `main`, connected to Cloudflare Pages, custom domain `mysiren.mokumoki.dev`.
 - The one-time setup in `docs/DEPLOY.md`: Direct Upload Pages project, API token and the two GitHub secrets.
@@ -31,7 +31,7 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 
 ## Pending from Nicholas (i18n)
 
-- **Guide phones in Malay and Chinese:** Nicholas will supply Malay and Chinese screenshots from his iPhone, Samsung and Xiaomi in a later conversation. Until then every drawn phone stays in English (`phones: []` for `ms` and `zh` in `js/i18n.js`). When they arrive, follow "The drawn phones" in `docs/I18N.md`.
+- **Guide phones in Malay and Chinese:** the iPhone is done (`phones: ['ios']` for `ms` and `zh` in `js/i18n.js`). Nicholas will supply Malay and Chinese screenshots from his Samsung and Xiaomi in a later conversation. Until then the Android phones, on the Guide and in the alert preview, stay in English, with a note on the Guide. When they arrive, follow "The drawn phones" in `docs/I18N.md`.
 - **Tally forms in Malay and Chinese:** see the Tally embeds note under "Features with traps".
 - **Raw evidence deletion (pending, Nicholas):** the laptop side is done (`scripts/purge_raw.py`, `evidence/raw/RETENTION.json`, daily Windows task "MySiren raw evidence purge" at 9:00 with catch-up, also run by `validate.py`). Still to do: a private Cloudflare R2 bucket (e.g. `mysiren-raw`) with a lifecycle rule deleting objects 29 days after upload, then `"in_cloud": true` on uploaded entries so laptop copies go after 1 day; and deleting Tally submissions older than 29 days (monthly, unless Tally can auto-delete). About promises deletion within 30 days.
 - Decided: the Preview voice stays English for everyone; the first message tab is EN (English, Chinese) or BM (Malay, when the alert has it); URLs carry no language.

@@ -1,0 +1,43 @@
+// Bahasa Melayu, preview namespace: the "Preview alert" dialog (js/preview.js). Draft translation, to be
+// reviewed by a native speaker. The voice that reads the alert stays English (CLAUDE.md). The drawn Android
+// phone stays English, as the Guide's Android phones do, so pv.phone.ok is not translated here. The iPhone's
+// alert titles are in site.config.json (tiers → ios_title).
+export default {
+  'pv.title': 'Pratonton amaran',
+  'pv.close': 'Tutup pratonton',
+  'pv.platform.ios': 'iPhone',
+  'pv.platform.android': 'Android',
+  'pv.play': 'Main',
+  'pv.silent': 'Pratonton senyap',
+  'pv.stop': 'Henti',
+  'pv.device.ios': 'iPhone',
+  'pv.device.android': 'Android',
+  'pv.what.siren.voice': 'Pada {device}, bagi jenis amaran ini siren amaran berbunyi selama kira-kira 9 saat dan telefon bergetar, kemudian satu suara membacakan mesej (suara bahasa Inggeris).',
+  'pv.what.siren.novoice': 'Pada {device}, bagi jenis amaran ini siren amaran berbunyi selama kira-kira 9 saat dan telefon bergetar. iPhone tidak membacakan amaran.',
+  'pv.what.chime.voice': 'Pada {device}, bagi jenis amaran ini bunyi pemberitahuan dimainkan, kemudian satu suara membacakan mesej (suara bahasa Inggeris).',
+  'pv.what.chime.novoice': 'Pada {device}, bagi jenis amaran ini bunyi pemberitahuan dimainkan. iPhone tidak membacakan amaran.',
+  'pv.what.none.voice': 'Pada {device}, bagi jenis amaran ini tiada bunyi dimainkan, kemudian satu suara membacakan mesej (suara bahasa Inggeris).',
+  'pv.what.none.novoice': 'Pada {device}, bagi jenis amaran ini tiada bunyi dimainkan. iPhone tidak membacakan amaran.',
+  'pv.caption.title_differs': 'Tajuk pada telefon anda mungkin berbeza mengikut versi OS.',
+  'pv.caption.dismissed': 'Amaran ditutup.',
+  'pv.caption.stopped': 'Dihentikan.',
+  'pv.caption.finished': 'Pratonton selesai.',
+  'pv.caption.siren': 'Siren amaran sedang berbunyi…',
+  'pv.caption.siren_silent': 'Pratonton senyap: siren akan berbunyi sekarang.',
+  'pv.caption.chime': 'Bunyi pemberitahuan…',
+  'pv.caption.chime_silent': 'Pratonton senyap: bunyi pemberitahuan akan dimainkan sekarang.',
+  'pv.caption.voice_silent': 'Pratonton senyap: telefon kini akan membacakan mesej.',
+  'pv.caption.voice': 'Membacakan mesej…',
+  'pv.caption.no_voice': 'Tiada suara bahasa Inggeris dalam pelayar ini.',
+  'pv.warn.title': 'Ini akan berbunyi seperti amaran kecemasan sebenar.',
+  'pv.warn.body': 'Siren yang kuat berbunyi selama kira-kira 10 saat, telefon mungkin bergetar, dan satu suara membacakan mesej. Orang di sekeliling mungkin menyangka ia amaran sebenar. Jangan mainkannya di tempat awam, dalam pengangkutan awam, atau berhampiran sesiapa yang mungkin cemas. Perlahankan kelantangan dahulu.',
+  'pv.warn.tick': ' Saya tidak berada di tempat awam dan saya faham ini hanya pratonton.',
+  'pv.warn.play': 'Main pratonton',
+  'pv.warn.cancel': 'Batal',
+  // On the drawn phones (the iPhone's own words follow the Malay iPhone)
+  'pv.phone.not_real': 'BUKAN SEBENAR',
+  'pv.phone.ios_aria': 'Amaran iPhone olok-olok',
+  'pv.phone.android_aria': 'Amaran Android olok-olok',
+  'pv.phone.now': 'sekarang',
+  'pv.phone.clear': 'Kosongkan',
+};

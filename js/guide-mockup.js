@@ -563,9 +563,9 @@ function notificationsPage(alertsOn, v = {}) {
     h('span', { class: 'gm-disp-label', text: label }));
   const apps = [
     [t('ui.ios.calendar'), 'calendar', t('ui.ios.immediate')], [t('ui.ios.clock'), 'clock', t('ui.ios.immediate')], [t('ui.ios.mail'), 'mail', t('ui.ios.immediate')],
-    [t('ui.ios.maps'), 'maps', t('ui.ios.off')], [t('ui.ios.messages'), 'messages', t('ui.ios.immediate')], [t('ui.ios.music'), 'music', t('ui.ios.off')],
+    [t('ui.ios.maps'), 'maps', t('ui.ios.notif_off')], [t('ui.ios.messages'), 'messages', t('ui.ios.immediate')], [t('ui.ios.music'), 'music', t('ui.ios.notif_off')],
     [t('ui.ios.phone'), 'phone', t('ui.ios.immediate')], [t('ui.ios.photos'), 'photos', t('ui.ios.immediate')], [t('ui.ios.reminders'), 'reminders', t('ui.ios.immediate')],
-    [t('ui.ios.wallet'), 'wallet', t('ui.ios.immediate')], [t('ui.ios.weather'), 'weather', t('ui.ios.off')],
+    [t('ui.ios.wallet'), 'wallet', t('ui.ios.immediate')], [t('ui.ios.weather'), 'weather', t('ui.ios.notif_off')],
   ].map(([l, k, s]) => h('div', { class: 'gm-row gm-row--app' }, h('span', { class: 'gm-app-sm' }, APP[k]()),
     h('div', { class: 'gm-row-main' }, h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: l }), h('span', { class: 'gm-row-sub', text: s })), CHEV())));
   const gov = (k, label, on) => row({ label, toggle: sw(on, k) });
@@ -577,16 +577,19 @@ function notificationsPage(alertsOn, v = {}) {
       h('div', { class: 'gm-group gm-disp-row' + (v.se ? ' gm-disp-row--se' : '') }, mini(t('ui.ios.count'), false, ['c']), mini(t('ui.ios.stack'), true, ['s']), mini(t('ui.ios.list'), false, ['l', 'l', 'l'])),
       h('div', { class: 'gm-foot', text: t('ui.ios.choose_the_default_for_how_notifications') }),
       group([
-        row({ label: t('ui.ios.scheduled_summary'), value: t('ui.ios.off') }),
+        row({ label: t('ui.ios.scheduled_summary'), value: t('ui.ios.notif_off') }),
         row({ label: t('ui.ios.show_previews'), value: t('ui.ios.always') }),
         row({ label: t('ui.ios.screen_sharing'), value: t('ui.ios.notifications_off') }),
       ]),
       // The SE has no Apple Intelligence options (Prioritise or Summarise), and no Announce Notifications row.
-      v.se ? group([row({ label: t('ui.ios.suggestion_notifications'), value: t('ui.ios.on') })]) : group([
-        row({ label: t('ui.ios.announce_notifications'), value: t('ui.ios.off') }),
-        row({ label: t('ui.ios.prioritise_notifications'), value: t('ui.ios.on') }),
-        row({ label: t('ui.ios.summarise_notifications'), value: t('ui.ios.off') }),
-        row({ label: t('ui.ios.suggestion_notifications'), value: t('ui.ios.on') }),
+      // Apple Intelligence isn't offered in Malay or Chinese (Malaysia), so those iPhones have no Prioritise or Summarise rows.
+      v.se ? group([row({ label: t('ui.ios.suggestion_notifications'), value: t('ui.ios.notif_on') })]) : group([
+        row({ label: t('ui.ios.announce_notifications'), value: t('ui.ios.notif_off') }),
+        ...(phoneLocale('ios') !== 'en' ? [] : [
+          row({ label: t('ui.ios.prioritise_notifications'), value: t('ui.ios.notif_on') }),
+          row({ label: t('ui.ios.summarise_notifications'), value: t('ui.ios.notif_off') }),
+        ]),
+        row({ label: t('ui.ios.suggestion_notifications'), value: t('ui.ios.notif_on') }),
       ]),
       header(t('ui.ios.notification_style')),
       group(apps),

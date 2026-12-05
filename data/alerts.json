@@ -29,13 +29,21 @@
           "Beluran",
           "Telupid"
         ],
-        "description": "East coast of Sabah, all affected districts",
+        "description": {
+          "en": "East coast of Sabah, all affected districts",
+          "ms": "Pantai timur Sabah, semua daerah yang terjejas",
+          "zh": "沙巴东海岸，所有受影响的县"
+        },
         "confidence": "official"
       },
       "status": "ended",
       "expires_at": null,
       "ended_at": "2026-12-02T14:00:00+08:00",
-      "reason": "Power supply fully restored",
+      "reason": {
+        "en": "Power supply fully restored",
+        "ms": "Bekalan elektrik dipulihkan sepenuhnya",
+        "zh": "电力供应已全面恢复"
+      },
       "issuer": null,
       "channel": {
         "cbs_message_id": null,
@@ -58,7 +66,11 @@
         },
         {
           "received_at": "2026-12-01T14:00:00+08:00",
-          "device": "Android (Malay UI)",
+          "device": {
+            "en": "Android (Malay UI)",
+            "ms": "Android (antara muka bahasa Melayu)",
+            "zh": "Android（马来文界面）"
+          },
           "carrier": null,
           "header_as_displayed": "Informasi - Amaran Tamat",
           "location": null,
@@ -77,7 +89,11 @@
           "title": "Screenshot by Nurul Aina Abbas on Facebook"
         }
       ],
-      "notes": "Reason: Sabah Electricity said supply to the east coast was fully restored at 9.02 pm on 29 Nov, via the East-West Link, ahead of target (Free Malaysia Today, 29 Nov 2026: https://www.freemalaysiatoday.com/category/nation/2026/11/29/tower-work-complete-power-restoration-under-way-in-sabah).\nThe message doesn't list districts; the area is copied from the 26 Nov alert it clears.\nThe underscore count (19) and the dash in the header are transcribed from screenshots; verify on a device.\nThe second phone's receipt time is not confirmed."
+      "notes": {
+        "en": "Reason: Sabah Electricity said supply to the east coast was fully restored at 9.02 pm on 29 Nov, via the East-West Link, ahead of target (Free Malaysia Today, 29 Nov 2026: https://www.freemalaysiatoday.com/category/nation/2026/11/29/tower-work-complete-power-restoration-under-way-in-sabah).\nThe message doesn't list districts; the area is copied from the 26 Nov alert it clears.\nThe underscore count (19) and the dash in the header are transcribed from screenshots; verify on a device.\nThe second phone's receipt time is not confirmed.",
+        "ms": "Sebab: Sabah Electricity berkata bekalan ke pantai timur dipulihkan sepenuhnya pada 9.02 malam, 29 Nov, melalui East-West Link, lebih awal daripada sasaran (Free Malaysia Today, 29 Nov 2026: https://www.freemalaysiatoday.com/category/nation/2026/11/29/tower-work-complete-power-restoration-under-way-in-sabah).\nMesej tidak menyenaraikan daerah; kawasan disalin daripada amaran 26 Nov yang ditamatkannya.\nBilangan garis bawah (19) dan sengkang dalam pengepala ditranskripsikan daripada tangkapan skrin; perlu disahkan pada peranti.\nMasa penerimaan telefon kedua belum disahkan.",
+        "zh": "原因：沙巴电力公司表示，东海岸的供电已于 11 月 29 日晚上 9 时 02 分通过东西电网（East-West Link）全面恢复，比目标提早（Free Malaysia Today，2026 年 11 月 29 日：https://www.freemalaysiatoday.com/category/nation/2026/11/29/tower-work-complete-power-restoration-under-way-in-sabah）。\n消息没有列出县名；区域照抄其所解除的 11 月 26 日警报。\n下划线数量（19 个）和标题中的破折号是根据截图转录的，有待在设备上核实。\n第二部手机的接收时间尚未确认。"
+      }
     },
     {
       "id": "2026-11-29-national-test",
@@ -103,13 +119,21 @@
       "area": {
         "scope": "nationwide",
         "states": [],
-        "description": "Nationwide",
+        "description": {
+          "en": "Nationwide",
+          "ms": "Seluruh negara",
+          "zh": "全国"
+        },
         "confidence": "stated"
       },
       "status": "ended",
       "expires_at": null,
       "ended_at": "2026-11-29T11:10:06+08:00",
-      "reason": "Scheduled nationwide test of the National Alert channel",
+      "reason": {
+        "en": "Scheduled nationwide test of the National Alert channel",
+        "ms": "Ujian seluruh negara yang dijadualkan bagi saluran National Alert",
+        "zh": "按计划进行的 National Alert 频道全国测试"
+      },
       "issuer": null,
       "channel": {
         "cbs_message_id": 4370,
@@ -128,7 +152,11 @@
       "reports": [
         {
           "received_at": "2026-11-29T10:10:06+08:00",
-          "device": "Android (Google cell broadcast module)",
+          "device": {
+            "en": "Android (Google cell broadcast module)",
+            "ms": "Android (modul siaran sel Google)",
+            "zh": "Android（Google 小区广播模块）"
+          },
           "carrier": null,
           "header_as_displayed": null,
           "location": null,
@@ -136,7 +164,10 @@
         },
         {
           "received_at": "2026-11-29T10:10:06+08:00",
-          "device": "Android (Xiaomi)",
+          "device": {
+            "en": "Android (Xiaomi)",
+            "zh": "Android（小米）"
+          },
           "carrier": null,
           "header_as_displayed": "National Alert",
           "location": null,
@@ -152,7 +183,10 @@
         },
         {
           "received_at": "2026-11-29T10:10:07+08:00",
-          "device": "Android (Sony)",
+          "device": {
+            "en": "Android (Sony)",
+            "zh": "Android（索尼）"
+          },
           "carrier": "Maxis",
           "header_as_displayed": null,
           "location": null,
@@ -173,7 +207,11 @@
           "title": "Broadcast dump (adb) by NRockhouse"
         }
       ],
-      "notes": "Reason: MCMC announced a nationwide MySiren test for Sunday 29 Nov, 10.10–10.30 am (The Star, 23 Nov 2026: https://www.thestar.com.my/tech/tech-news/2026/11/23/malaysia039s-early-warning-system-now-called-mysiren-nationwide-test-on-nov-29).\nReceived 10:10:06 on channel 4370 (Presidential/National level, CMAS message class 0), sent network-wide as one bilingual message.\nText verified: a 33-underscore separator, then a space before 'MySiren TEST'.\nThe '?' in 'MySiren?s' is in the stored text.\nA second adb log, from a Sony on Maxis (4 Dec), has the same text, channel and serial; that phone received it at 10:10:07."
+      "notes": {
+        "en": "Reason: MCMC announced a nationwide MySiren test for Sunday 29 Nov, 10.10–10.30 am (The Star, 23 Nov 2026: https://www.thestar.com.my/tech/tech-news/2026/11/23/malaysia039s-early-warning-system-now-called-mysiren-nationwide-test-on-nov-29).\nReceived 10:10:06 on channel 4370 (Presidential/National level, CMAS message class 0), sent network-wide as one bilingual message.\nText verified: a 33-underscore separator, then a space before 'MySiren TEST'.\nThe '?' in 'MySiren?s' is in the stored text.\nA second adb log, from a Sony on Maxis (4 Dec), has the same text, channel and serial; that phone received it at 10:10:07.",
+        "ms": "Sebab: MCMC mengumumkan ujian MySiren seluruh negara pada Ahad, 29 Nov, 10.10–10.30 pagi (The Star, 23 Nov 2026: https://www.thestar.com.my/tech/tech-news/2026/11/23/malaysia039s-early-warning-system-now-called-mysiren-nationwide-test-on-nov-29).\nDiterima pada 10:10:06 di saluran 4370 (tahap Presidential/National, kelas mesej CMAS 0), dihantar ke seluruh rangkaian sebagai satu mesej dwibahasa.\nTeks disahkan: pemisah 33 garis bawah, kemudian satu ruang sebelum 'MySiren TEST'.\n'?' dalam 'MySiren?s' memang ada dalam teks yang disimpan.\nLog adb kedua, daripada Sony di Maxis (4 Dis), mempunyai teks, saluran dan nombor siri yang sama; telefon itu menerimanya pada 10:10:07.",
+        "zh": "原因：MCMC 宣布于 11 月 29 日（星期日）上午 10 时 10 分至 10 时 30 分进行 MySiren 全国测试（The Star，2026 年 11 月 23 日：https://www.thestar.com.my/tech/tech-news/2026/11/23/malaysia039s-early-warning-system-now-called-mysiren-nationwide-test-on-nov-29）。\n于 10:10:06 在频道 4370（Presidential/National 级别，CMAS 消息类别 0）收到，以一则双语消息向整个网络发送。\n文字已核实：33 个下划线组成的分隔线，然后在“MySiren TEST”之前有一个空格。\n“MySiren?s”中的“?”确实存在于保存的文字中。\n第二份 adb 日志来自使用 Maxis 网络的 Sony 手机（12 月 4 日），文字、频道和序列号相同；该手机于 10:10:07 收到。"
+      }
     },
     {
       "id": "2026-11-28-test",
@@ -199,17 +237,29 @@
       "area": {
         "scope": "nationwide",
         "states": [],
-        "description": "Nationwide",
+        "description": {
+          "en": "Nationwide",
+          "ms": "Seluruh negara",
+          "zh": "全国"
+        },
         "confidence": "observed"
       },
       "status": "ended",
       "expires_at": null,
       "ended_at": "2026-11-28T17:46:49+08:00",
-      "reason": "System test",
+      "reason": {
+        "en": "System test",
+        "ms": "Ujian sistem",
+        "zh": "系统测试"
+      },
       "issuer": null,
       "channel": {
         "cbs_message_id": 4380,
-        "ios_setting": "Test Alert",
+        "ios_setting": {
+          "en": "Test Alert",
+          "ms": "Amaran Ujian",
+          "zh": "测试警报"
+        },
         "serial_number": 18832,
         "message_code": 153,
         "update_number": 0,
@@ -219,7 +269,11 @@
       "reports": [
         {
           "received_at": "2026-11-28T16:46:49+08:00",
-          "device": "Android (Google cell broadcast module)",
+          "device": {
+            "en": "Android (Google cell broadcast module)",
+            "ms": "Android (modul siaran sel Google)",
+            "zh": "Android（Google 小区广播模块）"
+          },
           "carrier": null,
           "header_as_displayed": null,
           "location": null,
@@ -235,7 +289,10 @@
         },
         {
           "received_at": "2026-11-28T16:46:49+08:00",
-          "device": "Android (Xiaomi)",
+          "device": {
+            "en": "Android (Xiaomi)",
+            "zh": "Android（小米）"
+          },
           "carrier": null,
           "header_as_displayed": "Test Alert",
           "location": null,
@@ -243,7 +300,10 @@
         },
         {
           "received_at": "2026-11-28T16:46:48+08:00",
-          "device": "Android (Sony)",
+          "device": {
+            "en": "Android (Sony)",
+            "zh": "Android（索尼）"
+          },
           "carrier": "Maxis",
           "header_as_displayed": null,
           "location": null,
@@ -264,7 +324,11 @@
           "title": "Broadcast dump (adb) by NRockhouse"
         }
       ],
-      "notes": "Received 16:46:49 on channel 4380 (Required Monthly Test), sent network-wide as one bilingual message.\nThe message itself announces the 29 Nov nationwide test, and only reaches phones with Test Alerts turned on.\nText verified from Android alert history: a space, then a 21-underscore separator; the '?' characters are in the stored text.\nArea: nationwide. The serial's scope bits say network-wide (PLMN), and reactions on social media from across the country confirm it.\nA second adb log, from a Sony on Maxis (4 Dec), has the same text, channel and serial; that phone received it at 16:46:48."
+      "notes": {
+        "en": "Received 16:46:49 on channel 4380 (Required Monthly Test), sent network-wide as one bilingual message.\nThe message itself announces the 29 Nov nationwide test, and only reaches phones with Test Alerts turned on.\nText verified from Android alert history: a space, then a 21-underscore separator; the '?' characters are in the stored text.\nArea: nationwide. The serial's scope bits say network-wide (PLMN), and reactions on social media from across the country confirm it.\nA second adb log, from a Sony on Maxis (4 Dec), has the same text, channel and serial; that phone received it at 16:46:48.",
+        "ms": "Diterima pada 16:46:49 di saluran 4380 (Required Monthly Test), dihantar ke seluruh rangkaian sebagai satu mesej dwibahasa.\nMesej itu sendiri mengumumkan ujian seluruh negara 29 Nov, dan hanya sampai ke telefon yang menghidupkan Amaran Ujian.\nTeks disahkan daripada sejarah amaran Android: satu ruang, kemudian pemisah 21 garis bawah; aksara '?' memang ada dalam teks yang disimpan.\nKawasan: seluruh negara. Bit skop nombor siri menunjukkan seluruh rangkaian (PLMN), dan reaksi di media sosial dari seluruh negara mengesahkannya.\nLog adb kedua, daripada Sony di Maxis (4 Dis), mempunyai teks, saluran dan nombor siri yang sama; telefon itu menerimanya pada 16:46:48.",
+        "zh": "于 16:46:49 在频道 4380（Required Monthly Test）收到，以一则双语消息向整个网络发送。\n这则消息本身预告了 11 月 29 日的全国测试，只会送达开启了测试警报的手机。\n文字已根据安卓警报记录核实：一个空格，然后是 21 个下划线组成的分隔线；“?”字符确实存在于保存的文字中。\n区域：全国。序列号的范围位显示为整个网络（PLMN），全国各地在社交媒体上的反应也证实了这一点。\n第二份 adb 日志来自使用 Maxis 网络的 Sony 手机（12 月 4 日），文字、频道和序列号相同；该手机于 16:46:48 收到。"
+      }
     },
     {
       "id": "2026-11-26-test",
@@ -296,17 +360,29 @@
       "area": {
         "scope": "nationwide",
         "states": [],
-        "description": "Nationwide (sent network-wide; the message says 'a specific area')",
+        "description": {
+          "en": "Nationwide (sent network-wide; the message says 'a specific area')",
+          "ms": "Seluruh negara (dihantar ke seluruh rangkaian; mesej menyebut 'a specific area')",
+          "zh": "全国（向整个网络发送；消息写的是“a specific area”）"
+        },
         "confidence": "observed"
       },
       "status": "ended",
       "expires_at": null,
       "ended_at": "2026-11-26T19:35:36+08:00",
-      "reason": "System test",
+      "reason": {
+        "en": "System test",
+        "ms": "Ujian sistem",
+        "zh": "系统测试"
+      },
       "issuer": null,
       "channel": {
         "cbs_message_id": 4380,
-        "ios_setting": "Test Alert",
+        "ios_setting": {
+          "en": "Test Alert",
+          "ms": "Amaran Ujian",
+          "zh": "测试警报"
+        },
         "serial_number": 18752,
         "message_code": 148,
         "update_number": 0,
@@ -316,7 +392,11 @@
       "reports": [
         {
           "received_at": "2026-11-26T18:35:36+08:00",
-          "device": "Android (Google cell broadcast module)",
+          "device": {
+            "en": "Android (Google cell broadcast module)",
+            "ms": "Android (modul siaran sel Google)",
+            "zh": "Android（Google 小区广播模块）"
+          },
           "carrier": null,
           "header_as_displayed": null,
           "location": null,
@@ -324,7 +404,10 @@
         },
         {
           "received_at": "2026-11-26T18:35:36+08:00",
-          "device": "Android (Xiaomi)",
+          "device": {
+            "en": "Android (Xiaomi)",
+            "zh": "Android（小米）"
+          },
           "carrier": null,
           "header_as_displayed": "Test Alert",
           "location": null,
@@ -341,7 +424,11 @@
           "title": "Broadcast dump (adb) by MokuMoki (site owner)"
         }
       ],
-      "notes": "Received 18:35:36, sent as two broadcasts with the same serial: English on channel 4380 (Required Monthly Test) and Malay on 4393, its additional-language channel, one second later.\nThat pair is why phones showed 'OK (1/2)'.\nArea: nationwide. The message says 'a specific area', but the serial's scope bits say network-wide (PLMN), which fits it being received across the country.\nNo news coverage found for this test."
+      "notes": {
+        "en": "Received 18:35:36, sent as two broadcasts with the same serial: English on channel 4380 (Required Monthly Test) and Malay on 4393, its additional-language channel, one second later.\nThat pair is why phones showed 'OK (1/2)'.\nArea: nationwide. The message says 'a specific area', but the serial's scope bits say network-wide (PLMN), which fits it being received across the country.\nNo news coverage found for this test.",
+        "ms": "Diterima pada 18:35:36, dihantar sebagai dua siaran dengan nombor siri yang sama: bahasa Inggeris di saluran 4380 (Required Monthly Test) dan bahasa Melayu di 4393, saluran bahasa tambahannya, satu saat kemudian.\nPasangan itulah sebabnya telefon memaparkan 'OK (1/2)'.\nKawasan: seluruh negara. Mesej menyebut 'a specific area', tetapi bit skop nombor siri menunjukkan seluruh rangkaian (PLMN), yang sepadan dengan penerimaannya di seluruh negara.\nTiada liputan berita ditemui bagi ujian ini.",
+        "zh": "于 18:35:36 收到，以两次使用相同序列号的广播发送：英文在频道 4380（Required Monthly Test），马来文在其附加语言频道 4393，晚一秒发出。\n正因为是这样一对广播，手机才会显示“OK (1/2)”。\n区域：全国。消息写的是“a specific area”，但序列号的范围位显示为整个网络（PLMN），这与全国各地都收到相符。\n没有找到关于这次测试的新闻报道。"
+      }
     },
     {
       "id": "2026-11-26-sabah-power",
@@ -380,13 +467,21 @@
           "Beluran",
           "Telupid"
         ],
-        "description": "East coast of Sabah: Tawau, Semporna, Lahad Datu, Kota Kinabatangan, Kunak, Beluran, Telupid",
+        "description": {
+          "en": "East coast of Sabah: Tawau, Semporna, Lahad Datu, Kota Kinabatangan, Kunak, Beluran, Telupid",
+          "ms": "Pantai timur Sabah: Tawau, Semporna, Lahad Datu, Kota Kinabatangan, Kunak, Beluran, Telupid",
+          "zh": "沙巴东海岸：Tawau、Semporna、Lahad Datu、Kota Kinabatangan、Kunak、Beluran、Telupid"
+        },
         "confidence": "stated"
       },
       "status": "ended",
       "expires_at": null,
       "ended_at": "2026-12-02T14:00:00+08:00",
-      "reason": "Power transmission incident, east coast Sabah",
+      "reason": {
+        "en": "Power transmission incident, east coast Sabah",
+        "ms": "Insiden penghantaran elektrik, pantai timur Sabah",
+        "zh": "沙巴东海岸输电事故"
+      },
       "issuer": "MCMC",
       "channel": {
         "cbs_message_id": null,
@@ -436,7 +531,11 @@
           "title": "Screenshot by u/Ninjaking312 on Reddit"
         }
       ],
-      "notes": "Reason: transmission tower T313 in Ranau collapsed at 6.04 am on 26 Nov, cutting the two circuits that supply Sabah's east coast (Daily Express: https://www.dailyexpress.com.my/news/292200/power-outage-hits-east-coast-following-transmission-system-incident/; Malay Mail, 26 Nov 2026: https://www.malaymail.com/news/malaysia/2026/11/26/morning-power-disruption-hits-eight-east-coast-sabah-districts/244810).\nHyphens like 'telecommunic-ation' in the screenshot are line-wrap hyphenation, not part of the text.\nA separate Malay message was broadcast, as a screenshot of it confirms. That phone showed it under an English header, 'Emergency alert: Severe'.\nThe Malay text is transcribed from a screenshot (line breaks are wraps); verify on a device."
+      "notes": {
+        "en": "Reason: transmission tower T313 in Ranau collapsed at 6.04 am on 26 Nov, cutting the two circuits that supply Sabah's east coast (Daily Express: https://www.dailyexpress.com.my/news/292200/power-outage-hits-east-coast-following-transmission-system-incident/; Malay Mail, 26 Nov 2026: https://www.malaymail.com/news/malaysia/2026/11/26/morning-power-disruption-hits-eight-east-coast-sabah-districts/244810).\nHyphens like 'telecommunic-ation' in the screenshot are line-wrap hyphenation, not part of the text.\nA separate Malay message was broadcast, as a screenshot of it confirms. That phone showed it under an English header, 'Emergency alert: Severe'.\nThe Malay text is transcribed from a screenshot (line breaks are wraps); verify on a device.",
+        "ms": "Sebab: menara penghantaran T313 di Ranau runtuh pada 6.04 pagi, 26 Nov, memutuskan dua litar yang membekalkan elektrik ke pantai timur Sabah (Daily Express: https://www.dailyexpress.com.my/news/292200/power-outage-hits-east-coast-following-transmission-system-incident/; Malay Mail, 26 Nov 2026: https://www.malaymail.com/news/malaysia/2026/11/26/morning-power-disruption-hits-eight-east-coast-sabah-districts/244810).\nSengkang seperti 'telecommunic-ation' dalam tangkapan skrin ialah pemenggalan baris, bukan sebahagian daripada teks.\nMesej bahasa Melayu yang berasingan turut disiarkan, seperti yang disahkan oleh tangkapan skrinnya. Telefon itu memaparkannya di bawah pengepala bahasa Inggeris, 'Emergency alert: Severe'.\nTeks bahasa Melayu ditranskripsikan daripada tangkapan skrin (pemisah baris ialah balutan teks); perlu disahkan pada peranti.",
+        "zh": "原因：11 月 26 日上午 6 时 04 分，兰瑙的 T313 输电塔倒塌，切断了向沙巴东海岸供电的两条线路（Daily Express：https://www.dailyexpress.com.my/news/292200/power-outage-hits-east-coast-following-transmission-system-incident/；Malay Mail，2026 年 11 月 26 日：https://www.malaymail.com/news/malaysia/2026/11/26/morning-power-disruption-hits-eight-east-coast-sabah-districts/244810）。\n截图中“telecommunic-ation”这类连字符是换行断字，并非文字的一部分。\n另有一则马来文消息也已广播，其截图可以证实。那部手机以英文标题“Emergency alert: Severe”显示它。\n马来文文字是根据截图转录的（换行只是自动换行），有待在设备上核实。"
+      }
     }
   ]
 }

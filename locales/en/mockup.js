@@ -88,6 +88,9 @@ export default {
   'ui.ios.apps': 'Apps',
   'ui.ios.apple_account_icloud_and_more_2': 'Apple Account, iCloud and more',
   'ui.ios.off': 'Off',
+  // On and Off as the Notifications screen words them (Chinese uses 开 / 关 there, 打开 / 关闭 elsewhere).
+  'ui.ios.notif_on': 'On',
+  'ui.ios.notif_off': 'Off',
   'ui.ios.touch_id_and_passcode': 'Touch ID & Passcode',
   'ui.ios.manage_your_overall_setup_and_preferences': 'Manage your overall setup and preferences for iPhone, such as software updates, device language, CarPlay, AirDrop, and more.',
   'ui.ios.about': 'About',

@@ -3,7 +3,7 @@
 // (js/guide-mockup.js). Left column: the answers so far, then the demo's steps. Stacked on mobile.
 // No innerHTML, no storage, no external hosts. Detection runs in the browser only.
 import { h, setTitle, pageHead } from '../util.js';
-import { t } from '../i18n.js';
+import { t, locale, phoneLocale, localized } from '../i18n.js';
 import { createPhone, startLive } from '../guide-mockup.js';
 
 // Brands, in the order the phone lists them. Their names are translated (guide.brand.<key>), e.g. 三星 for Samsung.
@@ -77,6 +77,9 @@ const CHAPTERS = {
 };
 // Shown under the phone's name for demos drawn from a generic OS rather than the visitor's own make (guide.note.<brand>).
 const DEMO_NOTE = new Set(['other']);
+// The drawn phone each brand's demo uses (js/guide-mockup.js skins). A phone not yet translated into the site's
+// language shows in English, with guide.note.english_phone under its name.
+const SKIN = { iphone: 'ios', samsung: 'samsung', xiaomi: 'xiaomi', other: 'aosp' };
 const MODELS = ['m11', 'se', 'old']; // labels: guide.model.<id>
 // MCMC preliminary minimums.
 const osName = (brand) => (brand === 'iphone' ? 'iOS' : 'Android');
@@ -107,7 +110,7 @@ function screenFor(p) {
     };
   }
   if (p[0] === 'android' && p.length === 1) {
-    return { ask: t('guide.ask.brand'), q: t('guide.q.brand'), rows: BRANDS.filter((b) => b !== 'iphone').map((b) => ({ id: b, label: brandLabel(b) })) };
+    return { ask: t('guide.ask.brand'), q: t('guide.q.brand'), missing: true, rows: BRANDS.filter((b) => b !== 'iphone').map((b) => ({ id: b, label: brandLabel(b) })) };
   }
   const b = brandOf(p); const os = osName(b); const min = osMin(b);
   return {
@@ -266,7 +269,8 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
         s.stop ? h('div', { class: 'g-pp-icon', 'aria-hidden': 'true', text: '!' }) : null,
         h('p', { class: 'g-pick-title', text: s.q }),
         s.sub ? h('p', { class: 'g-pick-sub', text: s.sub }) : null,
-        h('div', { class: 'gm-group', role: 'group', 'aria-label': s.q }, rows)));
+        h('div', { class: 'gm-group', role: 'group', 'aria-label': s.q }, rows),
+        s.missing ? missingBrand() : null));
     const old = stage.lastElementChild;
     if (old && dir && !reduced) {
       pg.classList.add(dir === 'back' ? 'g-pop-in' : 'gm-push-in');
@@ -276,6 +280,21 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       stage.append(pg);
     } else stage.replaceChildren(pg);
     if (dir) pg.querySelector('.g-pick-row')?.focus({ preventScroll: true });
+  }
+
+  /** Under the brand list: a way to send in a phone the Guide doesn't draw yet (Tally, opens in a new tab). */
+  function missingBrand() {
+    const id = localized(ctx?.config?.tally?.phone_form_id);
+    if (!id) return null; // no form yet: hide the section
+    return h('div', { class: 'g-missing' },
+      h('p', { class: 'g-pick-title', text: t('guide.missing.title') }),
+      h('p', { class: 'g-pick-sub', text: t('guide.missing.sub') }),
+      h('div', { class: 'gm-group' },
+        h('a', { class: 'gm-row gm-row--plain g-pick-row g-missing-row', href: `https://tally.so/r/${encodeURIComponent(id)}`, target: '_blank', rel: 'noopener',
+          'aria-label': `${t('guide.missing.button')} (${t('guide.missing.new_tab')})` },
+          h('div', { class: 'gm-row-main' },
+            h('span', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: t('guide.missing.button') })),
+            h('span', { class: 'g-ext', 'aria-hidden': 'true', text: '↗' })))));
   }
 
   function answer(id) {
@@ -339,6 +358,7 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
       h('div', { class: 'g-left' },
         summary(),
         DEMO_NOTE.has(brand) ? h('p', { class: 'unverified', text: t('guide.note.' + brand) }) : null,
+        phoneLocale(SKIN[brand]) !== locale() ? h('p', { class: 'unverified', text: t('guide.note.english_phone') }) : null,
         tabs(brand),
         h('h3', { class: 'g-steps-h', text: t('guide.all_steps') }),
         h('ol', { class: 'g-steps', 'aria-label': t('guide.steps') }, items),

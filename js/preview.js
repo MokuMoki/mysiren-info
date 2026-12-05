@@ -9,7 +9,7 @@
 //   use the notification sound instead of the alarm tone, and are still read aloud.
 // - iPhone: the alert tone and vibration; iOS does not read alerts aloud.
 import { h, guessBrandSync } from './util.js';
-import { t, intlLocale, localized } from './i18n.js';
+import { t, tIn, intlTag, phoneLocale, localized } from './i18n.js';
 
 const PATTERN = [0, 2000, 500, 1000, 500, 1000, 500, 2000, 500, 1000, 500, 1000]; // AOSP default_vibration_pattern
 const TONE_HZ = [853, 960];
@@ -39,9 +39,11 @@ function cssOnce() {
 
 // The phones show Malaysia time, worded as a phone in the current language would (see LOCALES in js/i18n.js).
 const TZ = 'Asia/Kuala_Lumpur';
-const myt = { format: (d) => new Intl.DateTimeFormat(intlLocale('ios', 'preview'), { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d) };
-const mytDate = { format: (d) => new Intl.DateTimeFormat(intlLocale('android', 'preview'), { timeZone: TZ, weekday: 'long', month: 'short', day: 'numeric' }).format(d) };
-const mytDateIos = { format: (d) => new Intl.DateTimeFormat(intlLocale('ios', 'preview'), { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(d) };
+// The drawn phones' own words and dates follow the Guide's phones: the iPhone in the site's language once its
+// screens are translated, the Android phone in English until then (phoneLocale).
+const myt = { format: (d) => new Intl.DateTimeFormat(intlTag(phoneLocale('ios'), 'ios'), { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d) };
+const mytDate = { format: (d) => new Intl.DateTimeFormat(intlTag(phoneLocale('aosp'), 'android'), { timeZone: TZ, weekday: 'long', month: 'short', day: 'numeric' }).format(d) };
+const mytDateIos = { format: (d) => new Intl.DateTimeFormat(intlTag(phoneLocale('ios'), 'ios'), { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(d) };
 
 function androidTitle(alert, config) {
   const latin = (s) => s && /^[\x20-\x7E–—]+$/.test(s);
@@ -118,7 +120,7 @@ function androidScreen(alert, config) {
   const dialog = h('div', { class: 'pv-and-dialog', role: 'group', 'aria-label': t('pv.phone.android_aria') },
     h('div', { class: 'pv-and-head' }, h('span', { class: 'pv-and-icon', 'aria-hidden': 'true' }), h('strong', { text: androidTitle(alert, config) })),
     h('div', { class: 'pv-and-body', text: softBreak(alert.message.verbatim) }),
-    h('button', { type: 'button', class: 'pv-and-ok', text: t('pv.phone.ok'), tabindex: '-1' }));
+    h('button', { type: 'button', class: 'pv-and-ok', text: tIn(phoneLocale('aosp'), 'pv.phone.ok'), tabindex: '-1' }));
   const app = ([g, c]) => h('span', { class: 'pv-app', style: `--c:${c}` }, glyph(g, 22));
   return {
     screen: h('div', { class: 'pv-screen pv-screen--android' },

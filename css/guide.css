@@ -175,3 +175,10 @@
 :root[data-theme="dark"] .g-pop-out { box-shadow: -8px 0 20px rgba(0, 0, 0, .5); }
 :root[data-theme="dark"] .g-opt { border-color: #8d8d93; }
 :root[data-theme="dark"] .g-opt span { color: #aeaeb2; background: #2c2c2e; }
+
+/* "Can't find your brand?" under the Android brand list: same title, sub and row as the question above */
+.g-missing { margin-top: 22px; }
+.g-missing-row { color: inherit; }
+.g-missing-row:hover { text-decoration: none; }
+.g-missing-row .gm-row-main { display: flex; align-items: center; justify-content: space-between; }
+.g-ext { color: #8e8e93; font-size: 13px; line-height: 1; }

@@ -8,6 +8,7 @@
   "tally": {
     "screenshot_form_id": "gbMMEP",
     "adb_form_id": "Kpl6Q8",
+    "phone_form_id": "jeQ5g1",
     "embed_params": "alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1",
     "hidden_fields": [
       "alert_id",
@@ -29,7 +30,7 @@
   "tiers": {
     "National Alert": {
       "color": "#a94442",
-      "ios_title": "National Alert",
+      "ios_title": { "en": "National Alert", "ms": "Isyarat Kebangsaan", "zh": "国家警报" },
       "android_stock_title": "Presidential alert",
       "channels_expected": [
         4370,
@@ -38,7 +39,7 @@
     },
     "Severe alert": {
       "color": "#d9534f",
-      "ios_title": "Emergency Alert",
+      "ios_title": { "en": "Emergency Alert", "ms": "Isyarat Kecemasan", "zh": "紧急警报" },
       "android_stock_title": "Emergency alert: Severe",
       "channels_expected": [
         4373,
@@ -57,7 +58,7 @@
     },
     "Informational – All clear alert": {
       "color": "#5cb85c",
-      "ios_title": "Emergency Alert",
+      "ios_title": { "en": "Emergency Alert", "ms": "Isyarat Kecemasan", "zh": "紧急警报" },
       "android_stock_title": "Public safety message",
       "channels_expected": [
         4396,
@@ -66,7 +67,7 @@
     },
     "Test Alert": {
       "color": "#999999",
-      "ios_title": "Test Alert",
+      "ios_title": { "en": "Test Alert", "ms": "Amaran Ujian", "zh": "测试警报" },
       "android_stock_title": "Required Monthly Test",
       "channels_expected": [
         4380,
@@ -75,7 +76,7 @@
     },
     "Exercise Alert": {
       "color": "#337ab7",
-      "ios_title": "Exercise Alert",
+      "ios_title": { "en": "Exercise Alert", "ms": "Amaran Latihan", "zh": "演习警报" },
       "android_stock_title": "Emergency alert (exercise)",
       "channels_expected": [
         4381,
@@ -84,7 +85,7 @@
     },
     "AMBER Alert": {
       "color": "#f0ad4e",
-      "ios_title": "AMBER Alert",
+      "ios_title": { "en": "AMBER Alert", "ms": "Isyarat AMBER", "zh": "安珀警报" },
       "android_stock_title": "Child abduction (Amber alert)",
       "channels_expected": [
         4379,

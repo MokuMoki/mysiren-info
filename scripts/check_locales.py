@@ -279,6 +279,10 @@ def check():
 
     errors += check_phones(cats, locales, phones, all_phones)
 
+    config = json.load(open(os.path.join(ROOT, "site.config.json"), encoding="utf-8"))
+    # State names: English uses site.config.json's, so state.<code> keys exist only in other languages' core.js.
+    state_keys = {f"state.{c}" for c in (config.get("states") or {})}
+
     en_all = {}
     for ns in all_ns:
         en_all.update(cats.get(("en", ns), {}))
@@ -288,6 +292,8 @@ def check():
         en = cats.get(("en", ns), {})
         rel = f"locales/{code}/{ns}.js"
         for k, v in cat.items():
+            if ns == "core" and k in state_keys:
+                continue
             if k not in en:
                 errors.append(f"{rel}: '{k}' is not in locales/en/{ns}.js")
                 continue
@@ -306,7 +312,6 @@ def check():
             errors.append(f"{where}: key '{k}' is not in any English catalogue")
 
     data = json.load(open(os.path.join(ROOT, "data/alerts.json"), encoding="utf-8"))
-    config = json.load(open(os.path.join(ROOT, "site.config.json"), encoding="utf-8"))
     for where, v in localized_values(data.get("alerts", []), config):
         if isinstance(v, dict):
             if "en" not in v:

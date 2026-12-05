@@ -1,6 +1,68 @@
-// Bahasa Melayu, guide namespace. Only the brand names are here so far; every other key shows in English
-// until it is translated (see docs/I18N.md). Apple, Android, iPhone, Samsung and Xiaomi / Redmi / POCO keep
-// their names in Malay, so they are not repeated here.
+// Bahasa Melayu, guide namespace: the Guide page around the phone (js/pages/guide.js). Draft translation, to be
+// reviewed by a native speaker. iPhone menu names match the Malay iPhone screens in locales/ms/mockup.js.
+// Apple, Android, iPhone, Samsung and Xiaomi / Redmi / POCO keep their names in Malay.
 export default {
+  'guide.tab': 'Panduan',
+  'guide.title': 'Sediakan amaran kecemasan',
+  'guide.sub': 'Jawab dua atau tiga soalan pada telefon, kemudian ikuti demo.',
+
+  // The questions asked on the phone, and their names in the left column.
+  'guide.ask.phone': 'Telefon',
+  'guide.ask.model': 'Model',
+  'guide.ask.brand': 'Jenama',
+  'guide.ask.os': 'Versi {os}',
+  'guide.q.phone': 'Telefon apakah yang anda gunakan?',
+  'guide.q.phone.sub': 'Ketik jawapan anda untuk memulakan demo.',
+  'guide.q.phone.android_sub': 'Samsung, Xiaomi dan lain-lain',
+  'guide.q.model': 'iPhone yang mana?',
+  'guide.q.model.sub': 'Lihat di Seting → Umum → Perihal → Nama Model.',
+  'guide.model.m11': 'Siri iPhone 11 atau lebih baharu',
+  'guide.model.se': 'iPhone SE (2020) atau lebih baharu',
+  'guide.model.old': 'iPhone Xs atau lebih lama',
+  'guide.q.old': 'iPhone ini tidak dapat menerima amaran MySiren',
+  'guide.q.old.sub': 'Amaran MySiren memerlukan iPhone 11 atau lebih baharu, atau iPhone SE (2020) atau lebih baharu, dengan iOS 27.2 atau lebih baharu. iPhone yang lebih lama tidak dapat memasang iOS 27.2.',
+  'guide.start_over': 'Mula semula',
+  'guide.missing.title': 'Tidak jumpa jenama anda?',
+  'guide.missing.sub': 'Hantar tangkapan skrin tetapan amaran telefon anda dan kami akan melukis demo untuknya.',
+  'guide.missing.button': 'Hantar telefon anda',
+  'guide.missing.new_tab': 'dibuka dalam tab baharu',
+  'guide.q.brand': 'Jenama apa?',
+
+  'guide.brand.apple': 'Apple',
+  'guide.brand.android': 'Android',
+  'guide.brand.iphone': 'iPhone',
+  'guide.brand.samsung': 'Samsung',
+  'guide.brand.xiaomi': 'Xiaomi / Redmi / POCO',
   'guide.brand.other': 'Android lain',
+  'guide.q.os': 'Adakah anda tahu versi {os} anda?',
+  'guide.q.os.sub': 'Amaran MySiren memerlukan {min} atau lebih baharu.',
+  'guide.os.alerts': 'Ya, {min} atau lebih baharu',
+  'guide.os.alerts.sub': 'Tunjukkan cara menyemak amaran',
+  'guide.os.update': 'Ya, lebih lama daripada {min}',
+  'guide.os.update.sub': 'Tunjukkan cara mengemas kini',
+  'guide.os.check': 'Tidak, saya tidak pasti',
+  'guide.os.check.sub': 'Tunjukkan cara menyemak',
+
+  // Left column and controls.
+  'guide.guessed': '{answer} (tekaan)',
+  'guide.answer_on_phone': 'Jawab pada telefon',
+  'guide.tap_answer': 'Ketik jawapan anda pada skrin telefon.',
+  'guide.select_device': 'Pilih maklumat peranti anda',
+  'guide.your_phone': 'Telefon anda',
+  'guide.change_phone': 'Tukar telefon',
+  'guide.tab.check': 'Semak versi {os}',
+  'guide.tab.update': 'Kemas kini {os}',
+  'guide.tab.alerts': 'Semak amaran',
+  'guide.note.other': 'Dipaparkan pada Android asli. Pengeluar telefon anda mungkin menamakan atau meletakkan menu ini secara berbeza. Telefon Huawei memerlukan EMUI 16 atau lebih baharu.',
+  'guide.note.english_phone': 'Telefon demo ini dipaparkan dalam bahasa Inggeris. Pada telefon anda, menu dipaparkan dalam bahasa telefon anda.',
+  'guide.all_steps': 'Semua langkah',
+  'guide.steps': 'Langkah',
+  'guide.optional': 'Pilihan',
+  'guide.step_of': 'Langkah {n} daripada {total}',
+  'guide.back': '‹ Kembali',
+  'guide.next': 'Seterusnya ›',
+  'guide.play': '▶ Main',
+  'guide.pause': '❚❚ Jeda',
+  'guide.replay': '↺ Main semula',
+  'guide.more': '{text} ›',
 };

@@ -500,7 +500,9 @@ Two things carry over. First, the NZ map shows that full text plus a map is the 
 - [ ] Sabah alerts (26 Nov, 1 Dec): no access to their exact text, so they stay `verified: false`. The two tests and the National Alert were verified on 2 Dec from Android alert history.
 - [ ] Test the Submit page's MySiren command on the Xiaomi and Samsung, in PowerShell and on macOS, and log channel numbers from the next alert (see "Capturing channel numbers").
 - [ ] Help screenshots from iPhone, Xiaomi and Samsung. Other brands use the Other Android demo until someone submits screenshots.
-- [ ] Malay and Chinese screenshots from Nicholas's iPhone, Samsung and Xiaomi, so those Guide phones can show in Malay and Chinese. Until then every phone is English (`docs/I18N.md`, "The drawn phones").
+- [x] Malay and Chinese screenshots from Nicholas's iPhone: the Guide's iPhone shows in Malay and Chinese.
+- [ ] Malay and Chinese screenshots from Nicholas's Samsung and Xiaomi, so those Guide phones can show in Malay and Chinese. Until then they are English (`docs/I18N.md`, "The drawn phones").
+- [ ] Native-speaker review of the Malay and Chinese drafts (`docs/I18N.md`, "Review before launch").
 - [ ] Malay and Chinese Tally forms, built by Nicholas. The page already takes one form ID per language (`docs/I18N.md`, "Tally forms").
 - [ ] Not yet decided: a phone-side `sed` in the MySiren command that removes the cell location before the output is copied. The script must stay free of double quotes (PowerShell 5.1), and the command would need testing again on a phone.
 - [ ] Connect the custom domain `mysiren.mokumoki.dev` to the Pages project `mysiren-info`.
