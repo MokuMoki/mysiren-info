@@ -15,7 +15,7 @@ This is the standard for every new brand or OS version in the Guide. Part A cove
 
 ### A1. Set the phone up first
 
-- **Language:** English. Pick English (UK) if the phone offers it, since that is the default English in Malaysia. If it only has English (US), say so.
+- **Language:** the language of the set being captured. For English, pick English (UK) if the phone offers it, since that is the default English in Malaysia; if it only has English (US), say so. For Malay pick Bahasa Melayu, and for Chinese 简体中文 (the phone may call it 中文（简体） or similar). A brand is translated on the Guide only once a set exists in that language (`phones` in `js/i18n.js`), so the Phone form asks each visitor to use their own language: English, Bahasa Melayu or 华语.
 - **Display:** default font size, display size and theme. Turn off icon packs, custom fonts and third-party launchers. Use gesture navigation unless the brand ships with buttons by default.
 - **Theme:** take the main set in **light mode**, then repeat the key screens in **dark mode** (see A3, set F).
 - **Network:** a Malaysian SIM on a Malaysian network. The alerts screen can depend on the SIM's country.
@@ -49,7 +49,7 @@ This is the standard for every new brand or OS version in the Guide. Part A cove
 
 - The phone model, OS name and version, Android version, build number and security patch date. Example: "Xiaomi 15 Ultra, HyperOS 3.0.305.0, Android 16, patch 2026-10-01".
 - The carrier, the region and the date the screenshots were taken.
-- The language setting (English UK or US).
+- The language setting (English UK or US, Bahasa Melayu, or Chinese).
 - Anything that moved or animated and isn't obvious from a still screenshot. Example: "the wordmark shrinks to the corner when the download starts".
 - Labels that differ from stock Android or iOS. Example: "Test alert" instead of "Test Alert".
 - Whether set G found the alerts screen.
@@ -99,17 +99,17 @@ Measure and match:
 
 These are the values the existing mockups use:
 
-| Element | iPhone (iOS 27) | Samsung (One UI 9) | Xiaomi (HyperOS 3) | Other Android (Material 3) |
-| --- | --- | --- | --- | --- |
-| Scale | iOS points × 0.71 | screenshot px × 0.35 (286 px screen) | screenshot px × 0.311 | by eye, from Material 3 specs (no screenshots) |
-| Large title | 24 px bold, left | 22 px bold, navy, centred in a 205 px header (Settings) | 22 px medium, left | 25 px regular, left |
-| Scrolled title | 12.5 px semibold, centred, fading bar | short pages: 14 px semibold navy in the bar, beside the arrow | 13.5 px medium, centred, solid bar | 15 px regular, after the back button, solid bar |
-| Back | round button | thin navy chevron | plain arrow | arrow in a round tile |
-| Groups | inset group, radius 15, dividers | card per group, radius 17, 14 px apart, inset dividers | one card per group, radius 15, 9 px apart, no dividers | separate tiles 2 px apart, ends radius 18 |
-| Row height | 32 px | 38 px | 40 px | 46 px |
-| Settings icon | 21 px, radius 6, coloured | 20 px coloured circle | 20 px, radius 6.5, coloured | 30 px tonal circle |
-| Switch | 38 × 22, green | 38 × 24, blue with a tick; off: outlined with a cross | Material (alerts page only) | Material, 36 × 20 |
-| Battery | filled, number inside | filled, number inside | outlined, % beside it | filled, number inside |
+| Element | iPhone (iOS 27) | Samsung (One UI 9) | Xiaomi (HyperOS 3) | REDMAGIC (REDMAGIC OS 11) | Other Android (Material 3) |
+| --- | --- | --- | --- | --- | --- |
+| Scale | iOS points × 0.71 | screenshot px × 0.35 (286 px screen) | screenshot px × 0.311 | screenshot px × 0.309 | by eye, from Material 3 specs (no screenshots) |
+| Large title | 24 px bold, left | 22 px bold, navy, centred in a 205 px header (Settings) | 22 px medium, left | none: 15 px bold title fixed in the bar | 25 px regular, left |
+| Scrolled title | 12.5 px semibold, centred, fading bar | short pages: 14 px semibold navy in the bar, beside the arrow | 13.5 px medium, centred, solid bar | the same fixed bar, after the chevron | 15 px regular, after the back button, solid bar |
+| Back | round button | thin navy chevron | plain arrow | thin chevron | arrow in a round tile |
+| Groups | inset group, radius 15, dividers | card per group, radius 17, 14 px apart, inset dividers | one card per group, radius 15, 9 px apart, no dividers | card per group, radius 12, 9 px apart, no dividers | separate tiles 2 px apart, ends radius 18 |
+| Row height | 32 px | 38 px | 40 px | 42 px | 46 px |
+| Settings icon | 21 px, radius 6, coloured | 20 px coloured circle | 20 px, radius 6.5, coloured | 18 px two-tone glyph, no tile | 30 px tonal circle |
+| Switch | 38 × 22, green | 38 × 24, blue with a tick; off: outlined with a cross | Material (alerts page only) | Material (alerts page only) | Material, 36 × 20 |
+| Battery | filled, number inside | filled, number inside | outlined, % beside it | outlined, % beside it | filled, number inside |
 
 ### B3. Colour and theme
 
