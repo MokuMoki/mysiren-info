@@ -2,7 +2,7 @@
 
 The site is plain files with no build step. GitHub Actions checks every push to `main` and, only if the checks pass, uploads the site to Cloudflare Pages (Direct Upload). It also writes `version.json`, so the footer can show:
 
-> Updated 2 Dec 2026, 11:30 · Version 0.9.0 · site abc1234 · data 9f8e7d6
+> Updated 2 Dec 2026, 11:30 · Version 1.0.0 · site abc1234 · data 9f8e7d6
 
 - **Version** is the UI version, `version` in `site.config.json`. Bump it by hand for a release that changes the site, and tag the commit `v<version>` (the footer links to that GitHub release).
 - **site** is the commit that was deployed.

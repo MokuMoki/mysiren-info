@@ -82,7 +82,7 @@ export default {
   'submit.example.markers': '`MYSIREN-LOG v1` 和 `END` 标示开头和结尾，粘贴不完整时一眼就能看出。',
   'submit.example.header': '`device`、`android` 和 `network` 取代了表格中关于手机、系统版本和电讯商的问题。`network` 列出每张 SIM 卡的电讯商名称，以逗号分隔。空的 SIM 卡槽会在末尾留下逗号（"CelcomDigi,"），解析器会将其去掉。',
   'submit.example.time': '`phone_time` 显示运行命令时手机的时钟和时区，用来核对记录中的时间。',
-  'submit.example.dumpsys': '`dumpsys activity service cellbroadcast` 以部分名称匹配任何小区广播服务，因此即使厂商改了软件包名称也能运行。`grep` 只保留服务标题和警报行。命令绝不会读取 IMEI、电话号码或 SIM 卡 ID。在 Windows 上，脚本不使用双引号，因为 Windows PowerShell 5.1 向 adb 传递参数时会弄乱双引号。',
+  'submit.example.dumpsys': '`dumpsys activity service cellbroadcast` 以部分名称匹配任何小区广播服务，因此即使厂商改了软件包名称也能运行。`grep` 只保留服务标题和警报行，`sed` 则把每条警报的小区位置替换为 [...]。命令绝不会读取 IMEI、电话号码或 SIM 卡 ID。在 Windows 上，脚本不使用双引号，因为 Windows PowerShell 5.1 向 adb 传递参数时会弄乱双引号。',
   'submit.nolines.strong': '如果没有出现 SmsCbMessage 行：',
   'submit.nolines': '手机在警报后重启过（记录是空的），或者厂商把警报存在自家的应用里。请照样提交输出：SERVICE 行会显示手机使用的服务，这对完善指南很有帮助。',
   'submit.nocable.strong': '没有数据线？',
@@ -112,5 +112,5 @@ export default {
 
   'submit.step5.title': '第 5 步：提交',
   'submit.step5.intro': '把从 MYSIREN-LOG v1 到 END 的全部内容粘贴到下方表格，并勾选同意框。',
-  'submit.step5.privacy': '输出包含手机型号、Android 版本、网络名称和紧急警报。在某些手机上，每一行警报还包含小区位置：网络代码、位置区域代码，以及传送该警报的基站 ID，可据此推断手机位于该基站的覆盖范围内。这些信息绝不会公开：日志作为证据发布到本站之前，其中每个小区位置都会被替换为 [...]。除非你留下电子邮件，否则提交是匿名的。原始粘贴内容保存在 Tally，并会在 30 天内删除。只有提取出的警报详情和已删改的日志会公开，并在警报页面的“来源”下注明为“Broadcast dump (adb)”。',
+  'submit.step5.privacy': '输出包含手机型号、Android 版本、网络名称和紧急警报。在某些手机上，每一行警报还包含小区位置：网络代码、位置区域代码，以及传送该警报的基站 ID，可据此推断手机位于该基站的覆盖范围内。命令会在手机上、复制任何内容之前删除这些信息：每个小区位置都会变成 [...]。日志作为证据发布到本站之前还会再检查一次。除非你留下电子邮件，否则提交是匿名的。原始粘贴内容保存在 Tally，并会在 30 天内删除。只有提取出的警报详情和已删改的日志会公开，并在警报页面的“来源”下注明为“Broadcast dump (adb)”。',
 };
