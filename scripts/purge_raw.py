@@ -25,10 +25,10 @@ MANIFEST = os.path.join(RAW, "RETENTION.json")
 KEEP_DAYS = 29
 
 
-def delete_cloud(name):
-    """Delete the bucket copy (scripts/upload_raw.py). True if gone."""
+def delete_cloud(key):
+    """Delete the bucket copy (uploaded by scripts/upload_raw.py or the intake Worker). True if gone."""
     from upload_raw import BUCKET, wrangler
-    return wrangler("r2", "object", "delete", f"{BUCKET}/{name}", "--remote")
+    return wrangler("r2", "object", "delete", f"{BUCKET}/{key}", "--remote")
 
 
 def purge(dry_run=False, today=None):
@@ -48,7 +48,7 @@ def purge(dry_run=False, today=None):
             if dry_run:
                 done.append(f"would delete {name}" + (" (and cloud copy)" if item.get("in_cloud") else ""))
                 continue
-            if item.get("in_cloud") and not delete_cloud(name):
+            if item.get("in_cloud") and not delete_cloud(item.get("key", name)):
                 done.append(f"FAILED to delete cloud copy of {name}; will retry")
                 continue
             if os.path.exists(path):

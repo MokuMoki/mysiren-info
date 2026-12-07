@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir _site
           git archive HEAD | tar -x -C _site
-          rm -rf _site/.github _site/docs _site/scripts _site/tests _site/CLAUDE.md _site/README.md _site/.gitignore
+          rm -rf _site/.github _site/docs _site/scripts _site/tests _site/workers _site/CLAUDE.md _site/README.md _site/.gitignore
           test ! -e _site/evidence/raw
 
       - name: Write version.json

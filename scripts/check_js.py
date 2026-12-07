@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP = {".git", "node_modules", ".wrangler", "_site", "docs", "tests"}
+SKIP = {".git", "node_modules", ".wrangler", "_site", "docs", "tests"}  # workers/ is checked too
 
 bad = 0
 count = 0

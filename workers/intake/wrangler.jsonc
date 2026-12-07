@@ -1,0 +1,11 @@
+// MySiren intake Worker (Tally webhook → private R2 bucket). Deploy: npx wrangler deploy -c workers/intake/wrangler.jsonc
+// Secrets: npx wrangler secret put TALLY_SIGNING_SECRET / ADMIN_TOKEN -c workers/intake/wrangler.jsonc
+{
+  "name": "mysiren-intake",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "r2_buckets": [{ "binding": "RAW", "bucket_name": "mysiren-raw" }]
+}

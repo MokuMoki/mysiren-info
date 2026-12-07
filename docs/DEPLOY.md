@@ -43,6 +43,12 @@ python3 scripts/check_js.py
 
 `check_js.py` needs Node.js.
 
-## Planned: Tally submissions to draft pull requests
+## Tally intake Worker (built)
 
-Not built yet. A small Cloudflare Worker would receive Tally's webhook and open a draft pull request with a pre-filled alert entry (or a new report on an existing alert), and upload the original screenshot to the private R2 bucket so its 29-day deletion starts at once. Nicholas reviews, crops and merges; the merge deploys. Needs a GitHub token and the Tally webhook secret, stored only in Cloudflare.
+`workers/intake/` is a separate Cloudflare Worker, `mysiren-intake`, deployed by hand (`npx wrangler deploy -c workers/intake/wrangler.jsonc`); the site's deploy leaves `workers/` out. Every Tally form has a webhook to its `/tally` endpoint, signed with `TALLY_SIGNING_SECRET`. It saves each submission and its uploaded files to the private R2 bucket `mysiren-raw`, whose lifecycle rule deletes everything after 29 days. `scripts/fetch_raw.py` downloads new submissions through `/list` and `/file` (Bearer `ADMIN_TOKEN`); `scripts/purge_raw.py` deletes the laptop copy after 1 day and the bucket copy on the deadline. Both secrets are in gitignored `evidence/raw/`; to rotate one, write a new value there, `wrangler secret put` it, and for the signing secret update the 9 webhooks in Tally.
+
+Tally keeps its own copy: delete submissions older than 29 days each month and empty Tally's Trash.
+
+## Planned: draft pull requests from submissions
+
+Not built yet. The intake Worker could also open a draft pull request with a pre-filled alert entry (or a new report on an existing alert); Nicholas reviews, crops and merges, and the merge deploys. Needs a GitHub token stored only in Cloudflare.
