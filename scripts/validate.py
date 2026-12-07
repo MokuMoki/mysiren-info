@@ -42,7 +42,7 @@ from purge_raw import purge  # noqa: E402
 
 # Keep the 30-day promise: delete raw submissions that are due (local only; CI has no evidence/raw/).
 for gone in purge():
-    print('deleted raw', gone)
+    print('raw:', gone)
 
 loc_errors = check_locales()
 for e in errors + loc_errors:
