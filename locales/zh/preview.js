@@ -1,7 +1,7 @@
 // 华语 (Simplified Chinese), preview namespace: the "Preview alert" dialog (js/preview.js). Approved by Nicholas (December 2026).
-// The voice that reads the alert stays English (CLAUDE.md). The drawn
-// Android phone stays English, as the Guide's Android phones do, so pv.phone.ok is not translated here. The
-// iPhone's alert titles are in site.config.json (tiers → ios_title).
+// The voice that reads the alert stays English (CLAUDE.md). The drawn Android phone is Other Android, in AOSP's
+// own words (pv.phone.ok here, its date from Intl); the alert titles of both phones are in site.config.json
+// (tiers → ios_title, android_stock_title).
 export default {
   'pv.title': '预览警报',
   'pv.close': '关闭预览',
@@ -40,4 +40,5 @@ export default {
   'pv.phone.android_aria': '模拟安卓警报',
   'pv.phone.now': '现在',
   'pv.phone.clear': '清除',
+  'pv.phone.ok': '确定',
 };

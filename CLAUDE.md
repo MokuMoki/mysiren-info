@@ -19,7 +19,7 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 
 ## Launch blockers (must be done before the first production deploy)
 
-- **Malay and Chinese Tally forms reviewed:** all three forms have Malay and Chinese copies, each titled in its own language, wired as `{ "en", "ms", "zh" }` IDs in `site.config.json`; a native speaker still has to review them ("Tally forms" in `docs/I18N.md`).
+- ~~Malay and Chinese Tally forms reviewed~~: done (Dec 2026), Nicholas reviewed and amended them. The guessed phone labels (`// *` in `locales/{ms,zh}/mockup.js`) stay for now and don't block the launch.
 - GitHub repo `MokuMoki/mysiren-info` with `main`, connected to Cloudflare Pages, custom domain `mysiren.mokumoki.dev`.
 - The one-time setup in `docs/DEPLOY.md`: Direct Upload Pages project, API token and the two GitHub secrets.
 
@@ -30,7 +30,7 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 
 ## Pending from Nicholas (i18n)
 
-- **Guide phones in Malay and Chinese: done** for the iPhone, Samsung, Xiaomi and REDMAGIC (`phones` in `js/i18n.js`). Other Android has no screenshots of its own, so it, and the Android phone in the alert preview, stay in English, with a note on the Guide. A new set of screenshots (or a new brand) follows "The drawn phones" in `docs/I18N.md`.
+- **Guide phones in Malay and Chinese: done** for all five (`phones` in `js/i18n.js`): the iPhone, Samsung, Xiaomi and REDMAGIC from Nicholas's screenshots, and Other Android (with the alert preview's Android phone and its `android_stock_title`) from AOSP's own Malay and Chinese strings, its update screens and Google-only rows best guesses. A new set of screenshots (or a new brand) follows "The drawn phones" in `docs/I18N.md`.
 - **Phone form in Malay and Chinese: done** (Dec 2026). Each copy asks for the phone in its own language (Bahasa Melayu, 华语) and names Android menus as the Malay and Chinese mockups do, with the English name in brackets; it still needs the native speaker's review with the other forms.
 - **Raw evidence deletion (pending, Nicholas):** the laptop side is done (`scripts/purge_raw.py`, `evidence/raw/RETENTION.json`, daily Windows task "MySiren raw evidence purge" at 9:00 with catch-up, also run by `validate.py`). Still to do: a private Cloudflare R2 bucket (e.g. `mysiren-raw`) with a lifecycle rule deleting objects 29 days after upload, then `"in_cloud": true` on uploaded entries so laptop copies go after 1 day; and deleting Tally submissions older than 29 days (monthly, unless Tally can auto-delete). About promises deletion within 30 days.
 - Decided (Dec 2026): Nicholas approved the Malay and Chinese catalogues as they are, so they no longer wait on a native speaker ("Translation conventions" in `docs/I18N.md`); only the guessed update-screen strings stay marked `// *` in `locales/{ms,zh}/mockup.js`, and the Tally forms still wait on their review.

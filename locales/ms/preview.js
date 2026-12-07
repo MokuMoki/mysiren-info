@@ -1,7 +1,7 @@
 // Bahasa Melayu, preview namespace: the "Preview alert" dialog (js/preview.js). Approved by Nicholas (December 2026).
-// The voice that reads the alert stays English (CLAUDE.md). The drawn Android
-// phone stays English, as the Guide's Android phones do, so pv.phone.ok is not translated here. The iPhone's
-// alert titles are in site.config.json (tiers → ios_title).
+// The voice that reads the alert stays English (CLAUDE.md). The drawn Android phone is Other Android, in AOSP's
+// own words (pv.phone.ok here, its date from Intl); the alert titles of both phones are in site.config.json
+// (tiers → ios_title, android_stock_title).
 export default {
   'pv.title': 'Pratonton amaran',
   'pv.close': 'Tutup pratonton',
@@ -40,4 +40,5 @@ export default {
   'pv.phone.android_aria': 'Amaran Android olok-olok',
   'pv.phone.now': 'sekarang',
   'pv.phone.clear': 'Kosongkan',
+  'pv.phone.ok': 'OK',
 };

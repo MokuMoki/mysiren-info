@@ -502,6 +502,7 @@ Two things carry over. First, the NZ map shows that full text plus a map is the 
 - [ ] Help screenshots from iPhone, Xiaomi and Samsung. Other brands use the Other Android demo until someone submits screenshots.
 - [x] Malay and Chinese screenshots from Nicholas's iPhone: the Guide's iPhone shows in Malay and Chinese.
 - [x] Malay and Chinese screenshots from Nicholas's Samsung, Xiaomi and REDMAGIC: those Guide phones show in Malay and Chinese (`docs/I18N.md`, "The drawn phones").
+- [x] Other Android in Malay and Chinese, from AOSP's own translations (no screenshots); the alert preview's Android phone follows it.
 - [x] Malay and Chinese catalogues: approved by Nicholas in December 2026 (`docs/I18N.md`, "Translation conventions").
 - [ ] Malay and Chinese Tally forms: built and wired, one form ID per language; a native speaker still has to review them (`docs/I18N.md`, "Tally forms").
 - [ ] Not yet decided: a phone-side `sed` in the MySiren command that removes the cell location before the output is copied. The script must stay free of double quotes (PowerShell 5.1), and the command would need testing again on a phone.

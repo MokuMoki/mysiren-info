@@ -1,8 +1,8 @@
 // Bahasa Melayu, mockup namespace: the iPhone, REDMAGIC, Samsung and Xiaomi, from Nicholas's phones in Malay
-// (December 2026). Keys marked * are the update screens no screenshot showed (offered, progress, restart, the
+// (December 2026), and Other Android, from AOSP's own Malay strings (its section says which are guesses). Keys marked * are the update screens no screenshot showed (offered, progress, restart, the
 // notes after updating): best guesses, to check against a real screen. The other strings no screenshot showed
 // (weather, carrier, SE-only rows, home dates, the Tools folder, contacts) were approved by Nicholas in December
-// 2026, so they carry no mark. Other Android stays English (docs/I18N.md).
+// 2026, so they carry no mark.
 export default {
   'ui.city.KUL': 'Kuala Lumpur',
   'ui.city.JHB': 'Johor Bahru',
@@ -519,6 +519,138 @@ export default {
   'demo.xiaomi.search_settings_for_emergency_alerts': 'Cari “makluman kecemasan” dalam Tetapan.',
   'demo.xiaomi.check_that_your_phone_is_on': 'Pastikan telefon anda menggunakan Android 12 atau lebih baharu.',
   'demo.xiaomi.check_android_version': 'Semak versi Android',
+  // Other Android (aosp), stock Android 16. No screenshots of its own: the words are AOSP's own Malay strings
+  // (Settings, EmergencyInfo, Cell Broadcast), word for word where AOSP has them. Not in AOSP, best guesses: the
+  // rows Google's apps add (Emergency Location Service, Earthquake alerts, Crisis alerts, Medical information's
+  // subtitle; worded as on the Malay REDMAGIC and Xiaomi), the subtitles for Sound, Wallpaper, Passwords, Languages
+  // and Keyboard, Telefon Android, Pembawa and Berbilang pengguna. * = the update screens, which each maker draws
+  // itself (no AOSP string): best guesses, to confirm. The Wireless emergency alerts page uses the shared ui.wea.* keys.
+  'ui.date.aosp': '{weekday}, {day} {month}',
+  'ui.aosp.downloading_pct': 'Memuat turun kemas kini… {pct}%',  // *
+  'ui.aosp.installing_step': 'Memasang kemas kini… (Langkah {step} daripada {total})',  // *
+  'ui.aosp.clock': 'Jam',
+  'ui.aosp.calendar': 'Kalendar',
+  'ui.aosp.gallery': 'Galeri',
+  'ui.aosp.files': 'Fail',
+  'ui.aosp.contacts': 'Kenalan',
+  'ui.aosp.calculator': 'Kalkulator',
+  'ui.aosp.recorder': 'Perakam',
+  'ui.aosp.settings': 'Tetapan',
+  'ui.aosp.search_settings': 'Cari dalam Tetapan',
+  'ui.aosp.network_and_internet': 'Rangkaian dan Internet',
+  'ui.aosp.mobile_wi_fi_hotspot': 'Mudah alih, Wi‑Fi, tempat liputan',
+  'ui.aosp.connected_devices': 'Peranti yang disambungkan',
+  'ui.aosp.bluetooth_pairing': 'Bluetooth, penggandingan',
+  'ui.aosp.apps': 'Apl',
+  'ui.aosp.recent_apps_default_apps': 'Apl terbaharu, apl lalai',
+  'ui.aosp.notifications': 'Pemberitahuan',
+  'ui.aosp.notification_history_conversations': 'Sejarah pemberitahuan, perbualan',
+  'ui.aosp.sound_and_vibration': 'Bunyi dan getaran',
+  'ui.aosp.volume_haptics_do_not_disturb': 'Kelantangan, haptik, Jangan Ganggu',
+  'ui.aosp.display': 'Paparan',
+  'ui.aosp.dark_theme_font_size_brightness': 'Tema gelap, saiz fon, kecerahan',
+  'ui.aosp.wallpaper_and_style': 'Hiasan latar & gaya',
+  'ui.aosp.colours_themed_icons_app_grid': 'Warna, ikon bertema, grid apl',
+  'ui.aosp.storage': 'Storan',
+  'ui.aosp.45_used_70_gb_free': '45% digunakan · 70 GB kosong',
+  'ui.aosp.battery': 'Bateri',
+  'ui.aosp.system': 'Sistem',
+  'ui.aosp.languages_gestures_time_backup': 'Bahasa, gerak isyarat, masa, sandaran',
+  'ui.aosp.about_phone': 'Perihal telefon',
+  'ui.aosp.android_phone': 'Telefon Android',
+  'ui.aosp.security_and_privacy': 'Keselamatan & privasi',
+  'ui.aosp.app_security_device_lock_permissions': 'Keselamatan apl, kunci peranti, kebenaran',
+  'ui.aosp.location': 'Lokasi',
+  'ui.aosp.on': 'Hidup',
+  'ui.aosp.passwords_and_accounts': 'Kata laluan dan akaun',
+  'ui.aosp.saved_passwords_autofill_synced_accounts': 'Kata laluan disimpan, autolengkap, akaun disegerakkan',
+  'ui.aosp.safety_and_emergency': 'Keselamatan & kecemasan',
+  'ui.aosp.emergency_sos_medical_info_alerts': 'SOS Kecemasan, maklumat perubatan, makluman',
+  'ui.aosp.accessibility': 'Kebolehaksesan',
+  'ui.aosp.display_interaction_audio': 'Paparan, interaksi, audio',
+  'ui.aosp.device_name': 'Nama peranti',
+  'ui.aosp.legal_information': 'Maklumat undang-undang',
+  'ui.aosp.regulatory_labels': 'Label kawal selia',
+  'ui.aosp.safety_and_regulatory_manual': 'Manual keselamatan & kawal selia',
+  'ui.aosp.sim_status': 'Status SIM',
+  'ui.aosp.carrier': 'Pembawa',
+  'ui.aosp.model': 'Model',
+  'ui.aosp.android_version': 'Versi Android',
+  'ui.aosp.battery_information': 'Maklumat bateri',
+  'ui.aosp.build_number': 'Nombor binaan',
+  'ui.aosp.android_security_update': 'Kemaskinian keselamatan Android',
+  'ui.aosp.5_november_2026': '5 November 2026',
+  'ui.aosp.google_play_system_update': 'Kemaskinian sistem Google Play',
+  'ui.aosp.1_november_2026': '1 November 2026',
+  'ui.aosp.baseband_version': 'Versi jalur asas',
+  'ui.aosp.kernel_version': 'Versi inti',
+  'ui.aosp.languages': 'Bahasa',
+  'ui.aosp.system_languages_app_languages_speech': 'Bahasa sistem, bahasa apl, pertuturan',
+  'ui.aosp.keyboard': 'Papan kekunci',
+  'ui.aosp.on_screen_keyboard_tools': 'Papan kekunci pada skrin, alatan',
+  'ui.aosp.gestures': 'Gerak isyarat',
+  'ui.aosp.date_and_time': 'Tarikh & masa',
+  'ui.aosp.gmt_08_00_malaysia_time': 'GMT+08:00 Waktu Malaysia',
+  'ui.aosp.software_updates': 'Kemas kini perisian',  // *
+  'ui.aosp.update_available': 'Kemaskinian tersedia',
+  'ui.aosp.multiple_users': 'Berbilang pengguna',
+  'ui.aosp.reset_options': 'Pilihan tetapan semula',
+  'ui.aosp.system_update': 'Kemas kini sistem',
+  'ui.aosp.you_can_keep_using_your_phone': 'Anda boleh terus menggunakan telefon anda.',  // *
+  'ui.aosp.download_and_install': 'Muat turun dan pasang',  // *
+  'ui.aosp.restart_now': 'Mulakan semula sekarang',  // *
+  'ui.aosp.this_update_brings_the_latest_android': 'Kemas kini ini membawa ciri Android terbaharu dan pembetulan keselamatan. Telefon anda dimulakan semula untuk menyelesaikan pemasangan.',  // *
+  'ui.aosp.connect_to_wi_fi_and_keep': 'Sambung ke Wi‑Fi dan pastikan telefon anda dicas.',  // *
+  'ui.aosp.restart_to_finish': 'Mulakan semula untuk selesai',  // *
+  'ui.aosp.update_installed': 'Kemas kini dipasang',  // *
+  'ui.aosp.restart_your_phone_to_finish_installing': 'Mulakan semula telefon anda untuk menyelesaikan pemasangan kemas kini.',  // *
+  'ui.aosp.your_system_is_up_to_date': 'Sistem anda telah dikemas kini',  // *
+  'ui.aosp.5_december_2026': '5 Disember 2026',
+  'ui.aosp.last_checked_for_update': 'Kali terakhir kemas kini disemak',  // *
+  'ui.aosp.just_now': 'Sebentar tadi',  // *
+  'ui.aosp.check_for_update': 'Semak kemas kini',  // *
+  'ui.aosp.medical_information': 'Maklumat perubatan',
+  'ui.aosp.name_blood_type_and_more': 'Nama, jenis darah dan pelbagai lagi',
+  'ui.aosp.emergency_contacts': 'Maklumat hubungan kecemasan',
+  'ui.aosp.add_contacts': 'Tambah kenalan',
+  'ui.aosp.emergency_sos': 'SOS Kecemasan',
+  'ui.aosp.emergency_location_service': 'Perkhidmatan Lokasi Kecemasan',
+  'ui.aosp.earthquake_alerts': 'Amaran gempa bumi',
+  'ui.aosp.crisis_alerts': 'Makluman Krisis',
+  'ui.aosp.wireless_emergency_alerts': 'Makluman kecemasan wayarles',
+  // Other Android demos. Names of buttons and menus must match the stock Android screens above.
+  'demo.aosp.check_your_android_version': 'Semak versi Android anda',
+  'demo.aosp.open_settings': 'Buka Tetapan.',
+  'demo.aosp.scroll_down_and_tap_about_phone': 'Tatal ke bawah dan ketik Perihal telefon.',
+  'demo.aosp.tap_android_version': 'Ketik Versi Android.',
+  'demo.aosp.android_version_shows_your_version_e': 'Versi Android menunjukkan versi anda, cth. 16. Hanya nombor pertama yang penting.',
+  'demo.aosp.what_does_android_version_show': 'Apakah yang ditunjukkan oleh Versi Android?',
+  'demo.aosp.12_or_higher': '12 atau lebih tinggi',
+  'demo.aosp.11_or_lower': '11 atau lebih rendah',
+  'demo.aosp.update_your_phone': 'Kemas kini telefon anda',
+  'demo.aosp.scroll_down_and_tap_system': 'Tatal ke bawah dan ketik Sistem.',
+  'demo.aosp.tap_software_updates': 'Ketik Kemas kini perisian.',
+  'demo.aosp.tap_system_update': 'Ketik Kemas kini sistem.',
+  'demo.aosp.if_an_update_is_available_tap': 'Jika ada kemas kini, ketik Muat turun dan pasang. Sambung ke Wi‑Fi dan pengecas dahulu.',
+  'demo.aosp.wait_while_the_update_downloads_and': 'Tunggu sementara kemas kini dimuat turun dan dipasang. Anda boleh terus menggunakan telefon anda.',
+  'demo.aosp.tap_restart_now_to_finish': 'Ketik Mulakan semula sekarang untuk selesai.',
+  'demo.aosp.your_phone_restarts_this_can_take': 'Telefon anda dimulakan semula. Ini boleh mengambil masa beberapa minit.',
+  'demo.aosp.open_system_update_again_it_should': 'Buka Kemas kini sistem sekali lagi. Ia sepatutnya menyatakan Sistem anda telah dikemas kini.',
+  'demo.aosp.your_phone_is_up_to_date': 'Telefon anda telah dikemas kini. Sekarang semak Makluman kecemasan wayarles.',
+  'demo.aosp.no_update_offered_and_still_below': 'Tiada kemas kini ditawarkan dan masih di bawah Android 12? Telefon anda mungkin terlalu lama untuk menerima amaran MySiren.',
+  'demo.aosp.next_check_wireless_emergency_alerts': 'Seterusnya: semak Makluman kecemasan wayarles',
+  'demo.aosp.check_wireless_emergency_alerts': 'Semak Makluman kecemasan wayarles',
+  'demo.aosp.scroll_down_and_tap_safety_and': 'Tatal ke bawah dan ketik Keselamatan & kecemasan.',
+  'demo.aosp.tap_wireless_emergency_alerts': 'Ketik Makluman kecemasan wayarles.',
+  'demo.aosp.make_sure_allow_alerts_is_on': 'Pastikan Benarkan makluman dihidupkan.',
+  'demo.aosp.check_that_every_alert_type_is': 'Pastikan setiap jenis amaran dihidupkan. Ia hidup secara lalai; hidupkan mana-mana yang mati. Ujian Amaran adalah pilihan.',
+  'demo.aosp.youre_set': 'Anda sudah bersedia.',
+  'demo.aosp.keep_these_alerts_on_your_phone': 'Biarkan amaran ini hidup. Telefon anda kemudian sepatutnya menerima sebarang amaran MySiren yang dihantar oleh agensi berkaitan ke kawasan anda.',
+  'demo.aosp.view_past_alerts': 'Lihat amaran lalu',
+  'demo.aosp.dont_see_wireless_emergency_alerts': 'Tidak nampak Makluman kecemasan wayarles?',
+  'demo.aosp.phone_makers_move_it_try_settings': 'Pembuat telefon mungkin meletakkannya di tempat lain. Cuba Tetapan → Pemberitahuan → Makluman kecemasan wayarles, atau cari “makluman kecemasan” dalam Tetapan.',
+  'demo.aosp.check_that_your_phone_is_on': 'Pastikan telefon anda menggunakan Android 12 atau lebih baharu.',
+  'demo.aosp.check_android_version': 'Semak versi Android',
   // The Wireless emergency alerts page (weaContent), from the REDMAGIC, Samsung and Xiaomi screens in Malay (the same words on all three).
   'ui.wea.allow_alerts': 'Benarkan makluman',
   'ui.wea.alerts': 'Makluman',

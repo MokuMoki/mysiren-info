@@ -31,7 +31,7 @@
     "National Alert": {
       "color": "#a94442",
       "ios_title": { "en": "National Alert", "ms": "Isyarat Kebangsaan", "zh": "国家警报" },
-      "android_stock_title": "Presidential alert",
+      "android_stock_title": { "en": "Presidential alert", "ms": "Isyarat Presiden", "zh": "国家级警报" },
       "channels_expected": [
         4370,
         4383
@@ -40,7 +40,7 @@
     "Severe alert": {
       "color": "#d9534f",
       "ios_title": { "en": "Emergency Alert", "ms": "Isyarat Kecemasan", "zh": "紧急警报" },
-      "android_stock_title": "Emergency alert: Severe",
+      "android_stock_title": { "en": "Emergency alert: Severe", "ms": "Isyarat kecemasan: Teruk", "zh": "紧急警报：严重" },
       "channels_expected": [
         4373,
         4374,
@@ -59,7 +59,7 @@
     "Informational – All clear alert": {
       "color": "#5cb85c",
       "ios_title": { "en": "Emergency Alert", "ms": "Isyarat Kecemasan", "zh": "紧急警报" },
-      "android_stock_title": "Public safety message",
+      "android_stock_title": { "en": "Public safety message", "ms": "Mesej keselamatan awam", "zh": "公共安全消息" },
       "channels_expected": [
         4396,
         4397
@@ -68,7 +68,7 @@
     "Test Alert": {
       "color": "#999999",
       "ios_title": { "en": "Test Alert", "ms": "Amaran Ujian", "zh": "测试警报" },
-      "android_stock_title": "Required Monthly Test",
+      "android_stock_title": { "en": "Required Monthly Test", "ms": "Ujian Bulanan Diperlukan", "zh": "强制执行的每月测试" },
       "channels_expected": [
         4380,
         4393
@@ -77,7 +77,7 @@
     "Exercise Alert": {
       "color": "#337ab7",
       "ios_title": { "en": "Exercise Alert", "ms": "Amaran Latihan", "zh": "演习警报" },
-      "android_stock_title": "Emergency alert (exercise)",
+      "android_stock_title": { "en": "Emergency alert (exercise)", "ms": "Isyarat kecemasan (latihan)", "zh": "紧急警报（演习）" },
       "channels_expected": [
         4381,
         4394
@@ -86,7 +86,7 @@
     "AMBER Alert": {
       "color": "#f0ad4e",
       "ios_title": { "en": "AMBER Alert", "ms": "Isyarat AMBER", "zh": "安珀警报" },
-      "android_stock_title": "Child abduction (Amber alert)",
+      "android_stock_title": { "en": "Child abduction (Amber alert)", "ms": "Penculikan kanak-kanak (Isyarat Amber)", "zh": "儿童遭绑架/拐骗（安珀警报）" },
       "channels_expected": [
         4379,
         4392

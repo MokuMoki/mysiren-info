@@ -1,8 +1,8 @@
 // 华语 (Simplified Chinese), mockup namespace: the iPhone, REDMAGIC, Samsung and Xiaomi, from Nicholas's phones in
-// Chinese (December 2026). Keys marked * are the update screens no screenshot showed (offered, progress, restart):
+// Chinese (December 2026), and Other Android, from AOSP's own Chinese strings (its section says which are guesses). Keys marked * are the update screens no screenshot showed (offered, progress, restart):
 // best guesses, to check against a real screen. The other strings no screenshot showed (weather, other cities,
 // carrier, SE-only rows, the Samsung home date, the Tools folder, contacts) were approved by Nicholas in December
-// 2026, so they carry no mark. Other Android stays English (docs/I18N.md).
+// 2026, so they carry no mark.
 export default {
   'ui.city.KUL': '吉隆坡',
   'ui.city.JHB': '新山',
@@ -515,6 +515,139 @@ export default {
   'demo.xiaomi.search_settings_for_emergency_alerts': '在“设置”中搜索“紧急警报”。',
   'demo.xiaomi.check_that_your_phone_is_on': '确认你的手机是 Android 12 或更高版本。',
   'demo.xiaomi.check_android_version': '查看 Android 版本',
+  // Other Android (aosp), stock Android 16. No screenshots of its own: the words are AOSP's own Simplified Chinese
+  // strings (values-zh-rCN of Settings, EmergencyInfo, Cell Broadcast), word for word where AOSP has them, including
+  // its 您 and WLAN (the narration keeps the site's 你). Not in AOSP, best guesses: the rows Google's apps add
+  // (紧急位置信息服务, 地震警报, 灾害警报, Medical information's subtitle; worded as on the Chinese REDMAGIC and Xiaomi),
+  // the subtitles for Sound, Wallpaper, Passwords, Languages and Keyboard, Android 手机, 运营商 and 多用户. * = the
+  // update screens, which each maker draws itself (no AOSP string): best guesses, to confirm. The Wireless emergency
+  // alerts page uses the shared ui.wea.* keys.
+  'ui.date.aosp': '{month}{day}日{weekday}',
+  'ui.aosp.downloading_pct': '正在下载更新… {pct}%',  // *
+  'ui.aosp.installing_step': '正在安装更新…（第 {step} 步，共 {total} 步）',  // *
+  'ui.aosp.clock': '时钟',
+  'ui.aosp.calendar': '日历',
+  'ui.aosp.gallery': '图库',
+  'ui.aosp.files': '文件',
+  'ui.aosp.contacts': '通讯录',
+  'ui.aosp.calculator': '计算器',
+  'ui.aosp.recorder': '录音机',
+  'ui.aosp.settings': '设置',
+  'ui.aosp.search_settings': '在设置中搜索',
+  'ui.aosp.network_and_internet': '网络和互联网',
+  'ui.aosp.mobile_wi_fi_hotspot': '移动网络、WLAN、热点',
+  'ui.aosp.connected_devices': '已连接的设备',
+  'ui.aosp.bluetooth_pairing': '蓝牙、配对',
+  'ui.aosp.apps': '应用',
+  'ui.aosp.recent_apps_default_apps': '最近使用的应用、默认应用',
+  'ui.aosp.notifications': '通知',
+  'ui.aosp.notification_history_conversations': '历史通知、对话',
+  'ui.aosp.sound_and_vibration': '提示音和振动',
+  'ui.aosp.volume_haptics_do_not_disturb': '音量、触感反馈、勿扰模式',
+  'ui.aosp.display': '显示',
+  'ui.aosp.dark_theme_font_size_brightness': '深色主题、字体大小、亮度',
+  'ui.aosp.wallpaper_and_style': '壁纸与个性化',
+  'ui.aosp.colours_themed_icons_app_grid': '颜色、主题图标、应用网格',
+  'ui.aosp.storage': '存储空间',
+  'ui.aosp.45_used_70_gb_free': '已使用 45% · 还剩 70 GB',
+  'ui.aosp.battery': '电池',
+  'ui.aosp.system': '系统',
+  'ui.aosp.languages_gestures_time_backup': '语言、手势、时间、备份',
+  'ui.aosp.about_phone': '关于本机',
+  'ui.aosp.android_phone': 'Android 手机',
+  'ui.aosp.security_and_privacy': '安全和隐私',
+  'ui.aosp.app_security_device_lock_permissions': '应用安全性、设备锁定、权限',
+  'ui.aosp.location': '位置信息',
+  'ui.aosp.on': '已开启',
+  'ui.aosp.passwords_and_accounts': '密码和账号',
+  'ui.aosp.saved_passwords_autofill_synced_accounts': '已保存的密码、自动填充、已同步的账号',
+  'ui.aosp.safety_and_emergency': '安全和紧急情况',
+  'ui.aosp.emergency_sos_medical_info_alerts': '紧急求救、医疗信息、警报',
+  'ui.aosp.accessibility': '无障碍功能',
+  'ui.aosp.display_interaction_audio': '显示、互动、音频',
+  'ui.aosp.device_name': '设备名称',
+  'ui.aosp.legal_information': '法律信息',
+  'ui.aosp.regulatory_labels': '监管信息标签',
+  'ui.aosp.safety_and_regulatory_manual': '安全和监管手册',
+  'ui.aosp.sim_status': 'SIM 卡状态',
+  'ui.aosp.carrier': '运营商',
+  'ui.aosp.model': '型号',
+  'ui.aosp.android_version': 'Android 版本',
+  'ui.aosp.battery_information': '电池信息',
+  'ui.aosp.build_number': 'Build 号',
+  'ui.aosp.android_security_update': 'Android 安全更新',
+  'ui.aosp.5_november_2026': '2026年11月5日',
+  'ui.aosp.google_play_system_update': 'Google Play 系统更新',
+  'ui.aosp.1_november_2026': '2026年11月1日',
+  'ui.aosp.baseband_version': '基带版本',
+  'ui.aosp.kernel_version': '内核版本',
+  'ui.aosp.languages': '语言',
+  'ui.aosp.system_languages_app_languages_speech': '系统语言、应用语言、语音',
+  'ui.aosp.keyboard': '键盘',
+  'ui.aosp.on_screen_keyboard_tools': '屏幕键盘、工具',
+  'ui.aosp.gestures': '手势',
+  'ui.aosp.date_and_time': '日期和时间',
+  'ui.aosp.gmt_08_00_malaysia_time': 'GMT+08:00 马来西亚时间',
+  'ui.aosp.software_updates': '软件更新',  // *
+  'ui.aosp.update_available': '有新版本可用',
+  'ui.aosp.multiple_users': '多用户',
+  'ui.aosp.reset_options': '重置选项',
+  'ui.aosp.system_update': '系统更新',
+  'ui.aosp.you_can_keep_using_your_phone': '您可以继续使用手机。',  // *
+  'ui.aosp.download_and_install': '下载并安装',  // *
+  'ui.aosp.restart_now': '立即重启',  // *
+  'ui.aosp.this_update_brings_the_latest_android': '此更新包含最新的 Android 功能和安全修复。手机将重启以完成安装。',  // *
+  'ui.aosp.connect_to_wi_fi_and_keep': '请连接到 WLAN 并保持手机电量充足。',  // *
+  'ui.aosp.restart_to_finish': '重启以完成更新',  // *
+  'ui.aosp.update_installed': '更新已安装',  // *
+  'ui.aosp.restart_your_phone_to_finish_installing': '请重启手机以完成更新安装。',  // *
+  'ui.aosp.your_system_is_up_to_date': '您的系统已是最新版本',  // *
+  'ui.aosp.5_december_2026': '2026年12月5日',
+  'ui.aosp.last_checked_for_update': '上次检查更新时间',  // *
+  'ui.aosp.just_now': '刚刚',  // *
+  'ui.aosp.check_for_update': '检查更新',  // *
+  'ui.aosp.medical_information': '医疗信息',
+  'ui.aosp.name_blood_type_and_more': '姓名、血型及其他信息',
+  'ui.aosp.emergency_contacts': '紧急联系人',
+  'ui.aosp.add_contacts': '添加联系人',
+  'ui.aosp.emergency_sos': '紧急求救',
+  'ui.aosp.emergency_location_service': '紧急位置信息服务',
+  'ui.aosp.earthquake_alerts': '地震警报',
+  'ui.aosp.crisis_alerts': '灾害警报',
+  'ui.aosp.wireless_emergency_alerts': '无线紧急警报',
+  // Other Android demos. Names of buttons and menus must match the stock Android screens above.
+  'demo.aosp.check_your_android_version': '查看 Android 版本',
+  'demo.aosp.open_settings': '打开“设置”。',
+  'demo.aosp.scroll_down_and_tap_about_phone': '向下滑动，点按“关于本机”。',
+  'demo.aosp.tap_android_version': '点按“Android 版本”。',
+  'demo.aosp.android_version_shows_your_version_e': '“Android 版本”显示你的版本，例如 16。只看第一个数字。',
+  'demo.aosp.what_does_android_version_show': '“Android 版本”显示多少？',
+  'demo.aosp.12_or_higher': '12 或更高',
+  'demo.aosp.11_or_lower': '11 或更低',
+  'demo.aosp.update_your_phone': '更新手机',
+  'demo.aosp.scroll_down_and_tap_system': '向下滑动，点按“系统”。',
+  'demo.aosp.tap_software_updates': '点按“软件更新”。',
+  'demo.aosp.tap_system_update': '点按“系统更新”。',
+  'demo.aosp.if_an_update_is_available_tap': '如果有可用更新，点按“下载并安装”。请先连接 WLAN 和充电器。',
+  'demo.aosp.wait_while_the_update_downloads_and': '等待更新下载并安装。期间可以继续使用手机。',
+  'demo.aosp.tap_restart_now_to_finish': '点按“立即重启”完成更新。',
+  'demo.aosp.your_phone_restarts_this_can_take': '手机会重新启动。这可能需要几分钟。',
+  'demo.aosp.open_system_update_again_it_should': '再次打开“系统更新”。它应显示“您的系统已是最新版本”。',
+  'demo.aosp.your_phone_is_up_to_date': '手机已是最新版本。现在查看“无线紧急警报”。',
+  'demo.aosp.no_update_offered_and_still_below': '没有可用更新，但仍低于 Android 12？你的手机可能太旧，无法接收 MySiren 警报。',
+  'demo.aosp.next_check_wireless_emergency_alerts': '下一步：查看“无线紧急警报”',
+  'demo.aosp.check_wireless_emergency_alerts': '查看“无线紧急警报”',
+  'demo.aosp.scroll_down_and_tap_safety_and': '向下滑动，点按“安全和紧急情况”。',
+  'demo.aosp.tap_wireless_emergency_alerts': '点按“无线紧急警报”。',
+  'demo.aosp.make_sure_allow_alerts_is_on': '确认“允许接收警报”已打开。',
+  'demo.aosp.check_that_every_alert_type_is': '检查每种警报都已打开。它们默认打开；如有关闭的，请打开。“测试警报”可选。',
+  'demo.aosp.youre_set': '设置完成。',
+  'demo.aosp.keep_these_alerts_on_your_phone': '请保持这些警报打开。这样，相关机构向你所在地区发送的任何 MySiren 警报，你的手机都应该能收到。',
+  'demo.aosp.view_past_alerts': '查看过去的警报',
+  'demo.aosp.dont_see_wireless_emergency_alerts': '找不到“无线紧急警报”？',
+  'demo.aosp.phone_makers_move_it_try_settings': '不同厂商可能把它放在别处。试试“设置”→“通知”→“无线紧急警报”，或在“设置”中搜索“紧急警报”。',
+  'demo.aosp.check_that_your_phone_is_on': '确认你的手机是 Android 12 或更高版本。',
+  'demo.aosp.check_android_version': '查看 Android 版本',
   // Wireless emergency alerts (weaContent), from the supplied REDMAGIC, Samsung and Xiaomi screens (the same words on all three).
   'ui.wea.allow_alerts': '允许接收警报',
   'ui.wea.alerts': '警报',

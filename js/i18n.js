@@ -21,16 +21,15 @@ export const PHONES = ['ios', 'samsung', 'xiaomi', 'redmagic', 'aosp'];
  * Add a file to ns as it is translated. Malay and Chinese have every namespace, approved by Nicholas in
  * December 2026 (docs/I18N.md).
  * phones: the Guide's drawn phones shown in this language. A phone joins the list only once its screens are
- * translated from real screenshots in that language; until then it shows in English, screens and narration
- * together (phoneLocale). The iPhone, Samsung, Xiaomi and REDMAGIC are done in both; Other Android (aosp) has
- * no screenshots of its own and stays English (docs/I18N.md).
+ * translated (from real screenshots in that language, or for Other Android from AOSP's own strings); until then
+ * it shows in English, screens and narration together (phoneLocale). All five are done in both (docs/I18N.md).
  * message: the language of the alert message tab opened first, when the alert has that part (else English,
  * else the only part). Chinese opens English: alerts are broadcast in English and Malay only.
  */
 export const LOCALES = {
   en: { name: 'English', lang: 'en', intl: { site: 'en-GB', ios: 'en-GB', android: 'en-US' }, ns: NAMESPACES, phones: PHONES, message: 'en' },
-  ms: { name: 'Melayu', lang: 'ms', intl: { site: 'ms-MY', ios: 'ms-MY', android: 'ms-MY' }, ns: NAMESPACES, phones: ['ios', 'redmagic', 'samsung', 'xiaomi'], message: 'ms' },
-  zh: { name: '华语', lang: 'zh-Hans', intl: { site: 'zh-Hans-MY', ios: 'zh-Hans-MY', android: 'zh-Hans-MY' }, ns: NAMESPACES, phones: ['ios', 'redmagic', 'samsung', 'xiaomi'], message: 'en' },
+  ms: { name: 'Melayu', lang: 'ms', intl: { site: 'ms-MY', ios: 'ms-MY', android: 'ms-MY' }, ns: NAMESPACES, phones: ['ios', 'redmagic', 'samsung', 'xiaomi', 'aosp'], message: 'ms' },
+  zh: { name: '华语', lang: 'zh-Hans', intl: { site: 'zh-Hans-MY', ios: 'zh-Hans-MY', android: 'zh-Hans-MY' }, ns: NAMESPACES, phones: ['ios', 'redmagic', 'samsung', 'xiaomi', 'aosp'], message: 'en' },
 };
 export const DEFAULT_LOCALE = 'en';
 /** localStorage key for a language picked in the footer (CLAUDE.md rule 7). Nothing is saved until one is picked. */

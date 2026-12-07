@@ -2400,8 +2400,9 @@ const SAMSUNG = {
 
 /* ------------------------------------------------------------------ Other Android: stock Android 16 (AOSP), Material 3 */
 // Drawn from AOSP's Settings and Wireless emergency alerts layouts and the paths in Google's Android Help. Labels are
-// stock Android's (English, UK); phone makers rename and move them. AOSP has no update screen of its own (each maker
-// supplies one), so System update is a generic design. Follows the site's light or dark theme, like the iPhone.
+// stock Android's (English, UK; Malay and Chinese from AOSP's own translations); phone makers rename and move them.
+// AOSP has no update screen of its own (each maker supplies one), so System update is a generic design. Follows the
+// site's light or dark theme, like the iPhone.
 
 /** The At a Glance date, as stock Android writes it: "Thu, 3 Dec". */
 function aDate(d) {
