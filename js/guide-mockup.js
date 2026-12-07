@@ -10,7 +10,7 @@ import { tIn, phoneLocale, intlTag } from './i18n.js';
 // (LOCALES[…].phones in js/i18n.js); otherwise the whole phone, screens and narration, stays in English.
 // t() here finds the phone from the key (ui.<skin>.*, demo.<skin>.*, ui.date.<skin>); keys several phones share
 // (ui.wea.*, ui.city.*) pass the phone as the third argument, and without one they stay in English.
-const SKIN_OF = /^(?:ui|demo)\.(?:date\.)?(ios|samsung|xiaomi|aosp)\b/;
+const SKIN_OF = /^(?:ui|demo)\.(?:date\.)?(ios|samsung|xiaomi|redmagic|aosp)\b/;
 const t = (key, params, skin) => tIn(phoneLocale(skin || SKIN_OF.exec(key)?.[1]), key, params);
 
 /* ------------------------------------------------------------------ helpers */
@@ -133,6 +133,7 @@ function paintLive(root, skin) {
     else if (k === 'date') el.textContent = String(d.getDate());
     else if (k === 'xdate') el.textContent = xDate(d);
     else if (k === 'sdate') el.textContent = sDate(d);
+    else if (k === 'rdate') el.textContent = rDate(d);
     else if (k === 'glance') el.textContent = aDate(d);
     else if (k === 'batpct') el.textContent = batt ? `${Math.round(batt.level * 100)}%` : '';
     else if (k === 'bat') {
@@ -332,6 +333,9 @@ const APP = {
     return tile(`<defs>${d}${sd}</defs><rect width="60" height="60" fill="url(#${g})"/><circle cx="23" cy="22" r="9.5" fill="url(#${sg})"/><path d="M19 46a7 7 0 0 1-.8-14 10 10 0 0 1 19.3-2.4A8.3 8.3 0 0 1 39.5 46z" fill="#fff"/>`); },
   music: () => { const [g, d] = lg([[0, '#ff6c82'], [1, '#f9223c']]);
     return tile(`<defs>${d}</defs><rect width="60" height="60" fill="url(#${g})"/><path transform="translate(7 7) scale(1.9)" d="M9.5 6.5l8-1.8v10.3a2.3 2.3 0 1 1-1.5-2.2V8.3l-5 1.1v7.6A2.3 2.3 0 1 1 9.5 15z" fill="#fff"/>`); },
+  // The play button on white, like the video app's own icon, in MePipe blue (Nicholas's request).
+  mepipe: () => { const [g, d] = lg([[0, '#5aa2ff'], [1, '#1d5ad8']]);
+    return tile(`<defs>${d}</defs><rect width="60" height="60" fill="#fff"/><rect x="9" y="16" width="42" height="29" rx="9" fill="url(#${g})"/><path d="M25.5 23.2l12 7.3-12 7.3z" fill="#fff"/>`); },
 };
 const appTile = (key, label) => h('div', { class: 'gm-tile', dataset: { k: key } }, APP[key](), h('span', { class: 'gm-tile-label', text: label }));
 
@@ -369,6 +373,8 @@ function homePage(v = {}) {
     ['notes', t('ui.ios.notes')], ['reminders', t('ui.ios.reminders')], ['mail', t('ui.ios.mail')], ['maps', t('ui.ios.maps')],
     ['wallet', t('ui.ios.wallet')], ['appstore', t('ui.ios.app_store')], ['settings', t('ui.ios.settings')], ['weather', t('ui.ios.weather')],
   ].map(([k, l]) => appTile(k, l));
+  // The Easter egg MePipe (mePipe), after Weather; the SE's smaller screen has no room for it.
+  if (!v.se) { const mp = appTile('mepipe', MEPIPE); mp.dataset.app = 'mepipe'; grid.push(mp); }
   const dock = ['phone', 'safari', 'messages', 'music'].map((k) => h('div', { class: 'gm-tile', dataset: { k } }, APP[k]()));
   return h('div', { class: 'gm-page gm-home' + (v.se ? ' gm-home--se' : '') },
     h('div', { class: 'gm-widgets' }, h('div', null, weatherWidget(), h('span', { class: 'gm-tile-label', text: t('ui.ios.weather') })), h('div', null, cal, h('span', { class: 'gm-tile-label', text: t('ui.ios.calendar') }))),
@@ -605,6 +611,290 @@ function notificationsPage(alertsOn, v = {}) {
   });
 }
 
+/* ------------------------------------------------------------------ iPhone Easter egg: MePipe */
+// A made-up video app on the iPhone 11+ home screen (row 4, column 1, after Weather; not on the SE). Its layout follows
+// the dark mode of a video app's iPhone screens that Nicholas supplied (Home, Shorts, Create, You), at his request;
+// its icon and logo are a blue play button like that app's, also at his request (blue, never its red, name or
+// wordmark); the name, other icons and art are original. Nothing in it is a real video: the titles are parodies of famous videos,
+// the same in every language (never translated, like alert text), and the channels are made up. Nothing on Home opens;
+// only the Shorts player moves, a rickroll whose 80s-style loop is original (drums, bass and chords, no real song's
+// melody, nowhere near the alert tone), started by the visitor's own tap and muted with its speaker button.
+const MEPIPE = 'MePipe';
+let mpMuted = false; // the Shorts speaker button, for this visit only (never stored)
+
+// The logo: a white play triangle on a blue rounded "play button", as on the home-screen icon.
+const MP_MARK = '<rect x="1" y="5" width="22" height="15.4" rx="4.6" fill="#3d8bff"/><path d="M9.7 8.9l6.1 3.8-6.1 3.8z" fill="#fff"/>';
+const W = (d, w = 1.8) => S(d, w);
+const MPI = {
+  bell: W('M6.5 16v-4.5a5.5 5.5 0 0 1 11 0V16l1.5 2h-14zM10 20.5a2.2 2.2 0 0 0 4 0'),
+  search: CS(10.5, 10.5, 6, 1.8) + W('M15 15l5 5'),
+  home: F('M12 3.6l8 6.7V20a1 1 0 0 1-1 1h-4.6v-6h-4.8v6H5a1 1 0 0 1-1-1v-9.7z'),
+  shorts: W('M8.5 3.5h7a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z') + F('M10.5 9.2l4.2 2.8-4.2 2.8z'),
+  create: CS(12, 12, 9, 1.7) + W('M12 7.8v8.4M7.8 12h8.4'),
+  you: CS(12, 12, 9.2, 1.6) + C(12, 10, 3.1) + F('M6.4 17.9a6.6 5.4 0 0 1 11.2 0 8.6 8.6 0 0 1-11.2 0z'),
+  like: W('M7.5 11v9h-3v-9zM7.5 11l3.8-6.8c1.5 0 2.4 1.1 2.1 2.6l-.6 3.2h5.9a1.6 1.6 0 0 1 1.6 1.9l-1.3 6.4A2 2 0 0 1 17 20H7.5'),
+  comment: W('M4.5 5.5h15v10.5H10l-5.5 4z'),
+  save: W('M7 4h10v16.5l-5-4-5 4z'),
+  share: W('M13.5 5.5l6 5.7-6 5.7M19.5 11.2h-7A7.5 7.5 0 0 0 5 18.7'),
+  remix: W('M5 8.5h11.5l-3-3M19 15.5H7.5l3 3'),
+  hdots: C(5.5, 12, 1.6) + C(12, 12, 1.6) + C(18.5, 12, 1.6),
+  vdots: C(12, 5.5, 1.5) + C(12, 12, 1.5) + C(12, 18.5, 1.5),
+  play: F('M7 5l11 7-11 7z'),
+  close: W('M6 6l12 12M18 6L6 18', 2),
+  sound: F('M4 9.5h3.5l4.5-4v13l-4.5-4H4z') + '<g class="gm-mp-wave">' + W('M15 9a4 4 0 0 1 0 6M17.8 6.5a7.5 7.5 0 0 1 0 11') + '</g><g class="gm-mp-slash">' + W('M15.5 9.5l5 5M20.5 9.5l-5 5') + '</g>',
+  note: F('M9 17.5V6l9-2v11.5') + C(7, 17.5, 2.4) + C(16, 15.5, 2.4),
+  gear: GEAR(),
+};
+const mpIco = (k, cls = '') => svg(MPI[k], cls);
+
+// The ten videos on Home: [title, channel, length, views, uploaded (year + month/12), thumbnail].
+const MP_VIDEOS = [
+  ['SPY – GANGNAM SMILE (강남스마일) M/V', 'officialspy', '4:13', 5.7e9, 2012.5, 'smile'],
+  ['Me at the Zoom', 'jawed_ish', '0:19', 3.8e8, 2005.3, 'zoom'],
+  ['Charlie Bit My Ginger – Again!', 'HarryDadCharlie', '0:56', 9.1e8, 2007.4, 'ginger'],
+  ['Luis Fancy – Despacio-ito ft. Daddy Yawnkee', 'LuisFancyVEVO', '4:42', 8.8e9, 2017.0, 'snail'],
+  ['Baby Spark Dance | Most Viewed Video | Animal Sparks', 'PinkPong', '2:17', 1.6e10, 2016.5, 'spark'],
+  ['Evolution of Prance', 'JudsonLapply', '6:00', 3.3e8, 2006.3, 'prance'],
+  ['$456 Squid Game In Real Life!', 'MrBeets', '25:41', 9.4e8, 2021.9, 'squid'],
+  ['Nyam Cat [original]', 'sarahj00n', '3:37', 2.3e8, 2011.3, 'nyam'],
+  ['Harlem Milkshake (original army edition)', 'SunnyCoastShakers', '0:31', 1.2e8, 2013.1, 'shake'],
+  ['Chocolate Drain', 'TayZondaze', '5:11', 1.4e8, 2007.3, 'drain'],
+];
+// The five Shorts on Home: [title, views, art].
+const MP_SHORTS = [
+  ['POV: the test alert goes off mid-exam 📱', 2.3e4, 'exam'],
+  ["It's Korn! 🌽", 4.1e6, 'korn'],
+  ['Bing Chilli-ng 🌶️🍦', 8.8e5, 'chilli'],
+  ['Tiny horse vs giant carrot 🥕', 1.2e6, 'horse'],
+  ['Kuih lapis, oddly satisfying 🍰', 5.6e4, 'lapis'],
+];
+const MP_RICK = { channel: 'totallynotarickroll', caption: 'FREE unlimited data trick (100% works) 😱📶', song: 'Never Gonna Give You Up', likes: 2.6e6, comments: 1.9e4 };
+const MP_AV = ['#e8590c', '#2f9e44', '#1c7ed6', '#ae3ec9', '#f08c00', '#0ca678', '#d6336c', '#5c7cfa', '#868e96', '#795548'];
+
+// Thumbnails, 160 × 90: simple original drawings, not frames from any video.
+const MP_ART = {
+  smile: '<rect width="160" height="90" fill="#2b8ae0"/><path d="M0 70h160v20H0z" fill="#1d6bb5"/><circle cx="80" cy="44" r="30" fill="#ffd43b"/>'
+    + '<path d="M54 36h20a3 3 0 0 1 3 3v5a7 7 0 0 1-7 7h-9a7 7 0 0 1-7-7v-8zM86 36h20v8a7 7 0 0 1-7 7h-9a7 7 0 0 1-7-7v-5a3 3 0 0 1 3-3z" fill="#111"/><path d="M76 40h8" stroke="#111" stroke-width="3"/>'
+    + '<path d="M64 58q16 14 32 0" fill="none" stroke="#7a4b00" stroke-width="3.5" stroke-linecap="round"/><path d="M72 80l8-5 8 5-8 5z" fill="#111"/>',
+  zoom: '<rect width="160" height="90" fill="#bfe3f5"/><rect y="58" width="160" height="32" fill="#8fbf62"/><path d="M0 60h160M0 66h160" stroke="#8a6a44" stroke-width="2"/>'
+    + '<ellipse cx="114" cy="50" rx="25" ry="15" fill="#8d939b"/><circle cx="91" cy="44" r="11" fill="#8d939b"/><ellipse cx="96" cy="44" rx="7" ry="9" fill="#7a8088"/><path d="M83 48q-5 10 0 16" fill="none" stroke="#8d939b" stroke-width="5" stroke-linecap="round"/>'
+    + '<path d="M99 58v12M108 60v10M122 60v10M132 58v12" stroke="#8d939b" stroke-width="6"/><circle cx="88" cy="41" r="1.4" fill="#222"/>'
+    + '<circle cx="38" cy="40" r="11" fill="#e3b58e"/><path d="M27 38a11 11 0 0 1 22-1q-6-6-22 1z" fill="#3b2a1e"/><path d="M22 90v-22a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v22z" fill="#3c4654"/>'
+    + '<rect x="58" y="76" width="44" height="10" rx="5" fill="#000" opacity=".55"/><circle cx="68" cy="81" r="2.2" fill="#fff"/><circle cx="80" cy="81" r="2.2" fill="#fff"/><circle cx="92" cy="81" r="2.6" fill="#ff4d4f"/>',
+  ginger: '<rect width="160" height="90" fill="#efd9b0"/><rect y="62" width="160" height="28" fill="#c9a77a"/>'
+    + '<circle cx="54" cy="48" r="24" fill="#f2c7a0"/><path d="M33 40q20-22 42 0" fill="#e0b080"/><circle cx="46" cy="47" r="2.4" fill="#333"/><circle cx="62" cy="47" r="2.4" fill="#333"/><ellipse cx="54" cy="59" rx="6" ry="5" fill="#a33"/>'
+    + '<circle cx="112" cy="54" r="19" fill="#f5cfaa"/><circle cx="106" cy="52" r="2" fill="#333"/><circle cx="118" cy="52" r="2" fill="#333"/><path d="M106 61q6 5 12 0" fill="none" stroke="#a33" stroke-width="2" stroke-linecap="round"/>'
+    + '<path d="M70 58c6-4 10-2 14-5s7-1 9 2-2 6-6 6-6 3-11 3-8-3-6-6z" fill="#d49a4a"/><path d="M84 53l3-5M92 55l4-3" stroke="#d49a4a" stroke-width="3" stroke-linecap="round"/>',
+  snail: '<rect width="160" height="90" fill="#ffb26b"/><rect width="160" height="40" fill="#ff8f5a"/><circle cx="118" cy="46" r="16" fill="#ffe08a"/><rect y="46" width="160" height="16" fill="#2f86c0"/><rect y="62" width="160" height="28" fill="#f2d49b"/>'
+    + '<path d="M34 70q4-26 12-40" fill="none" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/><path d="M46 30q-14-6-24 2M46 30q-6-14-20-12M46 30q12-10 24-4M46 30q12-2 18 10" fill="none" stroke="#2f8f3a" stroke-width="5" stroke-linecap="round"/>'
+    + '<path d="M78 80h40q6 0 6-5h-6" fill="#c9d16a"/><circle cx="96" cy="70" r="11" fill="#b5651d"/><path d="M96 70m-6 0a6 6 0 1 0 6-6 3.5 3.5 0 1 0 3 3.5" fill="none" stroke="#ffd9a0" stroke-width="2"/><path d="M121 75l3-9M124 75l5-7" stroke="#c9d16a" stroke-width="2" stroke-linecap="round"/>',
+  spark: '<rect width="160" height="90" fill="#2f9be0"/><rect y="60" width="160" height="30" fill="#1f78b8"/><circle cx="24" cy="22" r="4" fill="none" stroke="#bfe8ff" stroke-width="1.5"/><circle cx="34" cy="36" r="2.5" fill="none" stroke="#bfe8ff" stroke-width="1.5"/><circle cx="136" cy="20" r="3" fill="none" stroke="#bfe8ff" stroke-width="1.5"/>'
+    + '<path d="M44 52q30-28 72-6l14-10-4 16 4 14-14-8q-38 20-72-6z" fill="#ffd1dc"/><path d="M76 33l8-12 6 15z" fill="#ffd1dc"/><circle cx="58" cy="50" r="2.6" fill="#333"/><path d="M50 58q8 5 16 1" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/>'
+    + '<path d="M120 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffe14d"/><path d="M104 12l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ffe14d"/>',
+  prance: '<rect width="160" height="90" fill="#2a1450"/><path d="M80 0L42 80h76z" fill="#fff5c4" opacity=".18"/><ellipse cx="80" cy="80" rx="46" ry="7" fill="#4b2a7a"/>'
+    + '<circle cx="80" cy="24" r="7" fill="#fbe3c6"/><path d="M80 31v24M80 37l-14-10M80 37l15-12M80 55l-10 20M80 55l13 18" fill="none" stroke="#fbe3c6" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M18 14l4 8M30 8l-2 9M142 14l-4 8M130 8l2 9" stroke="#ffd43b" stroke-width="2" stroke-linecap="round"/>',
+  squid: '<rect width="160" height="90" fill="#e8327c"/><circle cx="30" cy="22" r="11" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M130 11l12 21h-24z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><rect x="18" y="60" width="20" height="20" fill="none" stroke="#fff" stroke-width="3.5"/>'
+    + '<text x="84" y="62" text-anchor="middle" font-family="-apple-system,Segoe UI,sans-serif" font-size="34" font-weight="900" fill="#fff" stroke="#7a0f3d" stroke-width="1.5">$456</text><rect x="104" y="66" width="44" height="24" rx="4" fill="#0f8a6c"/><path d="M110 66v24M142 66v24" stroke="#fff" stroke-width="2"/>',
+  nyam: '<rect width="160" height="90" fill="#13214d"/><circle cx="20" cy="16" r="1.2" fill="#fff"/><circle cx="140" cy="12" r="1.2" fill="#fff"/><circle cx="128" cy="76" r="1.2" fill="#fff"/><circle cx="44" cy="80" r="1.2" fill="#fff"/>'
+    + ['#ff4d4f', '#ff9f1c', '#ffe14d', '#3bd16f', '#3d8bff', '#9b5de5'].map((c, n) => `<rect x="0" y="${28 + n * 5}" width="78" height="5" fill="${c}"/>`).join('')
+    + '<circle cx="98" cy="40" r="16" fill="#a8adb7"/><path d="M84 32l2-14 10 9zM112 32l-2-14-10 9z" fill="#a8adb7"/><circle cx="92" cy="38" r="2.4" fill="#222"/><circle cx="104" cy="38" r="2.4" fill="#222"/><circle cx="88" cy="44" r="2.2" fill="#ff9aa2"/><circle cx="108" cy="44" r="2.2" fill="#ff9aa2"/>'
+    + '<path d="M80 58h38a19 14 0 0 1-38 0z" fill="#f08c00"/><path d="M86 58q4-12 8 0M94 58q4-14 8 0M102 58q4-12 8 0" fill="none" stroke="#ffe8a3" stroke-width="2"/><path d="M114 44l10 16" stroke="#8a5a2b" stroke-width="2.5" stroke-linecap="round"/>',
+  shake: '<rect width="160" height="90" fill="#1b1b2e"/>' + [[20, 14, '#ff4d4f'], [40, 70, '#ffe14d'], [128, 20, '#3d8bff'], [140, 64, '#3bd16f'], [110, 80, '#ff9f1c'], [30, 44, '#9b5de5']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="6" height="3" rx="1" fill="${c}" transform="rotate(${x % 50} ${x} ${y})"/>`).join('')
+    + '<path d="M62 34h36l-5 50H67z" fill="#f78fb3"/><path d="M60 34a20 9 0 0 1 40 0z" fill="#fff"/><circle cx="70" cy="28" r="8" fill="#fff"/><circle cx="90" cy="28" r="8" fill="#fff"/><circle cx="80" cy="23" r="9" fill="#fff"/><circle cx="82" cy="12" r="5" fill="#e03131"/>'
+    + '<path d="M90 30l12-26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M92 26l2-4M96 18l2-4" stroke="#3d8bff" stroke-width="5"/>',
+  drain: '<rect width="160" height="90" fill="#5a3019"/><path d="M0 0h160v14q-10 8-20 0t-20 0-20 0-20 0-20 0-20 0-20 0-20 0z" fill="#7b4426"/>'
+    + [18, 46, 74, 102, 130].map((x, n) => `<path d="M${x} 10v${20 + (n % 3) * 12}" stroke="#8a4f2c" stroke-width="7" stroke-linecap="round"/>`).join('')
+    + '<ellipse cx="80" cy="72" rx="40" ry="12" fill="#b8bec7"/><ellipse cx="80" cy="72" rx="13" ry="5" fill="#3a2216"/><path d="M70 72h20M80 67v10" stroke="#8d939b" stroke-width="1.6"/><path d="M68 62q12 8 24 0" fill="none" stroke="#7b4426" stroke-width="4" stroke-linecap="round"/>',
+};
+// The Shorts on Home, 90 × 160.
+const MP_SART = {
+  exam: '<rect width="90" height="160" fill="#e9e1cf"/><rect y="104" width="90" height="56" fill="#a0703f"/><rect x="10" y="112" width="40" height="30" fill="#fff" transform="rotate(-6 30 127)"/><path d="M16 120h26M16 126h22M16 132h24" stroke="#999" stroke-width="2" transform="rotate(-6 30 127)"/>'
+    + '<rect x="50" y="56" width="30" height="54" rx="6" fill="#222"/><rect x="53" y="62" width="24" height="42" rx="3" fill="#e03131"/><path d="M65 72v14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="65" cy="94" r="2.4" fill="#fff"/>'
+    + '<path d="M44 56l-6-6M86 56l6-6M65 48v-8" stroke="#e03131" stroke-width="3" stroke-linecap="round"/>',
+  korn: '<rect width="90" height="160" fill="#7cc36b"/><path d="M30 120q-24-30-8-70 12 30 22 66zM60 120q24-30 8-70-12 30-22 66z" fill="#3e8e2f"/><ellipse cx="45" cy="76" rx="17" ry="42" fill="#ffd43b"/>'
+    + Array.from({ length: 6 }, (_, n) => `<path d="M30 ${50 + n * 10}h30" stroke="#e0a800" stroke-width="1.5"/>`).join('') + '<path d="M38 36v80M45 34v84M52 36v80" stroke="#e0a800" stroke-width="1.2"/>',
+  chilli: '<rect width="90" height="160" fill="#5ab0f0"/><path d="M30 86h30l-15 52z" fill="#d9a066"/><path d="M33 92l24 0M36 102h18M39 112h12" stroke="#b07a40" stroke-width="2"/><circle cx="36" cy="80" r="12" fill="#fff4e6"/><circle cx="54" cy="80" r="12" fill="#fff4e6"/><circle cx="45" cy="68" r="13" fill="#fff4e6"/>'
+    + '<path d="M38 58q10-14 26-6-4 4-12 6t-14 0z" fill="#e03131"/><path d="M62 52q4-6 8-6" stroke="#2f9e44" stroke-width="3" stroke-linecap="round" fill="none"/>',
+  horse: '<rect width="90" height="160" fill="#a5d8ff"/><rect y="110" width="90" height="50" fill="#69b34c"/><path d="M58 30l24 90-12 4z" fill="#f76707"/><path d="M58 30l-6-12M60 28l2-14M62 30l8-10" stroke="#2f9e44" stroke-width="3" stroke-linecap="round"/>'
+    + '<path d="M14 112v-12q0-8 8-8h12l6-10 6 4-4 10v16M18 112v8M34 112v8" fill="none" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="84" r="1.4" fill="#222"/>',
+  lapis: '<rect width="90" height="160" fill="#f3e8ff"/><ellipse cx="45" cy="112" rx="38" ry="10" fill="#fff" stroke="#ddd"/>'
+    + Array.from({ length: 9 }, (_, n) => `<rect x="16" y="${54 + n * 6}" width="58" height="6" fill="${n % 2 ? '#fff3e0' : '#f06595'}"/>`).join('')
+    + '<path d="M66 30l4 70" stroke="#adb5bd" stroke-width="4" stroke-linecap="round"/><path d="M62 20h8v12h-8z" fill="#495057"/>',
+};
+
+// The rickroll in the Shorts player, 280 × 620: a made-up dancer in a long coat on an 80s set (no real person).
+const MP_RICK_ART = '<defs><linearGradient id="gmrk-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1b5e"/><stop offset="1" stop-color="#120f2e"/></linearGradient></defs>'
+  + '<rect width="280" height="620" fill="url(#gmrk-bg)"/><circle cx="140" cy="300" r="120" fill="none" stroke="#ff4fd8" stroke-width="3" opacity=".45"/><circle cx="140" cy="300" r="96" fill="none" stroke="#4fd8ff" stroke-width="2" opacity=".35"/>'
+  + '<path d="M140 120L40 520h200z" fill="#fff" opacity=".06"/><rect y="440" width="280" height="180" fill="#1b0f33"/>'
+  + [452, 470, 496, 532, 580].map((y) => `<path d="M0 ${y}h280" stroke="#ff4fd8" stroke-width="1.5" opacity=".55"/>`).join('')
+  + [-260, -150, -60, 20, 100, 180, 260, 340, 400, 540].map((x) => `<path d="M140 440L${x} 620" stroke="#ff4fd8" stroke-width="1.5" opacity=".45"/>`).join('')
+  + '<g transform="translate(0 -46)"><g class="gm-mpr-dancer">'
+  + '<g class="gm-mpr-legl"><rect x="121" y="404" width="16" height="74" rx="5" fill="#1d1d28"/><ellipse cx="127" cy="480" rx="13" ry="6" fill="#0b0b10"/></g>'
+  + '<g class="gm-mpr-legr"><rect x="143" y="404" width="16" height="74" rx="5" fill="#1d1d28"/><ellipse cx="153" cy="480" rx="13" ry="6" fill="#0b0b10"/></g>'
+  + '<path d="M110 292h60l14 128h-88z" fill="#c9a26b"/><path d="M140 292l-10 60M140 292l10 60" stroke="#a8844f" stroke-width="3"/><rect x="98" y="372" width="84" height="8" fill="#a8844f"/>'
+  + '<rect x="129" y="276" width="22" height="40" rx="4" fill="#26262e"/>'
+  + '<g class="gm-mpr-arml"><rect x="98" y="290" width="17" height="78" rx="8" fill="#c9a26b"/><circle cx="106" cy="370" r="8" fill="#e8b98f"/></g>'
+  + '<g class="gm-mpr-armr"><rect x="165" y="290" width="17" height="78" rx="8" fill="#c9a26b"/><circle cx="174" cy="370" r="8" fill="#e8b98f"/></g>'
+  + '<g class="gm-mpr-head"><rect x="134" y="262" width="12" height="16" fill="#e8b98f"/><circle cx="140" cy="248" r="21" fill="#e8b98f"/><path d="M118 246q0-26 22-26t23 24q-8-12-24-12t-21 14z" fill="#7a5233"/>'
+  + '<circle cx="132" cy="250" r="2.3" fill="#222"/><circle cx="148" cy="250" r="2.3" fill="#222"/><path d="M132 259q8 7 16 0" fill="none" stroke="#a33" stroke-width="2.4" stroke-linecap="round"/></g>'
+  + '</g></g>';
+
+/** Compact counts ("5.7B", "57亿") and ages ("14 years ago") in the iPhone's language. */
+function mpFormat() {
+  const loc = intlTag(phoneLocale('ios'), 'ios');
+  const num = new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 1 });
+  const rel = new Intl.RelativeTimeFormat(loc, { numeric: 'always' });
+  const now = new Date();
+  return {
+    n: (x) => num.format(x),
+    ago: (up) => rel.format(-Math.max(1, Math.floor(now.getFullYear() + now.getMonth() / 12 - up)), 'year'),
+  };
+}
+
+/** The Shorts player's loop: original 80s-style drums, octave bass and chords (Am F C G), 116 bpm, no melody. */
+function mpTune() {
+  let ac = null; let out = null; let noise = null; let timer = 0; let next = 0; let step = 0;
+  const S16 = 60 / 116 / 4;
+  const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+  const BASS = [45, 41, 48, 43];
+  const PAD = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]];
+  function voice(type, f, t0, dur, vol, cut, att = 0.012) {
+    const o = ac.createOscillator(); const lp = ac.createBiquadFilter(); const g = ac.createGain();
+    o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = cut;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + att);
+    g.gain.setValueAtTime(vol, t0 + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(lp).connect(g).connect(out); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function hit(t0, dur, vol, type, f) {
+    const s = ac.createBufferSource(); const fl = ac.createBiquadFilter(); const g = ac.createGain();
+    s.buffer = noise; fl.type = type; fl.frequency.value = f;
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(fl).connect(g).connect(out); s.start(t0); s.stop(t0 + dur + 0.02);
+  }
+  function kick(t0) {
+    const o = ac.createOscillator(); const g = ac.createGain();
+    o.frequency.setValueAtTime(140, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + 0.13);
+    g.gain.setValueAtTime(0.8, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+    o.connect(g).connect(out); o.start(t0); o.stop(t0 + 0.26);
+  }
+  function play(n, t0) {
+    const bar = Math.floor(n / 16) % 4; const s = n % 16;
+    if (s % 4 === 0) kick(t0);
+    if (s === 4 || s === 12) hit(t0, 0.17, 0.5, 'bandpass', 1700);
+    if (s % 2 === 0) hit(t0, 0.035, s % 4 === 2 ? 0.16 : 0.07, 'highpass', 7000);
+    if (s % 2 === 0) voice('sawtooth', hz(BASS[bar] + (s % 4 === 2 ? 12 : 0)), t0, S16 * 1.7, 0.16, 750);
+    if (s === 0) PAD[bar].forEach((m) => voice('triangle', hz(m), t0, S16 * 15.5, 0.045, 2200, 0.09));
+  }
+  function tick() {
+    while (next < ac.currentTime + 0.12) { play(step, next); next += S16; step = (step + 1) % 64; }
+  }
+  return {
+    start() {
+      if (ac) return;
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return;
+      ac = new A(); out = ac.createGain(); out.gain.value = 0.28; out.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let n = 0; n < d.length; n++) d[n] = Math.random() * 2 - 1;
+      step = 0; next = ac.currentTime + 0.06;
+      tick(); timer = setInterval(tick, 25);
+    },
+    stop() { clearInterval(timer); timer = 0; if (ac) ac.close(); ac = null; },
+  };
+}
+
+/** MePipe, opened from its home-screen icon: Home, Shorts, Create and You, switched by its tab bar. */
+function mePipe() {
+  const f = mpFormat();
+  const tune = mpTune();
+  const m = (k, p) => t('ui.ios.mepipe.' + k, p);
+  const el = h('div', { class: 'gm-page gm-mp' });
+  const art = (markup, vb, slice) => { const s = svg(markup, 'gm-mp-art', vb); if (slice) s.setAttribute('preserveAspectRatio', 'xMidYMid slice'); return s; };
+  const av = (name, n) => h('span', { class: 'gm-mp-av', style: `background:${MP_AV[n % MP_AV.length]}`, text: name[0].toUpperCase() });
+
+  const video = ([title, ch, len, views, up, key], n) => h('div', { class: 'gm-mp-vid' },
+    h('div', { class: 'gm-mp-thumb' }, art(MP_ART[key], '0 0 160 90'), h('span', { class: 'gm-mp-len', text: len })),
+    h('div', { class: 'gm-mp-info' }, av(ch, n),
+      h('div', { class: 'gm-mp-txt' },
+        h('span', { class: 'gm-mp-title', text: title }),
+        h('span', { class: 'gm-mp-meta', text: `@${ch}` }),
+        h('span', { class: 'gm-mp-meta' }, mpIco('play', 'gm-mp-pl'), `${f.n(views)} · ${f.ago(up)}`,
+          h('span', { class: 'gm-mp-row-acts' }, mpIco('like'), mpIco('comment'), mpIco('save')))),
+      mpIco('vdots', 'gm-mp-more')));
+  const shelf = h('div', { class: 'gm-mp-shelf' },
+    h('div', { class: 'gm-mp-shelf-h' }, mpIco('shorts', 'gm-mp-sico'), h('b', { text: m('shorts') })),
+    h('div', { class: 'gm-mp-srow' }, MP_SHORTS.map(([title, views, key]) => h('div', { class: 'gm-mp-short' },
+      art(MP_SART[key], '0 0 90 160', true), mpIco('vdots', 'gm-mp-sdots'),
+      h('span', { class: 'gm-mp-stitle', text: title }),
+      h('span', { class: 'gm-mp-sviews', text: m('views', { views: f.n(views) }) })))));
+  const home = h('div', { class: 'gm-mp-view gm-mp-home' },
+    h('div', { class: 'gm-mp-head' },
+      h('div', { class: 'gm-mp-bar' },
+        h('span', { class: 'gm-mp-logo' }, svg(MP_MARK, 'gm-mp-mark'), h('b', { text: MEPIPE })),
+        h('span', { class: 'gm-mp-bell' }, mpIco('bell'), h('i', { text: '9+' })), mpIco('search')),
+      h('div', { class: 'gm-mp-chips' }, ['home', 'subscriptions', 'music', 'live', 'podcasts'].map((k, n) => h('span', { class: n ? '' : 'on', text: m(k) })))),
+    MP_VIDEOS.slice(0, 2).map(video), shelf, MP_VIDEOS.slice(2).map((v, n) => video(v, n + 2)),
+    h('div', { class: 'gm-mp-end' }));
+
+  const mute = h('span', { class: 'gm-mp-ibtn' + (mpMuted ? ' gm-mp-ibtn--off' : '') }, mpIco('sound'));
+  const act = (ico, label) => h('span', { class: 'gm-mp-act' }, h('i', null, mpIco(ico)), h('span', { text: label }));
+  const shorts = h('div', { class: 'gm-mp-view gm-mp-shorts' },
+    art(MP_RICK_ART, '0 0 280 620', true),
+    h('div', { class: 'gm-mp-stick' }, h('span', { class: 'gm-mp-st1', text: 'UNLIMITED DATA TRICK 👇' }), h('span', { class: 'gm-mp-st2', text: 'GET RICKROLLED 🕺' })),
+    h('div', { class: 'gm-mp-top' }, mute, h('span', { class: 'gm-mp-ibtn' }, mpIco('search')), h('span', { class: 'gm-mp-ibtn' }, mpIco('hdots'))),
+    h('div', { class: 'gm-mp-acts' },
+      act('like', f.n(MP_RICK.likes)), act('comment', f.n(MP_RICK.comments)), act('save', m('save')), act('share', m('share')), act('remix', m('remix')),
+      h('span', { class: 'gm-mp-disc' }, av(MP_RICK.channel, 3))),
+    h('div', { class: 'gm-mp-sinfo' },
+      h('div', { class: 'gm-mp-chan' }, av(MP_RICK.channel, 3), h('b', { text: `@${MP_RICK.channel}` }), h('span', { class: 'gm-mp-sub', text: m('subscribe') })),
+      h('div', { class: 'gm-mp-cap', text: MP_RICK.caption }),
+      h('div', { class: 'gm-mp-song' }, mpIco('note'), h('span', { text: MP_RICK.song }))),
+    h('div', { class: 'gm-mp-prog' }, h('i')));
+  mute.onclick = () => {
+    mpMuted = !mpMuted;
+    mute.classList.toggle('gm-mp-ibtn--off', mpMuted);
+    if (mpMuted) tune.stop(); else tune.start();
+  };
+
+  const close = h('span', { class: 'gm-mp-x' }, mpIco('close'));
+  const create = h('div', { class: 'gm-mp-view gm-mp-create' },
+    h('div', { class: 'gm-mp-blur' }, h('i'), h('i'), h('i')), close,
+    h('div', { class: 'gm-mp-perm' },
+      svg(MP_MARK, 'gm-mp-bigmark'),
+      h('b', { text: m('record_title') }), h('span', { text: m('record_sub') }),
+      h('span', { class: 'gm-mp-btn gm-mp-btn--w', text: m('add_from_gallery') }),
+      h('span', { class: 'gm-mp-btn', text: m('open_settings') })),
+    h('div', { class: 'gm-mp-seg' }, ['tab_video', 'tab_short', 'tab_live', 'tab_post'].map((k) => h('span', { class: k === 'tab_short' ? 'on' : '', text: m(k) }))));
+
+  const you = h('div', { class: 'gm-mp-view gm-mp-you' },
+    h('div', { class: 'gm-mp-ybar' }, h('b', { text: m('you') }), mpIco('gear')),
+    h('div', { class: 'gm-mp-sign' }, mpIco('you', 'gm-mp-yico'),
+      h('b', { text: m('sign_in_title') }), h('span', { text: m('sign_in_sub') }),
+      h('span', { class: 'gm-mp-btn gm-mp-btn--b', text: m('sign_in') })));
+
+  const views = { home, shorts, create, you };
+  const nav = h('div', { class: 'gm-mp-nav' }, ['home', 'shorts', 'create', 'you'].map((k) => h('span', { dataset: { mp: k } }, mpIco(k))));
+  let tab = ''; let back = 'home';
+  function show(k) {
+    if (k === tab) return;
+    if (tab === 'shorts') tune.stop();
+    if (k !== 'create') back = k;
+    tab = k;
+    Object.entries(views).forEach(([n, v]) => { v.hidden = n !== k; });
+    nav.hidden = k === 'create';
+    nav.querySelectorAll('[data-mp]').forEach((b) => b.classList.toggle('on', b.dataset.mp === k));
+    if (k === 'shorts' && !mpMuted) tune.start();
+  }
+  nav.onclick = (e) => { const b = e.target.closest('[data-mp]'); if (b) show(b.dataset.mp); };
+  close.onclick = () => show(back);
+  el.append(home, shorts, create, you, nav);
+  show('home');
+  el.play = { stop: tune.stop };
+  return el;
+}
+
 const PAGES = {
   home: homePage,
   settings: settingsPage,
@@ -796,7 +1086,7 @@ function xSettings() {
       ]),
       xGroup([
         xRow({ ico: 'wifi', bg: '#2b7df5', label: t('ui.xiaomi.wi_fi') }),
-        xRow({ ico: 'bluetooth', bg: '#2b7df5', label: t('ui.xiaomi.bluetooth'), value: t('ui.xiaomi.off') }),
+        xRow({ ico: 'bluetooth', bg: '#2b7df5', label: t('ui.xiaomi.bluetooth'), value: t('ui.xiaomi.bluetooth_off') }),
         xRow({ ico: 'mobile', bg: '#2fbf4f', label: t('ui.xiaomi.mobile_networks') }),
         xRow({ ico: 'inter', bg: W, label: t('ui.xiaomi.interconnectivity') }),
         xRow({ ico: 'vpn', bg: '#2b7df5', label: t('ui.xiaomi.vpn') }),
@@ -916,10 +1206,14 @@ function xSafety() {
       h('span', { class: 'gm-xchip' }, h('i', null, svg(F('M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z', '#e8453c'))), t('ui.xiaomi.open_personal_safety')),
       card(t('ui.xiaomi.medical_information'), t('ui.xiaomi.name_blood_type_and_more')),
       card(t('ui.xiaomi.emergency_contacts'), t('ui.xiaomi.add_contacts')),
-      card(t('ui.xiaomi.emergency_sos'), t('ui.xiaomi.on')),
+      card(t('ui.xiaomi.emergency_sos'), t('ui.xiaomi.sos_on')),
       card(t('ui.xiaomi.emergency_location_service'), t('ui.xiaomi.on')),
-      card(t('ui.xiaomi.crisis_alerts')),
-      card(t('ui.xiaomi.earthquake_alerts'), t('ui.xiaomi.on')),
+      // Sorted by name, as on REDMAGIC (rSos): Crisis Alerts first in English, 地震警报 first in Chinese.
+      ...(() => {
+        const quake = card(t('ui.xiaomi.earthquake_alerts'), t('ui.xiaomi.on'));
+        const crisis = card(t('ui.xiaomi.crisis_alerts'));
+        return phoneLocale('xiaomi') === 'en' ? [crisis, quake] : [quake, crisis];
+      })(),
       card(t('ui.xiaomi.unknown_tracker_alerts')),
       card(t('ui.xiaomi.silence_notifications_while_driving'), t('ui.xiaomi.off')),
       card(t('ui.xiaomi.wireless_emergency_alerts'), null, 'wea'),
@@ -954,11 +1248,11 @@ function weaContent(skin) {
   ];
   if (samsung) {
     return [
-      h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, text(T('ui.wea.allow_alerts'), T('ui.wea.receive_wireless_emergency_alert_notifications')), msw('allow', true)),
+      h('div', { class: 'gm-mallow', dataset: { k: 'allow' } }, text(T('ui.wea.allow_alerts'), t('ui.samsung.receive_wireless_emergency_alert_notifications')), msw('allow', true)),
       h('div', { class: 'gm-mhead', text: T('ui.wea.alerts') }),
       h('div', { class: 'gm-mcard' }, types, link(T('ui.wea.emergency_alert_history'))),
       h('div', { class: 'gm-mhead', text: T('ui.wea.alert_preferences') }),
-      h('div', { class: 'gm-mcard' }, ...prefs, r('speak', T('ui.wea.speak_alert_message'), T('ui.wea.use_text_to_speech_to_speak'), false)),
+      h('div', { class: 'gm-mcard' }, ...prefs, r('speak', t('ui.samsung.speak_alert_message'), t('ui.samsung.use_text_to_speech_to_speak'), false)),
     ];
   }
   return [
@@ -1038,6 +1332,727 @@ const XIAOMI = {
   }; },
 };
 
+/* ------------------------------------------------------------------ REDMAGIC: REDMAGIC OS 11 */
+// Drawn from screenshots of a REDMAGIC 11 Pro (REDMAGICOS11.5.9_GB, Android 16, Malaysia, December 2026), supplied for
+// this site in Chinese (Simplified) and dark mode only. Sizes are the 905 px-wide screenshots × 0.309. The Chinese
+// labels (locales/zh/mockup.js) are copied from them; the English ones are NOT from a screenshot: no REDMAGIC English
+// source was found, so they follow AOSP's and Google's English wording where the menu matches and are otherwise best
+// guesses. Replace them when English screenshots arrive. Also not from a screenshot, and unconfirmed: the light theme
+// (REDMAGIC OS light mode in general), the update offered, downloading, installing and Restart now states (the only
+// update screen supplied is "up to date"), the new version and its size (invented: REDMAGICOS11.6.0_GB, 1.2 GB), and
+// the boot screen ("REDMAGIC" set as text on black). The phone has an under-display camera, so the frame has no hole.
+// Not drawn: the wallpaper, the Google folder, logo and services row, the Chrome icon, the Wi-Fi name, the contact
+// count, the home widget's real place (the visitor's own city is shown instead), the device name, model, storage,
+// IMEIs and specs. The "11" and REDMAGIC logo artwork is not copied: the wordmark is set as text.
+
+// Settings icons are two-tone glyphs with no tile, as REDMAGIC OS draws them, on a 24 grid.
+// The second tone of each glyph is a pale tint in light mode and a deep shade in dark mode (--r-*d in the CSS).
+const RB = '#4897fe'; const RBD = 'var(--r-bd)'; const RG = '#2ca361'; const RGD = 'var(--r-gd)'; const RC = '#3ec6d6'; const RCD = 'var(--r-cd)';
+const RP = '#736ffa'; const RPD = 'var(--r-pd)'; const RV = '#a163e0'; const RR = '#f77172'; const RY = '#ffc443'; const RYD = 'var(--r-yd)';
+const R_GLYPH = {
+  wlan: F('M12 20.5L2.2 10.3a14 14 0 0 1 19.6 0z', RBD) + F('M12 20.5l-5.6-5.8a8 8 0 0 1 11.2 0z', RB),
+  bluetooth: S('M7 7.5l10 9-5 4.5V3l5 4.5-10 9', 2.2).replaceAll('#fff', RB),
+  mobile: S('M9 4v15M5.5 15.5L9 19l3.5-3.5', 2.4).replaceAll('#fff', RC) + S('M15 20V5M11.5 8.5L15 5l3.5 3.5', 2.4).replaceAll('#fff', RCD),
+  more: F('M3 12a4.5 4.5 0 0 1 4.5-4.5h4v3h-4a1.5 1.5 0 0 0 0 3h4v3h-4A4.5 4.5 0 0 1 3 12z', RY) + F('M21 12a4.5 4.5 0 0 1-4.5 4.5h-4v-3h4a1.5 1.5 0 0 0 0-3h-4v-3h4A4.5 4.5 0 0 1 21 12z', RYD) + F('M8.5 10.8h7v2.4h-7z', RY),
+  themes: F('M8.3 3.5L2.5 6.8l2.2 4.4 2.3-1.1v10.4h10V10.1l2.3 1.1 2.2-4.4-5.8-3.3c-.6 1.6-2 2.6-3.7 2.6s-3.1-1-3.7-2.6z', RP),
+  home: F('M12 3l9 7.6V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.4z', RR) + F('M12 3l9 7.6v1.6L12 4.7l-9 7.5v-1.6z', 'var(--r-rd)'),
+  display: C(12, 12, 4.2, RC) + S('M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.5 1.5M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5', 1.8).replaceAll('#fff', RC),
+  notif: F('M4 6a2 2 0 0 1 2-2h8.5a5 5 0 0 0 5.5 5.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z', RC) + C(19, 5, 2.6, RCD),
+  sound: F('M3 9.5h4l5-4.2v13.4l-5-4.2H3z', RP) + S('M15.5 9a4 4 0 0 1 0 6', 2.2).replaceAll('#fff', RPD),
+  ai: F('M4 8a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v5c0 4-3 7-7 7H9a5 5 0 0 1-5-5z', RP) + '<text x="12" y="15" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="800" fill="#fff">AI</text>',
+  fan: [0, 120, 240].map((a) => `<path transform="rotate(${a} 12 12)" d="M12 12c-1-3.5.3-7 3.5-8 1.6 2.6.8 5.8-3.5 8z" fill="${a ? RB : RBD}"/>`).join('') + C(12, 12, 1.8, RB),
+  lights: S('M8.5 3.5h7a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19V5a1.5 1.5 0 0 1 1.5-1.5z', 2).replaceAll('#fff', RP) + S('M12 8v2.5M12 14v2', 1.8).replaceAll('#fff', '#b9b6ff'),
+  cool: S('M5 8.5A8 8 0 0 1 19.5 9M19 15.5A8 8 0 0 1 4.5 15', 2).replaceAll('#fff', RPD) + F('M12 6.5c2.2 2.8 3.4 4.7 3.4 6.3a3.4 3.4 0 0 1-6.8 0c0-1.6 1.2-3.5 3.4-6.3z', RP),
+  util: F('M10 4.5a1.5 1.5 0 0 1 3 0V11l4.6 1.1a2 2 0 0 1 1.5 2.3l-1 5.6H9.6L5.8 14.6a1.4 1.4 0 0 1 2-2L10 14z', RB) + S('M6.5 6a5 5 0 0 1 10 0', 1.6).replaceAll('#fff', RBD),
+  apps: F('M4 4h6.5v6.5H4zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z', RG) + F('M16.75 2.6l4.15 4.15-4.15 4.15-4.15-4.15z', RGD),
+  battery: F('M4 7.5h13a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z', RBD) + F('M4.2 9.6h11v4.8h-11z', RB) + F('M20 10h1.6v4H20z', RBD),
+  storage: F('M12 3a9 9 0 1 0 9 9h-9z', RC) + F('M13.5 1.6a9 9 0 0 1 8.9 8.9h-8.9z', RCD),
+  location: F('M12 2.5a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7z', RC) + C(12, 9.5, 2.6, '#fff'),
+  security: F('M12 2.5l8 3.2V11c0 5-3.4 8.8-8 10.5C7.4 19.8 4 16 4 11V5.7z', 'var(--r-vd)') + F('M12 4.6l6 2.4V11c0 3.9-2.5 6.9-6 8.3-3.5-1.4-6-4.4-6-8.3V7z', RV),
+  sos: F('M12 3c5 0 9 3.4 9 7.7s-4 7.7-9 7.7c-.8 0-1.6-.1-2.4-.3L5 20.5l.8-4A7.4 7.4 0 0 1 3 10.7C3 6.4 7 3 12 3z', RY) + '<text x="12" y="13.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="6.6" font-weight="800" fill="#fff">SOS</text>',
+  users: C(12, 7.5, 4, RBD) + F('M3.5 19.5a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4V21h-17z', RB),
+  wellbeing: C(12, 5.8, 3, RPD) + F('M12 21l-6.2-5.9a3.6 3.6 0 0 1 6.2-3.6 3.6 3.6 0 0 1 6.2 3.6z', RP),
+  system: F('M12 3l7.5 8h-4.5v6H9v-6H4.5z', RG) + F('M7 19.5h10V21H7z', RGD),
+  about: F('M7.5 2.5h9a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z', RP) + F('M9.5 18h5v1.5h-5z', RPD),
+  // Safety and emergency page: outlined grey glyphs
+  medical: S('M5 8.5h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1zM9 8.5V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2.5M8 14.2h3.5M9.75 12.5V16M14 13h3M14 15.5h3', 1.6).replaceAll('#fff', 'currentColor'),
+  contacts: S('M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z', 1.6).replaceAll('#fff', 'currentColor') + CS(9, 10.5, 2, 1.5, 'currentColor') + S('M5.8 15.5a3.4 3.4 0 0 1 6.4 0M15 10.5h3M16.5 9v3', 1.5).replaceAll('#fff', 'currentColor'),
+  sostext: '<text x="12" y="16" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="currentColor">SOS</text>',
+};
+const rIcon = (k) => h('span', { class: 'gm-rico' }, svg(R_GLYPH[k]));
+const RCHEV = () => svg(S('M9.5 6l6 6-6 6', 1.5).replaceAll('#fff', 'currentColor'), 'gm-chev');
+const RDOTS = () => svg(C(12, 5.5, 1.7, 'currentColor') + C(12, 12, 1.7, 'currentColor') + C(12, 18.5, 1.7, 'currentColor'), 'gm-rdots3');
+const rBack = () => h('span', { class: 'gm-rback' }, svg(S('M14.5 5L7.5 12l7 7', 1.7).replaceAll('#fff', 'currentColor')));
+
+function rRow({ k, ico, label, sub, value, chev = true }) {
+  return h('div', { class: 'gm-row gm-rrow' + (ico ? '' : ' gm-row--plain'), dataset: k ? { k } : undefined },
+    ico ? rIcon(ico) : null,
+    h('div', { class: 'gm-row-main' },
+      h('div', { class: 'gm-row-text' }, h('span', { class: 'gm-row-label', text: label }), sub ? h('span', { class: 'gm-row-sub', text: sub }) : null),
+      value ? h('span', { class: 'gm-row-val', text: value }) : null,
+      chev ? RCHEV() : null));
+}
+/** REDMAGIC OS cards: rounded, apart from each other, no dividers between rows. */
+const rGroup = (rows, k, cls = '') => h('div', { class: 'gm-rgroup ' + cls, dataset: k ? { k } : undefined }, rows);
+
+/**
+ * A REDMAGIC OS page: the title stays in a fixed top bar, after the back chevron (Settings: no chevron, and the search
+ * field under it, in head). The content scrolls under the bar. right: an element at the bar's right end (⋮).
+ */
+function rPage({ title, back = true, content, cls = '', head = null, right = null }) {
+  const scroller = h('div', { class: 'gm-scroll' }, h('div', { class: 'gm-rspace' }), content, h('div', { class: 'gm-bottom-space' }));
+  const bar = h('div', { class: 'gm-rbar' }, back ? rBack() : null, h('span', { class: 'gm-rtitle', text: title }), right, head);
+  const el = h('div', { class: 'gm-page gm-rpage ' + cls }, scroller, bar);
+  el.scroller = scroller;
+  return el;
+}
+
+/** The home clock widget's date: "Sun, Dec 6" (English), 12月6日周日 (Chinese). */
+const rDate = (d) => t('ui.date.redmagic', { weekday: dname(d, { weekday: 'short' }, 'redmagic'), month: dname(d, { month: 'short' }, 'redmagic'), day: d.getDate() });
+
+function rHome() {
+  const d = new Date();
+  const city = h('span', { text: cityName('KUL', 'redmagic') });
+  const temp = h('b', { text: '31℃' });
+  const hl = h('span', { text: '33℃/25℃' });
+  const wxIco = h('span', { class: 'gm-rwx-ico' }, svg(WX_ICON.partsun));
+  loadWeather().then((r) => {
+    city.textContent = cityName(r.city, 'redmagic');
+    if (r.temp === undefined) return;
+    temp.textContent = `${r.temp}℃`;
+    hl.textContent = `${r.hi}℃/${r.lo}℃`;
+    wxIco.replaceChildren(svg(WX_ICON[wx(r.code, r.day)[1]]));
+  });
+  const app = (k, label, node) => h('div', { class: 'gm-tile', dataset: { k } }, node, label ? h('span', { class: 'gm-tile-label', text: label }) : null);
+  const white = (markup) => h('span', { class: 'gm-app gm-app--white' }, svg(markup, 'gm-app-g'));
+  const folder = (k, label, colors) => app(k, label, h('span', { class: 'gm-app gm-xfolder' }, colors.map((c) => h('i', { style: `background:${c}` }))));
+  const glyph = (dd, w = 1.9) => svg(S(dd, w).replaceAll('#fff', 'currentColor'));
+  return h('div', { class: 'gm-page gm-home gm-rhome' },
+    h('div', { class: 'gm-rclock' },
+      h('div', { class: 'gm-rclock-l' },
+        h('span', { class: 'gm-rclock-time', dataset: { live: 'time' }, text: clockText(d) }),
+        h('span', { class: 'gm-rclock-date' }, h('span', { dataset: { live: 'rdate' }, text: rDate(d) }), ' ', city)),
+      h('div', { class: 'gm-rclock-wx' }, wxIco, temp, hl)),
+    h('div', { class: 'gm-rsearch' },
+      glyph('M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM15 15l4.5 4.5', 2.1), h('span'),
+      glyph('M12 4a2.5 2.5 0 0 1 2.5 2.5v4.5a2.5 2.5 0 0 1-5 0V6.5A2.5 2.5 0 0 1 12 4zM7 11a5 5 0 0 0 10 0M12 16v3.5'),
+      glyph('M4.5 8.5v-2a2 2 0 0 1 2-2h2M15.5 4.5h2a2 2 0 0 1 2 2v2M19.5 15.5v2a2 2 0 0 1-2 2h-2M8.5 19.5h-2a2 2 0 0 1-2-2v-2M12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z')),
+    // The Easter egg: a made-up game, opened by the player (createPhone: openGame).
+    h('div', { class: 'gm-xgrid gm-rgrid gm-rgrid--game' },
+      app('game', GAME, h('span', { class: 'gm-app gm-rgame-ico', dataset: { game: '' } }, svg(gEmblem('#fff', '#ffd27a'), 'gm-app-g')))),
+    h('div', { class: 'gm-xgrid gm-rgrid' },
+      folder('f1', t('ui.redmagic.tools'), ['#4285f4', '#ea4335', '#fbbc05', '#34a853', '#ff9500', '#5ac8fa', '#af52de', '#ff2d55', '#8e8e93']),
+      folder('f2', t('ui.redmagic.system_apps'), ['#ffcc33', '#2c2c2e', '#2c2c2e', '#5a8cf0', '#8fb2ff', '#2c2c2e', '#f4c542', '#2c2c2e', '#2c2c2e']),
+      app('gallery', t('ui.redmagic.gallery'), white(F('M3.5 5h17v14h-17z', '#3a7ff6') + F('M5.5 7h13v8.5h-13z', '#fff') + F('M5.5 15.5l4.5-4.5 4 4 2-2 2.5 2.5z', '#2fbf4f') + C(15.5, 9.5, 1.6, '#ffb020'))),
+      app('settings', t('ui.redmagic.settings'), h('span', { class: 'gm-app gm-rset-ico' }, svg(F('M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7z', '#fff') + CS(12, 12, 3.6, 2.4, '#7a8396'), 'gm-app-g')))),
+    h('div', { class: 'gm-rdots' }, h('i', { class: 'sq' }), h('i', { class: 'on' }), h('i')),
+    h('div', { class: 'gm-xdock gm-rdock' },
+      app('phone', null, white(F('M7.2 4.5l2.4 2.9-1.4 2a10.5 10.5 0 0 0 6.4 6.4l2-1.4 2.9 2.4-1.4 2.4C11.5 19.6 4.4 12.5 4.8 5.9z', '#3a7ff6'))),
+      app('msg', null, white(F('M12 5c4.4 0 8 2.8 8 6.3s-3.6 6.3-8 6.3c-1 0-2-.1-2.9-.4L5 19l1.2-3.4A6 6 0 0 1 4 11.3C4 7.8 7.6 5 12 5z', '#5b8def'))),
+      app('browser', null, white(CS(12, 12, 7.5, 1.6, '#3a7ff6') + S('M4.5 12h15M12 4.5c2.6 2.6 2.6 12.4 0 15M12 4.5c-2.6 2.6-2.6 12.4 0 15', 1.4).replaceAll('#fff', '#3a7ff6'))),
+      app('cam', null, white(C(12, 12, 7, '#2c2c34') + C(12, 12, 4.4, '#14141c') + C(10.6, 10.6, 1.1, '#9fd6e0') + C(18.6, 5.6, 1.3, '#ff7a2f')))));
+}
+
+function rSettings() {
+  return rPage({
+    title: t('ui.redmagic.settings'), back: false, cls: 'gm-rset',
+    head: h('div', { class: 'gm-rsearchbox' }, svg(CS(10.5, 10.5, 6, 1.8, 'currentColor') + S('M15 15l5 5', 1.8).replaceAll('#fff', 'currentColor')), h('span', { text: t('ui.redmagic.search_settings') })),
+    content: [
+      rGroup([
+        rRow({ ico: 'wlan', label: t('ui.redmagic.wlan') }),
+        rRow({ ico: 'bluetooth', label: t('ui.redmagic.bluetooth'), value: t('ui.redmagic.off') }),
+        rRow({ ico: 'mobile', label: t('ui.redmagic.mobile_network') }),
+        rRow({ ico: 'more', label: t('ui.redmagic.more_connections') }),
+      ]),
+      rGroup([
+        rRow({ ico: 'themes', label: t('ui.redmagic.themes_and_personalization') }),
+        rRow({ ico: 'home', label: t('ui.redmagic.home_screen') }),
+        rRow({ ico: 'display', label: t('ui.redmagic.display') }),
+        rRow({ ico: 'notif', label: t('ui.redmagic.notifications_and_status_bar') }),
+        rRow({ ico: 'sound', label: t('ui.redmagic.sound_and_vibration') }),
+      ]),
+      // The phone seems to sort some rows by their name, so the order follows the language (supplied screens): the light
+      // strip before the fan in Malay (Jalur ringan, Kipas penyejuk), after it in English and Chinese.
+      rGroup([
+        rRow({ ico: 'ai', label: t('ui.redmagic.ai') }),
+        ...(() => {
+          const fan = rRow({ ico: 'fan', label: t('ui.redmagic.cooling_fan') });
+          const lights = rRow({ ico: 'lights', label: t('ui.redmagic.lighting_effects') });
+          return phoneLocale('redmagic') === 'ms' ? [lights, fan] : [fan, lights];
+        })(),
+        rRow({ ico: 'cool', label: t('ui.redmagic.liquid_cooling') }),
+        rRow({ ico: 'util', label: t('ui.redmagic.utilities') }),
+      ]),
+      rGroup([
+        rRow({ ico: 'apps', label: t('ui.redmagic.apps') }),
+        rRow({ ico: 'battery', label: t('ui.redmagic.battery') }),
+        rRow({ ico: 'storage', label: t('ui.redmagic.storage') }),
+        rRow({ ico: 'location', label: t('ui.redmagic.location') }),
+        rRow({ ico: 'security', label: t('ui.redmagic.security_and_privacy') }),
+        rRow({ k: 'sos', ico: 'sos', label: t('ui.redmagic.safety_and_emergency') }),
+      ]),
+      rGroup([
+        rRow({ ico: 'users', label: t('ui.redmagic.users_and_accounts') }),
+        rRow({ ico: 'wellbeing', label: t('ui.redmagic.digital_wellbeing_and_parental_controls') }),
+        rRow({ k: 'system', ico: 'system', label: t('ui.redmagic.system_and_updates') }),
+        rRow({ k: 'about', ico: 'about', label: t('ui.redmagic.about_phone') }),
+      ]),
+    ],
+  });
+}
+
+const R_OLD = 'REDMAGICOS11.5.9_GB';
+const R_NEW = 'REDMAGICOS11.6.0_GB'; // invented, as is its size (1.2 GB)
+const rWord = (cls = '') => h('span', { class: 'gm-rword ' + cls, text: 'REDMAGIC' });
+
+function rSystem() {
+  return rPage({
+    title: t('ui.redmagic.system_and_updates'),
+    content: [
+      rGroup([rRow({ k: 'swupd', label: t('ui.redmagic.system_update'), value: t('ui.redmagic.current_version', { version: R_OLD }) })]),
+      rGroup([
+        rRow({ label: t('ui.redmagic.language_and_region') }),
+        rRow({ label: t('ui.redmagic.country_and_region') }),
+        rRow({ label: t('ui.redmagic.keyboard') }),
+        rRow({ label: t('ui.redmagic.date_and_time'), value: t('ui.redmagic.gmt_malaysia_time') }),
+        rRow({ label: t('ui.redmagic.downloads') }),
+      ]),
+      rGroup([
+        rRow({ label: t('ui.redmagic.backup') }),
+        rRow({ label: t('ui.redmagic.developer_options') }),
+        rRow({ label: t('ui.redmagic.reset_options') }),
+      ]),
+      rGroup([h('span', { class: 'gm-rhint', text: t('ui.redmagic.looking_for') }), h('span', { class: 'gm-rlink', text: t('ui.redmagic.system_navigation') })], null, 'gm-rgroup--hint'),
+    ],
+  });
+}
+
+// About phone: a made-up device name and storage; no model, IMEI or specs (docs/GUIDE-MOCKUPS.md §2).
+function rAbout() {
+  const tileBox = (glyph, label, value) => h('div', { class: 'gm-rtile' }, svg(glyph), h('span', { text: label }), h('b', { text: value }));
+  return rPage({
+    title: t('ui.redmagic.about_phone'), cls: 'gm-rabout',
+    content: [
+      h('div', { class: 'gm-rhero gm-rhero--card' }, rWord(),
+        h('span', { class: 'gm-randroid', dataset: { k: 'androidv' } }, h('span', { text: t('ui.redmagic.android_version') }), h('b', { text: '16' }))),
+      h('div', { class: 'gm-rgroup gm-rname' },
+        svg(C(12, 12, 11, '#4a90e8') + C(12, 9, 3.6, 'var(--r-card)') + F('M5.5 18.5c1.4-2.6 3.8-3.8 6.5-3.8s5.1 1.2 6.5 3.8a9.5 9.5 0 0 1-13 0z', 'var(--r-card)')),
+        h('div', null, h('span', { text: t('ui.redmagic.device_name') }), h('b', { text: t('ui.redmagic.redmagic_phone') }))),
+      h('div', { class: 'gm-rtiles' },
+        tileBox(F('M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', '#58c9d6') + F('M9.5 9.5h5v5h-5z', 'var(--r-card)') + S('M9 2.5v2M12 2.5v2M15 2.5v2M9 19.5v2M12 19.5v2M15 19.5v2M2.5 9h2M2.5 12h2M2.5 15h2M19.5 9h2M19.5 12h2M19.5 15h2', 1.4).replaceAll('#fff', '#58c9d6'), t('ui.redmagic.ram'), '12 GB + 8 GB'),
+        tileBox(F('M12 3a9 9 0 1 0 9 9h-9z', '#b07ae8') + F('M13.5 1.6a9 9 0 0 1 8.9 8.9h-8.9z', '#4b3a6a'), t('ui.redmagic.storage_short'), '98.4 GB/256 GB')),
+      rGroup([rRow({ label: t('ui.redmagic.build_number'), value: R_OLD, chev: false })]),
+    ],
+  });
+}
+
+/**
+ * System update. Supplied: the up-to-date screen (rDone) and 'checking' (the current version, "Checking for
+ * updates..." with a spinner), which the page shows first on opening. NOT from a screenshot, and unconfirmed: the
+ * update offered ('avail', with Download now), the download and install progress in the button (redmagicDownload),
+ * and 'ready' (Restart now). They follow the supplied screen's layout: the wordmark header, the version line under it.
+ */
+function rUpdate(v, step = {}) {
+  const ver = h('span', { class: 'gm-rver', text: R_NEW });
+  const spin = h('i', { class: 'gm-rspin', hidden: true });
+  const subText = h('span', { text: t('ui.redmagic.new_version_size', { size: '1.2 GB' }) });
+  const sub = h('span', { class: 'gm-rver-sub' }, spin, subText);
+  const fill = h('i');
+  const label = h('span', { text: t('ui.redmagic.downloading_pct', { pct: 0 }) });
+  const dl = h('span', { class: 'gm-xbtn gm-rbtn', dataset: { k: 'dl' }, text: t('ui.redmagic.download_now') });
+  const prog = h('span', { class: 'gm-xbtn gm-rbtn gm-xbtn--prog', hidden: true }, fill, label);
+  const rs = h('span', { class: 'gm-xbtn gm-rbtn', dataset: { k: 'restart' }, text: t('ui.redmagic.restart_now'), hidden: true });
+  const el = rPage({
+    title: t('ui.redmagic.system_update'), cls: 'gm-rupd', right: RDOTS(),
+    content: [h('div', { class: 'gm-rhero' }, rWord('gm-rword--big')), h('div', { class: 'gm-rverbox' }, ver, sub)],
+  });
+  el.append(dl, prog, rs);
+  el.parts = { fill, label, dl, prog, rs };
+  let state = '';
+  el.setState = (s) => {
+    state = s;
+    const ready = s === 'ready'; const checking = s === 'checking';
+    dl.hidden = ready || checking; prog.hidden = true; rs.hidden = !ready;
+    ver.textContent = checking ? R_OLD : R_NEW;
+    spin.hidden = !checking;
+    subText.textContent = checking ? t('ui.redmagic.checking') : ready ? t('ui.redmagic.update_ready') : t('ui.redmagic.new_version_size', { size: '1.2 GB' });
+  };
+  // Opening the page: it checks first, then offers the update (unless the step names a later state).
+  el.setState(step.state || 'checking');
+  if (!step.state) setTimeout(() => { if (state === 'checking') el.setState('avail'); }, 1300);
+  return el;
+}
+
+/** After the restart, System update again: the new version, and "up to date", as on the supplied screen. */
+function rDone() {
+  return rPage({
+    title: t('ui.redmagic.system_update'), cls: 'gm-rupd', right: RDOTS(),
+    content: [h('div', { class: 'gm-rhero' }, rWord('gm-rword--big')),
+      h('div', { class: 'gm-rverbox' }, h('span', { class: 'gm-rver', dataset: { k: 'uptodate' } }, R_NEW, RCHEV()), h('span', { class: 'gm-rver-sub', text: t('ui.redmagic.up_to_date') }))],
+  });
+}
+
+/* ---------- REDMAGIC Easter egg: a made-up game ----------
+   "Sampai!" ("Arrived!") is invented, as are its icon and art. A one-tap flying game: the player is an alert's
+   signal, sent from a cell mast across a night city, flying between tower blocks and storm clouds; every gap
+   passed is one more phone reached. Tapping its icon on the home screen opens it: a white splash, the title with
+   "Tap to start", "Tap to fly", then the game, with Retry and Exit when the signal is lost. createPhone opens it
+   (openGame); gameScreen builds it and gamePlay plays it, drawn on a canvas. Its sounds are short Web Audio blips
+   made only after the player's own tap, never like the alert tone, and the speaker button mutes them. */
+const GAME = 'Sampai!'; // a made-up product name, shown as is in every language
+let gameBest = 0; // the best score this visit, never stored (localStorage holds only what CLAUDE.md lists)
+let gameMuted = false;
+
+/** The game's mark: a cell mast sending out its signal. c: ink colour, lit: the signal at its top. */
+const gEmblem = (c, lit) => {
+  const st = (d, w = 1.5, col = c) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return st('M12 10 8.4 21M12 10l3.6 11M9.4 18h5.2M10.3 15.2h3.4M8.4 21h7.2')
+    + st('M8.6 4.6a4.8 4.8 0 0 0 0 6.8M15.4 4.6a4.8 4.8 0 0 1 0 6.8', 1.5, lit)
+    + st('M5.8 2.4a8 8 0 0 0 0 11.2M18.2 2.4a8 8 0 0 1 0 11.2', 1.5, lit)
+    + C(12, 8, 1.9, lit);
+};
+
+const G_ICONS = {
+  // A speaker, its sound waves, and the slash shown when muted (CSS shows one or the other).
+  sound: F('M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z')
+    + '<path class="gm-gwave" d="M14.5 9.2a4 4 0 0 1 0 5.6M17 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<path class="gm-gslash" d="M14.5 9.5l5 5M19.5 9.5l-5 5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+};
+
+function gameScreen() {
+  const word = (cls) => h('span', { class: 'gm-gword ' + cls, text: GAME.toUpperCase() });
+  const canvas = h('canvas', { class: 'gm-gcanvas' });
+  const score = h('span', { class: 'gm-gscore', hidden: true, text: '0' });
+  const hint = h('span', { class: 'gm-ghint', hidden: true }, h('i', { class: 'gm-ghint-hand' }), t('ui.redmagic.game_hint'));
+  const title = h('div', { class: 'gm-gtitle' },
+    svg(gEmblem('#fff', '#7fe3ff'), 'gm-gemblem'), word(''),
+    h('span', { class: 'gm-gtag', text: t('ui.redmagic.game_tagline') }),
+    h('span', { class: 'gm-gtap', text: t('ui.redmagic.game_tap') }));
+  const overN = h('b', { text: '0' }); const overBest = h('b', { text: '0' });
+  const newBest = h('span', { class: 'gm-gnew', hidden: true, text: t('ui.redmagic.game_new_best') });
+  // Spans, not buttons: the drawn phone is aria-hidden, so nothing in it takes keyboard focus.
+  const retry = h('span', { class: 'gm-gbtn', text: t('ui.redmagic.game_retry') });
+  const exit = h('span', { class: 'gm-gbtn gm-gbtn--ghost', text: t('ui.redmagic.game_exit') });
+  const over = h('div', { class: 'gm-gover', hidden: true },
+    h('span', { class: 'gm-gover-title', text: t('ui.redmagic.game_over') }),
+    h('span', { class: 'gm-gover-row' }, h('span', { text: t('ui.redmagic.game_reached') }), overN),
+    h('span', { class: 'gm-gover-row' }, h('span', { text: t('ui.redmagic.game_best') }), overBest),
+    newBest,
+    h('span', { class: 'gm-gover-btns' }, retry, exit));
+  const mute = h('span', { class: 'gm-gmute' + (gameMuted ? ' gm-gmute--off' : '') }, svg(G_ICONS.sound));
+  const splash = h('div', { class: 'gm-gsplash' }, svg(gEmblem('#0f1f4a', '#1a9fd0'), 'gm-gemblem'), word('gm-gword--ink'));
+  const el = h('div', { class: 'gm-page gm-game' },
+    canvas, score, hint, title, over, mute,
+    h('span', { class: 'gm-gver', text: 'SP_Android_1.0.2' }),
+    splash);
+  el.dark = true;
+  el.parts = { canvas, score, hint, title, over, overN, overBest, newBest, retry, exit, mute, splash };
+  return el;
+}
+
+/** The game's sounds: short blips built with Web Audio when they play. The context is made on the first tap. */
+function gameAudio() {
+  let ac = null;
+  const ctx = () => {
+    if (gameMuted) return null;
+    if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  };
+  function tone(type, f0, f1, dur, vol, at = 0) {
+    const a = ctx(); if (!a) return;
+    const t0 = a.currentTime + at; const o = a.createOscillator(); const g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  function noise(dur, vol) {
+    const a = ctx(); if (!a) return;
+    const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate); const d = buf.getChannelData(0);
+    for (let n = 0; n < d.length; n++) d[n] = (Math.random() * 2 - 1) * (1 - n / d.length);
+    const s = a.createBufferSource(); const f = a.createBiquadFilter(); const g = a.createGain();
+    s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 1100; g.gain.value = vol;
+    s.connect(f).connect(g).connect(a.destination); s.start();
+  }
+  return {
+    flap: () => tone('sine', 440, 820, 0.08, 0.12),
+    point: () => { tone('triangle', 1047, 1047, 0.07, 0.09); tone('triangle', 1568, 1568, 0.13, 0.09, 0.07); },
+    start: () => { tone('sine', 523, 523, 0.09, 0.09); tone('sine', 784, 784, 0.16, 0.09, 0.09); },
+    hit: () => { noise(0.2, 0.22); tone('sine', 190, 55, 0.28, 0.22); },
+    lost: () => tone('triangle', 700, 130, 0.55, 0.09, 0.25),
+    close: () => { if (ac) ac.close(); ac = null; },
+  };
+}
+
+/** Plays the game drawn by gameScreen on its canvas until stop(). onExit: the player tapped Exit. */
+function gamePlay(g, onExit) {
+  const p = g.parts; const cv = p.canvas; const cx = cv.getContext('2d');
+  const sfx = gameAudio();
+  const W = 280; const GROUND = 62; const BX = 80; const TW = 50; const SPACING = 172;
+  let H = 620; let cw = 0; let chh = 0; let sky = null;
+  let mode = 'title'; let live = false; let raf = 0; let last = 0; let tt = 0;
+  let y = 0; let vy = 0; let score = 0; let towers = []; let pops = []; let trail = [];
+  let bgX = 0; let world = 0; let shake = 0; let flash = 0; let deadFor = 0;
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  // The night city, made once: stars, a far skyline with a needle tower, and a near one with lit windows.
+  const stars = Array.from({ length: 46 }, () => ({ x: rnd() * W, y: rnd() * 330, r: rnd() * 1.1 + .3, ph: rnd() * 6.3 }));
+  const far = []; for (let x = 0; x < W * 2;) { const w = 18 + rnd() * 26; far.push({ x, w, h: 50 + rnd() * 90 }); x += w + 2; }
+  const near = []; for (let x = 0; x < W * 2;) {
+    const w = 22 + rnd() * 30; const bh = 34 + rnd() * 70; const lit = [];
+    for (let wy = 8; wy < bh - 6; wy += 9) for (let wx = 4; wx < w - 4; wx += 7) if (rnd() < .28) lit.push([wx, wy]);
+    near.push({ x, w, h: bh, lit }); x += w + 3;
+  }
+
+  function fit() {
+    const w = cv.clientWidth || W; const hh = cv.clientHeight || 620;
+    if (w === cw && hh === chh) return;
+    cw = w; chh = hh; H = (W * hh) / w;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr);
+    sky = cx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#081230'); sky.addColorStop(.55, '#17306a'); sky.addColorStop(1, '#2f5596');
+  }
+
+  const show = (el, on) => { el.hidden = !on; };
+  function reset() {
+    y = H * .42; vy = 0; score = 0; towers = []; pops = []; trail = []; world = 0; deadFor = 0;
+    p.score.textContent = '0';
+  }
+  function setMode(m) {
+    mode = m;
+    show(p.title, m === 'title'); show(p.hint, m === 'ready'); show(p.score, m === 'ready' || m === 'play' || m === 'dead');
+    show(p.over, m === 'over');
+  }
+  function addTower(x) {
+    const prev = towers.length ? towers[towers.length - 1].gy : H * .45;
+    const gap = Math.max(124, 152 - score * 1.1);
+    const lo = 70 + gap / 2; const hi = H - GROUND - 46 - gap / 2;
+    const gy = Math.min(hi, Math.max(lo, prev + (rnd() * 2 - 1) * 150));
+    const win = []; for (let k = 0; k < 60; k++) win.push(rnd() < .45);
+    towers.push({ x, gy, gap, scored: false, win, blink: rnd() * 6, storm: 2 + rnd() * 5 });
+  }
+  function flapNow() { vy = -385; sfx.flap(); }
+  function die() {
+    if (mode !== 'play') return;
+    mode = 'dead'; shake = .35; flash = .6; sfx.hit(); sfx.lost();
+    if (score > gameBest) { gameBest = score; show(p.newBest, score > 0); } else show(p.newBest, false);
+  }
+  function overNow() {
+    p.overN.textContent = String(score); p.overBest.textContent = String(gameBest);
+    setMode('over');
+  }
+
+  // Input: a tap anywhere flaps; the title, Retry, Exit and the speaker have their own.
+  function tap(e) {
+    e.stopPropagation();
+    if (e.button > 0) return;
+    if (mode === 'title') { if (live) { sfx.start(); reset(); setMode('ready'); } return; }
+    if (mode === 'ready') { setMode('play'); addTower(W + 40); flapNow(); return; }
+    if (mode === 'play') flapNow();
+  }
+  const own = (el, fn) => {
+    el.addEventListener('pointerdown', (e) => e.stopPropagation());
+    el.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+  };
+  own(p.retry, () => { if (mode !== 'over') return; sfx.start(); reset(); setMode('ready'); });
+  own(p.exit, () => { if (mode === 'over') onExit(); });
+  own(p.mute, () => { gameMuted = !gameMuted; p.mute.classList.toggle('gm-gmute--off', gameMuted); });
+  g.addEventListener('pointerdown', tap);
+  g.addEventListener('click', (e) => e.stopPropagation());
+
+  const hitRect = (x0, y0, x1, y1, r) => {
+    const nx = Math.max(x0, Math.min(BX, x1)); const ny = Math.max(y0, Math.min(y, y1));
+    return (BX - nx) ** 2 + (y - ny) ** 2 < r * r;
+  };
+
+  function update(dt) {
+    tt += dt; shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt * 2.2);
+    const speed = Math.min(165, 118 + score * 2.4);
+    const move = mode === 'play' ? speed : mode === 'title' || mode === 'ready' ? 55 : 0;
+    bgX += move * dt;
+    if (mode === 'title' || mode === 'ready') {
+      y = H * .42 + Math.sin(tt * 3) * 6;
+    } else if (mode === 'play' || mode === 'dead') {
+      vy = Math.min(vy + 1250 * dt, 560); y += vy * dt;
+      if (y < 14) { y = 14; vy = 0; }
+      const floor = H - GROUND - 7;
+      if (y >= floor) { y = floor; vy = 0; if (mode === 'play') die(); }
+    }
+    if (mode === 'play') {
+      world += speed * dt;
+      for (const tw of towers) tw.x -= speed * dt;
+      if (towers.length && towers[towers.length - 1].x < W - SPACING) addTower(towers[towers.length - 1].x + SPACING);
+      towers = towers.filter((tw) => tw.x > -70);
+      for (const tw of towers) {
+        if (!tw.scored && tw.x + TW < BX - 6) {
+          tw.scored = true; score++; p.score.textContent = String(score); sfx.point();
+          pops.push({ x: tw.x + TW / 2, y: tw.gy, age: 0 });
+        }
+        const top = tw.gy - tw.gap / 2; const bot = tw.gy + tw.gap / 2;
+        if (hitRect(tw.x - 3, -50, tw.x + TW + 3, top - 4, 7) || hitRect(tw.x, bot, tw.x + TW, H, 7)) die();
+      }
+    }
+    if (mode === 'dead') {
+      deadFor += dt;
+      if (deadFor > 1.1) overNow();
+    }
+    for (const pp of pops) pp.age += dt;
+    pops = pops.filter((pp) => pp.age < .9);
+    if (mode === 'ready' || mode === 'play') trail.push({ x: BX, y });
+    for (const tr of trail) tr.x -= (mode === 'play' ? speed : 55) * dt;
+    if (trail.length > 14) trail.splice(0, trail.length - 14);
+  }
+
+  function drawCity() {
+    const base = H - GROUND;
+    cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
+    for (const s of stars) {
+      cx.globalAlpha = .35 + .35 * Math.sin(tt * 1.6 + s.ph);
+      cx.fillStyle = '#dfe9ff'; cx.beginPath(); cx.arc(((s.x - bgX * .02) % W + W) % W, s.y, s.r, 0, 6.29); cx.fill();
+    }
+    cx.globalAlpha = 1;
+    // The moon, with a soft glow.
+    const mg = cx.createRadialGradient(W - 58, 92, 4, W - 58, 92, 46);
+    mg.addColorStop(0, 'rgba(255,248,220,.35)'); mg.addColorStop(1, 'rgba(255,248,220,0)');
+    cx.fillStyle = mg; cx.fillRect(W - 110, 40, 104, 104);
+    cx.fillStyle = '#f6f1d9'; cx.beginPath(); cx.arc(W - 58, 92, 15, 0, 6.29); cx.fill();
+    // Far skyline and its needle tower.
+    const fo = (bgX * .15) % (W * 2);
+    cx.fillStyle = '#162a5e';
+    for (const rep of [0, W * 2]) {
+      for (const b of far) cx.fillRect(b.x - fo + rep, base - b.h, b.w, b.h);
+      const nx = 170 - fo + rep;
+      cx.fillRect(nx - 2, base - 196, 4, 196); cx.fillRect(nx - .6, base - 226, 1.2, 30);
+      cx.beginPath(); cx.ellipse(nx, base - 172, 10, 7, 0, 0, 6.29); cx.fill();
+    }
+    // Near skyline with lit windows.
+    const no = (bgX * .4) % (W * 2);
+    for (const rep of [0, W * 2]) {
+      for (const b of near) {
+        const x = b.x - no + rep; if (x > W || x + b.w < 0) continue;
+        cx.fillStyle = '#0e1b43'; cx.fillRect(x, base - b.h, b.w, b.h);
+        cx.fillStyle = 'rgba(255,214,130,.55)';
+        for (const [wx, wy] of b.lit) cx.fillRect(x + wx, base - b.h + wy, 2.4, 3);
+      }
+    }
+  }
+
+  // The cell mast the signal starts from: it stays behind as the city scrolls by.
+  function drawMast() {
+    const mx = 34 - world; if (mx < -40) return;
+    const base = H - GROUND; const top = base - 150;
+    cx.strokeStyle = '#8fa6d8'; cx.lineWidth = 2; cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(mx, top); cx.lineTo(mx - 14, base); cx.moveTo(mx, top); cx.lineTo(mx + 14, base);
+    for (let k = 1; k < 6; k++) { const f = k / 6; const yy = top + f * 150; const hw = f * 14; cx.moveTo(mx - hw, yy); cx.lineTo(mx + hw, yy); }
+    cx.stroke();
+    cx.fillStyle = '#ff4d4d'; cx.globalAlpha = .55 + .45 * Math.sin(tt * 4);
+    cx.beginPath(); cx.arc(mx, top - 3, 3, 0, 6.29); cx.fill(); cx.globalAlpha = 1;
+    if (mode === 'title' || mode === 'ready') {
+      for (let k = 0; k < 3; k++) {
+        const ph = (tt * .9 + k / 3) % 1;
+        cx.strokeStyle = `rgba(127,227,255,${(1 - ph) * .7})`; cx.lineWidth = 1.6;
+        cx.beginPath(); cx.arc(mx, top - 3, 8 + ph * 34, -.7, .7); cx.stroke();
+      }
+    }
+  }
+
+  function drawTower(tw) {
+    const base = H - GROUND; const top = tw.gy + tw.gap / 2; const x = tw.x;
+    // The tower block: a wider roof slab, a lit window grid, and an antenna with a blinking light.
+    cx.fillStyle = '#1c2d62'; cx.fillRect(x, top + 7, TW, base - top - 7);
+    cx.fillStyle = '#26397c'; cx.fillRect(x, top + 7, 6, base - top - 7);
+    cx.fillStyle = '#2e4590'; cx.fillRect(x - 3, top, TW + 6, 8);
+    let n = 0;
+    for (let wy = top + 16; wy < base - 8; wy += 13) {
+      for (let c = 0; c < 4; c++) {
+        cx.fillStyle = tw.win[n++ % tw.win.length] ? '#ffd98a' : '#2b3f7e';
+        cx.fillRect(x + 10 + c * 9.5, wy, 5.5, 7);
+      }
+    }
+    cx.strokeStyle = '#8fa6d8'; cx.lineWidth = 1.5;
+    cx.beginPath(); cx.moveTo(x + TW - 12, top); cx.lineTo(x + TW - 12, top - 13); cx.stroke();
+    cx.fillStyle = '#ff4d4d'; cx.globalAlpha = .5 + .5 * Math.sin(tt * 3.5 + tw.blink);
+    cx.beginPath(); cx.arc(x + TW - 12, top - 14, 2.2, 0, 6.29); cx.fill(); cx.globalAlpha = 1;
+    // The storm cloud over the gap: a column with a lumpy underside, which now and then flickers with lightning.
+    const bot = tw.gy - tw.gap / 2 - 4; const l = x - 6; const r = x + TW + 6;
+    const lit = ((tt + tw.blink) % tw.storm) < .12;
+    const lumps = (col, dy) => {
+      cx.fillStyle = col; cx.fillRect(l, -10, r - l, bot - 12 + dy + 10);
+      for (let k = 0; k < 4; k++) { cx.beginPath(); cx.arc(l + 8 + k * ((r - l - 16) / 3), bot - 11 + dy, 11, 0, 6.29); cx.fill(); }
+    };
+    lumps(lit ? '#9fb0e0' : '#4a5a86', 2);
+    lumps(lit ? '#6d7fb5' : '#2d3a5e', 0);
+  }
+
+  function drawRoad() {
+    const base = H - GROUND;
+    cx.fillStyle = '#0a1230'; cx.fillRect(0, base, W, GROUND);
+    cx.fillStyle = '#34508f'; cx.fillRect(0, base, W, 3);
+    cx.fillStyle = '#3b5288';
+    const off = (mode === 'play' ? world : bgX) % 32;
+    for (let x = -off; x < W; x += 32) cx.fillRect(x, base + 28, 18, 3);
+  }
+
+  function drawSignal() {
+    trail.forEach((tr, k) => {
+      const a = (k + 1) / trail.length;
+      cx.fillStyle = `rgba(127,227,255,${a * .45})`; cx.beginPath(); cx.arc(tr.x, tr.y, 1.5 + a * 3.5, 0, 6.29); cx.fill();
+    });
+    cx.save(); cx.translate(BX, y);
+    if (mode === 'play' || mode === 'dead') cx.rotate(Math.max(-.45, Math.min(.9, vy / 700)));
+    const gl = cx.createRadialGradient(0, 0, 2, 0, 0, 26);
+    gl.addColorStop(0, mode === 'dead' ? 'rgba(255,120,120,.5)' : 'rgba(127,227,255,.55)'); gl.addColorStop(1, 'rgba(127,227,255,0)');
+    cx.fillStyle = gl; cx.fillRect(-26, -26, 52, 52);
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(0, 0, 6.5, 0, 6.29); cx.fill();
+    cx.strokeStyle = mode === 'dead' ? '#ff8a8a' : '#7fe3ff'; cx.lineWidth = 2; cx.stroke();
+    if (mode !== 'dead' && mode !== 'over') {
+      const pulse = (tt * 2.2) % 1;
+      for (let k = 0; k < 2; k++) {
+        cx.strokeStyle = `rgba(191,243,255,${(.9 - k * .3) * (1 - pulse * .5)})`; cx.lineWidth = 2;
+        cx.beginPath(); cx.arc(0, 0, 11 + k * 5 + pulse * 2, -.75, .75); cx.stroke();
+      }
+    }
+    cx.restore();
+  }
+
+  // "+1" and a small phone lighting up, rising from each gap passed.
+  function drawPops() {
+    for (const pp of pops) {
+      const a = 1 - pp.age / .9; const yy = pp.y - pp.age * 40;
+      cx.globalAlpha = a;
+      cx.fillStyle = '#7fe3ff'; cx.strokeStyle = '#fff'; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.rect(pp.x - 14, yy - 9, 10, 17); cx.fill(); cx.stroke();
+      cx.fillStyle = '#fff'; cx.font = '700 13px system-ui, sans-serif'; cx.textBaseline = 'middle';
+      cx.fillText('+1', pp.x + 1, yy);
+    }
+    cx.globalAlpha = 1;
+  }
+
+  function draw() {
+    fit();
+    const k = cv.width / W;
+    cx.setTransform(k, 0, 0, k, 0, 0);
+    if (shake > 0) cx.translate((Math.random() - .5) * 8 * shake / .35, (Math.random() - .5) * 8 * shake / .35);
+    drawCity(); drawMast();
+    for (const tw of towers) drawTower(tw);
+    drawRoad(); drawPops(); drawSignal();
+    if (flash > 0) { cx.fillStyle = `rgba(255,255,255,${flash * .6})`; cx.fillRect(-10, -10, W + 20, H + 20); }
+  }
+
+  function frame(now) {
+    const dt = last ? Math.min(.034, (now - last) / 1000) : 0;
+    last = now;
+    update(dt); draw();
+    raf = requestAnimationFrame(frame);
+  }
+  fit(); reset(); setMode('title');
+  raf = requestAnimationFrame(frame);
+  return {
+    /** After the splash: the title takes taps. */
+    ready() { live = true; },
+    stop() { cancelAnimationFrame(raf); sfx.close(); },
+  };
+}
+
+/** The restart: "REDMAGIC" fades in on black (set as text, not the logo artwork). Not from a screenshot. */
+function rRestart() {
+  return h('div', { class: 'gm-page gm-boot gm-rboot' }, h('span', { class: 'gm-rboot-word', text: 'REDMAGIC' }));
+}
+
+function rSos() {
+  return rPage({
+    title: t('ui.redmagic.safety_and_emergency'),
+    content: [
+      h('span', { class: 'gm-rchip' }, h('i', null, svg(F('M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z', '#e8453c'))), t('ui.redmagic.open_personal_safety')),
+      rGroup([
+        rRow({ ico: 'medical', label: t('ui.redmagic.medical_information'), sub: t('ui.redmagic.name_blood_type_and_more') }),
+        rRow({ ico: 'contacts', label: t('ui.redmagic.emergency_contacts'), sub: t('ui.redmagic.add_contacts') }),
+        rRow({ ico: 'sostext', label: t('ui.redmagic.emergency_sos'), sub: t('ui.redmagic.on') }),
+        rRow({ label: t('ui.redmagic.emergency_location_service'), sub: t('ui.redmagic.on') }),
+        // Sorted by name, as in rSettings: Crisis Alerts first in English; Amaran gempa bumi and 地震警报 first in Malay and Chinese.
+        ...(() => {
+          const quake = rRow({ label: t('ui.redmagic.earthquake_alerts'), sub: t('ui.redmagic.on') });
+          const crisis = rRow({ label: t('ui.redmagic.crisis_alerts') });
+          return phoneLocale('redmagic') === 'en' ? [crisis, quake] : [quake, crisis];
+        })(),
+        rRow({ label: t('ui.redmagic.unknown_tracker_alerts') }),
+        rRow({ label: t('ui.redmagic.silence_notifications_while_driving'), sub: t('ui.redmagic.off') }),
+      ], null, 'gm-rgroup--sos'),
+      rGroup([rRow({ k: 'wea', label: t('ui.redmagic.wireless_emergency_alerts') })]),
+    ],
+  });
+}
+
+/** Wireless emergency alerts: Google's module, as on Xiaomi (weaContent), in the colours of the supplied screens. */
+function rWea() {
+  return aPage({ title: t('ui.redmagic.wireless_emergency_alerts'), cls: 'gm-awea gm-rwea', content: weaContent('redmagic') });
+}
+
+const REDMAGIC = {
+  skin: 'redmagic',
+  pages: { home: rHome, settings: rSettings, system: rSystem, about: rAbout, updater: rUpdate, restart: rRestart, done: rDone, sos: rSos, wea: rWea },
+  get demos() { return {
+    check: {
+      title: t('demo.redmagic.check_your_android_version'),
+      steps: [
+        { page: 'home', tap: 'settings', say: t('demo.redmagic.open_settings') },
+        { page: 'settings', scroll: 'about', tap: 'about', say: t('demo.redmagic.scroll_to_the_bottom_and_tap_about') },
+        { page: 'about', mark: 'androidv', say: t('demo.redmagic.android_version_shows_your_version') },
+      ],
+      end: {
+        q: t('demo.redmagic.what_does_android_version_show'),
+        options: [
+          { label: t('demo.redmagic.12_or_higher'), go: 'alerts' },
+          { label: t('demo.redmagic.11_or_lower'), go: 'update', at: 1 },
+        ],
+      },
+    },
+    update: {
+      title: t('demo.redmagic.update_your_phone'),
+      steps: [
+        { page: 'home', tap: 'settings', say: t('demo.redmagic.open_settings') },
+        { page: 'settings', scroll: 'system', tap: 'system', say: t('demo.redmagic.scroll_down_and_tap_system') },
+        { page: 'system', tap: 'swupd', say: t('demo.redmagic.tap_system_update') },
+        { page: 'updater', tap: 'dl', say: t('demo.redmagic.if_an_update_is_offered') },
+        { page: 'updater', action: 'download', ms: 7600, say: t('demo.redmagic.wait_while_the_update_downloads') },
+        { page: 'updater', state: 'ready', tap: 'restart', say: t('demo.redmagic.tap_restart_now') },
+        { page: 'restart', action: 'restart', ms: 3800, say: t('demo.redmagic.your_phone_restarts') },
+        { page: 'done', mark: 'uptodate', say: t('demo.redmagic.open_system_update_again') },
+      ],
+      end: {
+        q: t('demo.redmagic.your_phone_is_up_to_date'),
+        note: t('demo.redmagic.no_update_offered_and_still_below'),
+        options: [{ label: t('demo.redmagic.next_check_wireless_emergency_alerts'), go: 'alerts' }],
+      },
+    },
+    alerts: {
+      title: t('demo.redmagic.check_wireless_emergency_alerts'),
+      steps: [
+        { page: 'home', tap: 'settings', say: t('demo.redmagic.open_settings') },
+        { page: 'settings', scroll: 'sos', tap: 'sos', say: t('demo.redmagic.scroll_down_and_tap_safety') },
+        { page: 'sos', scroll: 'wea', tap: 'wea', say: t('demo.redmagic.tap_wireless_emergency_alerts') },
+        { page: 'wea', mark: 'allow', say: t('demo.redmagic.make_sure_allow_alerts_is_on') },
+        { page: 'wea', scroll: 'types', action: 'switches', check: ['severe', 'amber', 'shooter', 'exercise', 'allclear'], optional: 'test', say: t('demo.redmagic.check_that_every_alert_type_is') },
+      ],
+      end: {
+        q: t('demo.redmagic.youre_set'),
+        note: t('demo.redmagic.keep_these_alerts_on'),
+        link: { href: '#/history', text: t('demo.redmagic.view_past_alerts') },
+        options: [],
+        help: {
+          q: t('demo.redmagic.dont_see_wireless_emergency_alerts'),
+          items: [
+            t('demo.redmagic.search_settings_for_emergency_alerts'),
+            [t('demo.redmagic.check_that_your_phone_is_on'), { label: t('demo.redmagic.check_android_version'), go: 'check' }],
+          ],
+        },
+      },
+    },
+  }; },
+};
+
 /* ------------------------------------------------------------------ Samsung Galaxy: One UI 9 */
 // Drawn from screenshots of a Galaxy phone on One UI 9.0 (Android 17, Malaysia, December 2026), supplied for this site.
 // That phone is a Galaxy Z Flip, whose screen is taller than most: sizes are the 818 px-wide screenshots × 0.35 (the
@@ -1078,7 +2093,8 @@ const sIcon = (k, bg) => h('span', { class: 'gm-ico gm-sico', style: `background
 const SDOTS = () => svg(C(12, 5.5, 1.8, 'currentColor') + C(12, 12, 1.8, 'currentColor') + C(12, 18.5, 1.8, 'currentColor'), 'gm-sdots');
 const sChevron = () => svg(S('M14.5 4.5L7.5 12l7 7.5', 1.5).replaceAll('#fff', 'currentColor'), 'gm-sback');
 /** The home screen's date, as One UI writes it: "Thu, December 3". */
-const sDate = (d) => t('ui.date.samsung', { weekday: dname(d, { weekday: 'short' }, 'samsung'), month: dname(d, { month: 'long' }, 'samsung'), day: d.getDate() });
+// The month is written out ("December", "Disember"), except in Chinese, whose long form is "十二月" where the phone writes "12月".
+const sDate = (d) => t('ui.date.samsung', { weekday: dname(d, { weekday: 'short' }, 'samsung'), month: dname(d, { month: phoneLocale('samsung') === 'zh' ? 'short' : 'long' }, 'samsung'), day: d.getDate() });
 
 function sRow({ k, ico, bg, label, sub }) {
   return h('div', { class: 'gm-row gm-srow' + (ico ? '' : ' gm-row--plain'), dataset: k ? { k } : undefined },
@@ -1313,7 +2329,7 @@ function sSafety() {
 function sWea() {
   const scroller = h('div', { class: 'gm-scroll' }, h('div', { class: 'gm-sbar-space' }), weaContent('samsung'), h('div', { class: 'gm-bottom-space' }));
   const el = h('div', { class: 'gm-page gm-apage gm-awea gm-swea' }, scroller,
-    h('div', { class: 'gm-sweabar' }, aBack(), h('span', { class: 'gm-bar-title', text: t('ui.samsung.wireless_emergency_alerts') })));
+    h('div', { class: 'gm-sweabar' }, aBack(), h('span', { class: 'gm-bar-title', text: t('ui.samsung.wea_page_title') })));
   el.scroller = scroller;
   return el;
 }
@@ -1724,7 +2740,7 @@ const AOSP = {
 };
 
 IPHONE.pages = PAGES;
-const TREES = { iphone: IPHONE, samsung: SAMSUNG, xiaomi: XIAOMI, other: AOSP };
+const TREES = { iphone: IPHONE, samsung: SAMSUNG, xiaomi: XIAOMI, redmagic: REDMAGIC, other: AOSP };
 
 /* ------------------------------------------------------------------ player */
 
@@ -1759,18 +2775,68 @@ export function createPhone(brand, demoKey, opts = {}) {
   const aosp = tree.skin === 'aosp';
   const xiaomi = tree.skin === 'xiaomi';
   const samsung = tree.skin === 'samsung';
-  const v = { se: ios && opts.frame === 'se', pct: xiaomi, wifiFirst: samsung };
+  const redmagic = tree.skin === 'redmagic';
+  const v = { se: ios && opts.frame === 'se', pct: xiaomi || redmagic, wifiFirst: samsung || redmagic };
   const stage = h('div', { class: 'gm-stage' });
-  const screen = h('div', { class: 'gm-screen' }, stage, statusBar(v), h('div', { class: 'gm-island' }), h('div', { class: 'gm-homebar' }));
+  const screen = h('div', { class: 'gm-screen' }, stage, statusBar(v), h('div', { class: 'gm-island' }), h('div', { class: 'gm-homebar' }), h('div', { class: 'gm-homehit' }));
   const el = h('div', { class: `gm-phone gm--${tree.skin}`, 'aria-hidden': 'true', dataset: opts.frame ? { frame: opts.frame } : undefined }, screen);
   // Every phone keeps the visitor's time, date and battery current while they are on the page.
   const stopLive = startLive(el);
 
   let demo = null; let i = 0; let current = null;
 
+  // The home-screen Easter eggs, the REDMAGIC game (gameScreen, gamePlay) and the iPhone's MePipe (mePipe): one runs
+  // until its Exit (the game's button, MePipe's home bar), or until anything that moves the demo (go, start, destroy)
+  // closes it. Opening one pauses the Guide (opts.onGame(true)); its Exit lets it go on.
+  let game = null; let gameTimers = [];
+  const gLater = (fn, ms) => gameTimers.push(setTimeout(fn, ms));
+  function closeGame() {
+    gameTimers.forEach(clearTimeout); gameTimers = [];
+    if (!game) return;
+    game.play.stop(); game.remove(); game = null;
+    screen.classList.remove('gm-screen--game', 'gm-screen--app');
+  }
+  /** Zoom an Easter egg open from its home-screen icon. */
+  function zoomFrom(g, icon) {
+    const a = icon.getBoundingClientRect(); const b = screen.getBoundingClientRect();
+    if (!reduced && b.width) {
+      g.style.transformOrigin = `${((a.left + a.width / 2 - b.left) / b.width) * 100}% ${((a.top + a.height / 2 - b.top) / b.height) * 100}%`;
+      g.classList.add('gm-zoom-in');
+    }
+  }
+  const exitApp = () => { go(i, false); if (opts.onGame) opts.onGame(false); };
+  function openMePipe(icon) {
+    if (game || !current) return;
+    if (opts.onGame) opts.onGame(true);
+    game = mePipe();
+    zoomFrom(game, icon);
+    stage.append(game);
+    screen.classList.add('gm-screen--app');
+  }
+  // MePipe's way out, as on an iPhone: the home bar. The app shrinks away, then the step's Home screen is back.
+  screen.querySelector('.gm-homehit').onclick = () => {
+    if (!game || game.classList.contains('gm-mp-out')) return;
+    game.play.stop();
+    if (reduced) { exitApp(); return; }
+    game.classList.remove('gm-zoom-in'); game.classList.add('gm-mp-out');
+    gLater(exitApp, 280);
+  };
+  function openGame(icon) {
+    if (game || !current) return;
+    if (opts.onGame) opts.onGame(true);
+    const g = gameScreen();
+    game = g;
+    zoomFrom(g, icon);
+    stage.append(g);
+    screen.classList.add('gm-screen--game');
+    // Exit goes back to the step's Home screen, and the Guide resumes if it was playing.
+    g.play = gamePlay(g, exitApp);
+    gLater(() => { g.parts.splash.classList.add('gm-gout'); g.play.ready(); }, 1300);
+  }
+
   /** Start a demo of this brand at step `at`, without animating in. */
   function start(key, at = 0) {
-    stop();
+    stop(); closeGame();
     demo = tree.demos[key];
     stage.replaceChildren(); current = null;
     go(at, false);
@@ -1778,7 +2844,7 @@ export function createPhone(brand, demoKey, opts = {}) {
 
   /** Show step n. Without animation (Back, jumps) it lands on the step's end state. */
   function go(n, animate = true) {
-    stop();
+    stop(); closeGame();
     i = n;
     showPage(demo.steps[i], animate);
   }
@@ -1820,6 +2886,12 @@ export function createPhone(brand, demoKey, opts = {}) {
       screen.classList.toggle('gm-screen--boot', step.page === 'restart'); // no status bar while restarting
     }
     const pg = current;
+    // The home screen's game icon opens the game whenever it is tapped (REDMAGIC).
+    const gi = pg.querySelector('[data-game]');
+    if (gi) gi.closest('.gm-tile').onclick = () => openGame(gi);
+    // And the iPhone's MePipe.
+    const mp = pg.querySelector('[data-app="mepipe"]');
+    if (mp) mp.onclick = () => openMePipe(mp.querySelector('.gm-app'));
     // A step can name a state of the page it stays on (the Android update screens: 'ready' after the install).
     if (samePage && step.state && pg.setState) pg.setState(step.state);
     const delay = samePage || !animate ? 150 : 480;
@@ -1828,7 +2900,7 @@ export function createPhone(brand, demoKey, opts = {}) {
     const after = delay + (step.scroll && animate ? 1100 : 0);
     later(() => highlight(pg, step), after);
     if (step.action === 'switches') later(() => (step.flip ? flipSwitches(pg, step.flip) : checkSwitches(pg, step.check || [])), after);
-    if (step.action === 'download') later(() => (ios ? iosDownload(pg) : aosp ? aospDownload(pg) : samsung ? samsungDownload(pg) : xiaomiDownload(pg)), after);
+    if (step.action === 'download') later(() => (ios ? iosDownload(pg) : aosp ? aospDownload(pg) : samsung ? samsungDownload(pg) : redmagic ? redmagicDownload(pg) : xiaomiDownload(pg)), after);
     if (step.action === 'restart') (ios ? iosRestart : androidRestart)(pg, after);
     if (!samePage && !step.scroll && pg.scroller && step.page === 'notif') pg.scroller.scrollTop = 0;
   }
@@ -1945,6 +3017,23 @@ export function createPhone(brand, demoKey, opts = {}) {
     later(() => pg.setState('ready'), 7100);
   }
 
+  /** REDMAGIC (not from a screenshot): the button fills: Downloading, Installing, then Restart now. */
+  function redmagicDownload(pg) {
+    const p = pg.parts;
+    if (!p) return;
+    pg.setState('avail'); // skips the check, should the visitor tap through it
+    p.dl.hidden = true; p.rs.hidden = true; p.prog.hidden = false;
+    const fillTo = (pct, ms) => { p.fill.style.transition = reduced || !ms ? 'none' : `width ${ms}ms linear`; p.fill.style.width = `${pct}%`; };
+    fillTo(0, 0);
+    p.label.textContent = t('ui.redmagic.downloading_pct', { pct: 0 });
+    later(() => fillTo(100, 4000), 60);
+    for (let n = 1; n <= 20; n++) later(() => { p.label.textContent = t('ui.redmagic.downloading_pct', { pct: n * 5 }); }, 60 + n * 200);
+    later(() => { fillTo(0, 0); p.label.textContent = t('ui.redmagic.installing_pct', { pct: 0 }); }, 4400);
+    later(() => fillTo(100, 2400), 4460);
+    for (let n = 1; n <= 10; n++) later(() => { p.label.textContent = t('ui.redmagic.installing_pct', { pct: n * 10 }); }, 4460 + n * 240);
+    later(() => pg.setState('ready'), 7100);
+  }
+
   /** Samsung: the bar fills while the time left counts down, then Update ready to install. */
   function samsungDownload(pg) {
     const p = pg.parts;
@@ -1964,13 +3053,13 @@ export function createPhone(brand, demoKey, opts = {}) {
 
   /** Android restart: the boot word fades in on black. */
   function androidRestart(pg, after) {
-    const word = pg.querySelector('.gm-aboot-word, .gm-xboot-word, .gm-sboot-word');
+    const word = pg.querySelector('.gm-aboot-word, .gm-xboot-word, .gm-sboot-word, .gm-rboot-word');
     if (!word) return;
     word.classList.remove('on');
     later(() => word.classList.add('on'), after + 400);
   }
 
   start(demoKey, 0);
-  const destroy = () => { stop(); stopLive(); };
+  const destroy = () => { stop(); closeGame(); stopLive(); };
   return { el, screen, start, go, advance, stop, destroy, get i() { return i; }, get demo() { return demo; } };
 }

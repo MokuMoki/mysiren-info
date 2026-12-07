@@ -1,5 +1,5 @@
-// Bahasa Melayu, faq namespace: the FAQ page (js/pages/faq.js). Draft translation, to be reviewed by a native
-// speaker. Research notes and sources: docs/MYSIREN-FAQ.md. Placeholders as in locales/en/faq.js: {src},
+// Bahasa Melayu, faq namespace: the FAQ page (js/pages/faq.js). Approved by Nicholas (December 2026).
+// Research notes and sources: docs/MYSIREN-FAQ.md. Placeholders as in locales/en/faq.js: {src},
 // {src1}, {src2} are the source credits, which stay in the source's own wording; <guide>, <history>, <submit>,
 // <json>, <issue> are links, whose words are translated. Quotes from English sources are translated and marked
 // "(terjemahan)". iPhone menu names follow the Malay iPhone (locales/ms/mockup.js); Android menu names stay

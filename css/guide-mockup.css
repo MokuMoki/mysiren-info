@@ -355,7 +355,7 @@
    iphone   iPhone with Dynamic Island (the default .gm-phone look)
    se       iPhone SE: thick top and bottom bezels, earpiece, Home button, square screen
    android  generic Android: centred punch-hole camera, gesture bar
-   <brand>  samsung, xiaomi (Other Android uses android)
+   <brand>  samsung, xiaomi, redmagic (Other Android uses android)
    Every value is a plain property, so the browser morphs one frame into the next. */
 .gm-phone { transition: border-radius .55s cubic-bezier(.3,.7,.2,1), background-color .55s, box-shadow .55s; }
 .gm-screen { transition: top .55s cubic-bezier(.3,.7,.2,1), right .55s cubic-bezier(.3,.7,.2,1), bottom .55s cubic-bezier(.3,.7,.2,1), left .55s cubic-bezier(.3,.7,.2,1), border-radius .55s cubic-bezier(.3,.7,.2,1); }
@@ -383,11 +383,11 @@
 .gm-phone[data-frame="se"] .gm-home { padding-top: 32px; }
 
 /* Android: a punch-hole camera instead of the island, a thinner gesture bar. */
-.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"]) { --hole: 11px; }
-.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"]) .gm-island {
+.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"], [data-frame="redmagic"]) { --hole: 11px; }
+.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"], [data-frame="redmagic"]) .gm-island {
   width: var(--hole); height: var(--hole); margin-left: calc(var(--hole) / -2); top: 12px; border-radius: 50%;
 }
-.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"]) .gm-homebar {
+.gm-phone:is([data-frame="android"], [data-frame="samsung"], [data-frame="xiaomi"], [data-frame="redmagic"]) .gm-homebar {
   width: 72px; height: 3px; margin-left: -36px; bottom: 5px;
 }
 
@@ -403,6 +403,11 @@
 .gm-phone[data-frame="xiaomi"] { border-radius: 40px; background: #1c1c1e; }
 .gm-phone[data-frame="xiaomi"] .gm-screen { top: 10px; right: 10px; bottom: 10px; left: 10px; border-radius: 31px; }
 .gm-phone[data-frame="xiaomi"] .gm-island { top: 13px; }
+
+/* REDMAGIC: flat, squarer corners and an under-display camera, so no hole in the screen. */
+.gm-phone[data-frame="redmagic"] { border-radius: 30px; background: #18181b; box-shadow: inset 0 0 0 1.5px #5b5b63, inset 0 0 0 3.5px #18181b; }
+.gm-phone[data-frame="redmagic"] .gm-screen { top: 10px; right: 10px; bottom: 10px; left: 10px; border-radius: 21px; }
+.gm-phone[data-frame="redmagic"] .gm-island { opacity: 0; transform: scale(.4); }
 
 @media (prefers-reduced-motion: reduce) {
   .gm-phone, .gm-screen, .gm-island, .gm-homebar, .gm-phone::before, .gm-phone::after { transition: none; }
@@ -660,7 +665,7 @@
 /* ---------- Samsung Galaxy: One UI 9, light and dark (follows the site's theme) ----------
    Sizes are the supplied 818 px-wide screenshots × 0.35 (the 286 px Samsung screen). The screenshots came from a
    Galaxy Z Flip, which is taller than most phones: layouts keep their top and bottom anchors, not its height.
-   No dark screenshots were supplied: the dark colours follow One UI's dark mode in general (unconfirmed).
+   Light is from the English screenshots, dark from the Malay and Chinese ones (see the dark block below for what is not).
    --s-* are One UI colours; --a-* are the Wireless emergency alerts screen, Google's module in Samsung's colours. */
 .gm--samsung {
   --s-bg: #f0f1f5; --s-card: #fcfcfd; --s-on: #111; --s-sub: #6b6b6b; --s-line: #e3e4e8; --s-navy: #1d4593;
@@ -671,14 +676,19 @@
   --a-allow: #2158c9; --a-swon: #3d7ff5; --a-swoff: #e6e6e8; --a-out: #707072; --a-press: #e2e3e8; --a-back: #e3e4e8;
   border-radius: 20px;
 }
+/* Dark: sampled from the Malay screenshots (December 2026): Settings, Safety and emergency, Software update with its
+   menu and sheet, and the alerts page, which is grey with lighter cards and pale-blue switches with a navy thumb.
+   Not from a screenshot in dark: the download and install screens, the home screen and the press colours. */
 :root[data-theme="dark"] .gm--samsung {
-  --s-bg: #000; --s-card: #171717; --s-on: #f2f2f2; --s-sub: #9b9b9b; --s-line: #2b2b2b; --s-navy: #a9c2ff;
-  --s-press: #2a2a2a; --s-btn: #3466c2; --s-btn-on: #fff; --s-btn2: #2c2c2e; --s-page: #000; --s-link: #8fb2ff;
-  --s-track: #23314c; --s-fill: #5d8ae0; --s-menu: #252525; --s-sheet: #232325; --s-scrim: rgba(0,0,0,.55); --s-note: #8f97a8;
+  --s-bg: #000; --s-card: #1b1b1b; --s-on: #f2f2f2; --s-sub: #9b9b9b; --s-line: #292929; --s-navy: #a9c2ff;
+  --s-press: #2a2a2a; --s-btn: #86acea; --s-btn-on: #fff; --s-btn2: #2c2c2e; --s-page: #1b1b1b; --s-link: #8fb2ff;
+  --s-track: #23314c; --s-fill: #5d8ae0; --s-menu: #282828; --s-sheet: #393939; --s-scrim: rgba(0,0,0,.66); --s-note: #8f97a8;
   --s-glow1: #2c3f80; --s-glow2: #5a3a30; --s-hero: #000;
-  --a-bg: #000; --a-card: #171717; --a-on: #eee; --a-onv: #a5a8b0; --a-pri: #78a6ff; --a-pc: #1e3766;
-  --a-allow: #c3d6ff; --a-swon: #3d7ff5; --a-swoff: #3a3a3c; --a-out: #9a9a9e; --a-press: #2a2a2a; --a-back: #2a2a2c;
+  --a-bg: #2a2a2c; --a-card: #46454a; --a-on: #eee; --a-onv: #c4c4c8; --a-pri: #a8bef8; --a-pc: #244ea4;
+  --a-allow: #d9e8ff; --a-swon: #93b7ff; --a-swoff: #403f44; --a-out: #a3a2a7; --a-press: #55545a; --a-back: #403f44;
 }
+:root[data-theme="dark"] .gm--samsung .gm-swea .gm-msw.gm-on::after { background: #1b3a7a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-7.6' fill='none' stroke='%2393b7ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+:root[data-theme="dark"] .gm--samsung .gm-swea .gm-msw:not(.gm-on)::after { background: var(--a-out) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 8l8 8M16 8l-8 8' fill='none' stroke='%233d3c41' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 11px no-repeat; }
 .gm--samsung .gm-screen { background: var(--s-bg); color: var(--s-on); font-family: "SamsungOne", "One UI Sans", Roboto, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
 .gm--samsung .gm-status { padding: 2px 17px 0 19px; font-weight: 500; color: var(--s-on); }
 .gm--samsung .gm-screen--dark .gm-status { color: #fff; }
@@ -740,7 +750,7 @@
 .gm-sword { font-size: 29px; font-weight: 700; letter-spacing: -.015em; color: var(--s-navy); line-height: 1.1; }
 .gm-ssub { font-size: 11.5px; color: var(--s-sub); }
 .gm-ssub[hidden] { display: none; }
-.gm-sbtn { position: absolute; left: 50%; width: 171px; margin-left: -85.5px; bottom: 44px; height: 38px; z-index: 5; border-radius: 19px; background: var(--s-btn); color: var(--s-btn-on); font-size: 12.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.gm-sbtn { position: absolute; left: 50%; width: 171px; margin-left: -85.5px; bottom: 44px; height: 38px; z-index: 5; border-radius: 19px; background: var(--s-btn); color: var(--s-btn-on); font-size: 12.5px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 10px; text-align: center; line-height: 1.15; }
 .gm-sbtn[hidden] { display: none; }
 .gm-sbtn.gm-pressed { filter: brightness(.88); }
 .gm-sbtn--grey { background: var(--s-btn2); color: var(--s-on); }
@@ -856,4 +866,335 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gm-sboot-word, .gm-shero { transition: none; }
+}
+
+/* ---------- REDMAGIC: REDMAGIC OS 11, light and dark (follows the site's theme) ----------
+   Sizes are the supplied 905 px-wide screenshots × 0.309. --r-* are REDMAGIC OS colours, sampled from the supplied
+   screens: dark from every page, light from Settings (the other pages share it). NOT from a screenshot in light: the
+   hero, chip, track and press colours and the sub-label grey. --r-*d: the glyphs' second tone (pale in light).
+   --a-* are the Material colours of the Wireless emergency alerts screen (Google's module), sampled from the supplied
+   screens in both themes; light --a-bar (the bar once scrolled) is not from a screenshot. */
+.gm--redmagic {
+  --r-bg: #f5f5f5; --r-card: #fff; --r-on: #0e0e0e; --r-sub: #8a8a8e; --r-val: #5f5f5f; --r-chev: #b6b6b6; --r-glyph: #6f6f74;
+  --r-search: #ebebeb; --r-search-on: #a0a0a0; --r-press: #ececf0; --r-hero: #ebebf0; --r-blue: #2f6fe0; --r-track: #d2d2d8;
+  --r-chip: #d4efe8; --r-chip-on: #00513f;
+  --r-bd: #d0e8ff; --r-gd: #c9ecd6; --r-cd: #c8edf3; --r-pd: #d1d3fa; --r-yd: #f9f1ca; --r-rd: #f6d8d6; --r-vd: #e2d3f6;
+  --a-bg: #edeef3; --a-card: #fff; --a-on: #0e0f14; --a-onv: #44474e; --a-pri: #435f91; --a-onpri: #fff;
+  --a-pc: #d7e2fe; --a-onpc: #213766; --a-out: #747780; --a-trk: #e2e3e8; --a-press: #e1e2e9; --a-bar: #dde2ee;
+  border-radius: 30px;
+}
+:root[data-theme="dark"] .gm--redmagic {
+  --r-bg: #000; --r-card: #1b1b1b; --r-on: #f2f2f2; --r-sub: #8a8a8a; --r-val: #a3a3a3; --r-chev: #5c5c5c; --r-glyph: #9a9a9a;
+  --r-search: #1e1e1e; --r-search-on: #6b6b6b; --r-press: #2a2a2a; --r-hero: #121214; --r-blue: #4a8ef0; --r-track: #3a3a3c;
+  --r-chip: #005a4e; --r-chip-on: #e6f4f0;
+  --r-bd: #2c5288; --r-gd: #1c5c39; --r-cd: #1d5a60; --r-pd: #3f3a96; --r-yd: #8a6420; --r-rd: #b2444a; --r-vd: #4f3487;
+  --a-bg: #1f2025; --a-card: #2a2b30; --a-on: #e4e4ea; --a-onv: #c4c6d0; --a-pri: #acc6ff; --a-onpri: #0f2f60;
+  --a-pc: #263b6a; --a-onpc: #c1d7fe; --a-out: #8e919a; --a-trk: #34353a; --a-press: #2c2e34; --a-bar: #444750;
+}
+.gm--redmagic .gm-screen { background: var(--r-bg); color: var(--r-on); font-family: Roboto, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
+.gm--redmagic .gm-status { padding: 2px 15px 0 14px; font-weight: 500; color: var(--r-on); }
+.gm--redmagic .gm-screen--dark .gm-status { color: #fff; }
+.gm--redmagic .gm-homebar { background: var(--r-on); opacity: .6; }
+.gm--redmagic .gm-screen--dark .gm-homebar { background: #fff; }
+.gm--redmagic .gm-screen--boot .gm-homebar { opacity: 0; }
+
+/* Pages: the title stays in a fixed bar after the back chevron; cards scroll under it */
+.gm-rpage { background: var(--r-bg); color: var(--r-on); }
+.gm-rpage .gm-scroll { padding: 0 12px; }
+.gm-rspace { height: 76px; }
+.gm-rset .gm-rspace { height: 115px; }
+.gm-rupd .gm-rspace { height: 69px; }
+.gm-rbar { position: absolute; top: 0; left: 0; right: 0; height: 68px; z-index: 20; pointer-events: none; background: var(--r-bg); }
+.gm-rset .gm-rbar { height: 109px; }
+.gm-rupd .gm-rbar { height: 69px; }
+.gm-rtitle { position: absolute; left: 41px; top: 38px; font-size: 15px; font-weight: 700; line-height: 20px; white-space: nowrap; }
+.gm-rset .gm-rtitle { left: 18px; }
+.gm-rupd .gm-rtitle { left: 48px; }
+.gm-rback { position: absolute; left: 15px; top: 39px; width: 18px; height: 18px; color: var(--r-on); }
+.gm-rupd .gm-rback { left: 18px; }
+.gm-rback svg, .gm-rdots3 { width: 18px; height: 18px; display: block; }
+.gm-rdots3 { position: absolute; right: 16px; top: 39px; color: var(--r-on); }
+.gm-rsearchbox { position: absolute; left: 15px; right: 15px; top: 73px; height: 28px; border-radius: 14px; background: var(--r-search); color: var(--r-search-on); display: flex; align-items: center; gap: 6px; padding: 0 11px; box-sizing: border-box; font-size: 11px; }
+.gm-rsearchbox svg { width: 13px; height: 13px; }
+
+.gm-rgroup { background: var(--r-card); border-radius: 12px; margin: 0 0 9px; overflow: hidden; }
+.gm-rrow, .gm-rrow.gm-row--plain { padding-left: 14px; }
+.gm-rgroup .gm-row .gm-row-main { box-shadow: none; min-height: 42px; padding: 7px 12px 7px 0; }
+.gm-rgroup--sos .gm-row .gm-row-main { min-height: 50px; }
+.gm-rico { width: 18px; height: 18px; flex: none; display: inline-flex; color: var(--r-glyph); }
+.gm-rico svg { width: 18px; height: 18px; }
+.gm-rico + .gm-row-main { margin-left: 14px; }
+.gm-rrow .gm-row-label { white-space: normal; font-size: 12.5px; line-height: 1.3; }
+.gm-rrow .gm-row-sub { color: var(--r-sub); font-size: 9.5px; margin-top: 2px; }
+.gm-rrow .gm-row-val { color: var(--r-val); font-size: 9.5px; text-align: right; white-space: normal; max-width: 64%; }
+/* System update keeps its name on one line; the long "current version" beside it wraps instead (supplied screens). */
+.gm-rrow[data-k="swupd"] .gm-row-text { flex: none; }
+.gm-rrow[data-k="swupd"] .gm-row-label { white-space: nowrap; }
+.gm-rrow[data-k="swupd"] .gm-row-val { min-width: 0; }
+.gm-rrow .gm-chev { width: 10px; height: 10px; flex: none; color: var(--r-chev); }
+.gm--redmagic .gm-row.gm-pressed { background: var(--r-press); }
+.gm-rgroup--hint { display: flex; flex-direction: column; gap: 9px; padding: 13px 12px; }
+.gm-rhint { font-size: 10px; color: var(--r-sub); }
+.gm-rlink { font-size: 11.5px; color: var(--r-blue); }
+.gm-rchip { display: inline-flex; align-items: center; gap: 7px; height: 27px; border-radius: 14px; background: var(--r-chip); color: var(--r-chip-on); padding: 0 12px 0 5px; margin: 4px 0 13px 26px; font-size: 11px; font-weight: 600; }
+.gm-rchip i { width: 17px; height: 17px; border-radius: 5px; background: #fff; display: flex; align-items: center; justify-content: center; }
+.gm-rchip svg { width: 12px; height: 12px; }
+
+/* The wordmark, set as text (no logo artwork), on the update header, About phone and the restart */
+.gm-rword, .gm-rboot-word { font-weight: 600; letter-spacing: .3em; padding-left: .3em; white-space: nowrap; background: linear-gradient(90deg, #f0587c, #c45bb5 55%, #8a6cf0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gm-rword { font-size: 14px; }
+.gm-rword--big { font-size: 21px; }
+.gm-rhero { margin: 0 -12px; height: 208px; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 48%, transparent 0 26%, rgba(127,127,127,.06) 26.5% 27%, transparent 27.5% 40%, rgba(127,127,127,.06) 40.5% 41%, transparent 41.5%), var(--r-hero); }
+.gm-rhero--card { margin: 0 0 9px; height: 134px; border-radius: 12px; flex-direction: column; justify-content: flex-end; gap: 30px; padding-bottom: 7px; box-sizing: border-box; }
+.gm-randroid { display: inline-flex; align-items: baseline; gap: 8px; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+.gm-randroid b { font-size: 13.5px; font-weight: 500; }
+.gm-rverbox { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 118px; }
+.gm-rver { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 3px 6px; border-radius: 6px; }
+.gm-rver .gm-chev { width: 12px; height: 12px; }
+.gm-rver-sub { font-size: 10px; color: var(--r-sub); }
+/* "Checking for updates...": a small spinning dot before the words (supplied Malay screen). */
+.gm-rver-sub { display: inline-flex; align-items: center; gap: 8px; }
+.gm-rspin { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid transparent; border-top-color: var(--r-sub); animation: gm-rspin .9s linear infinite; }
+.gm-rspin[hidden] { display: none; }
+@keyframes gm-rspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gm-rspin { animation: none; border-color: var(--r-sub); } }
+.gm-rbtn { background: var(--r-blue); }
+.gm-rbtn.gm-xbtn--prog { background: var(--r-track); color: var(--r-on); }
+.gm-rbtn.gm-xbtn--prog i { background: var(--r-blue); }
+
+/* About phone: the name card and the RAM and storage tiles (made-up values) */
+.gm-rname { display: flex; align-items: center; gap: 12px; height: 59px; padding: 0 14px; }
+.gm-rname svg { width: 25px; height: 25px; flex: none; }
+.gm-rname div, .gm-rtile { display: flex; flex-direction: column; }
+.gm-rname span, .gm-rtile span { font-size: 10px; color: var(--r-sub); }
+.gm-rname b { font-size: 13px; font-weight: 600; }
+.gm-rtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 0 0 9px; }
+.gm-rtile { background: var(--r-card); border-radius: 12px; height: 86px; padding: 14px 13px 10px; box-sizing: border-box; }
+.gm-rtile svg { width: 24px; height: 24px; }
+.gm-rtile span { margin-top: auto; }
+.gm-rtile b { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+
+/* Restart: the wordmark fades in on black */
+.gm-rboot-word { font-size: 20px; opacity: 0; transition: opacity .8s; }
+.gm-rboot-word.on { opacity: 1; }
+
+/* Home: a plain gradient wallpaper, the clock and weather widget, search bar, one row of apps, the dock */
+.gm-rhome { padding: 0; background: radial-gradient(70% 40% at 80% 20%, rgba(255,190,210,.7), transparent 70%), linear-gradient(165deg, #f47c9c, #b77adb 48%, #6a62dc); }
+:root[data-theme="dark"] .gm--redmagic .gm-rhome { background: radial-gradient(70% 40% at 80% 20%, rgba(140,40,90,.55), transparent 70%), linear-gradient(165deg, #571c3a, #3a1f5c 50%, #131233); }
+.gm-rclock { position: absolute; left: 26px; right: 16px; top: 50px; display: flex; align-items: center; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.gm-rclock-l { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gm-rclock-time { font-size: 44px; font-weight: 200; line-height: 1; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.gm-rclock-date { font-size: 10px; margin-top: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm-rclock-wx { width: 50px; border-left: 1px solid rgba(255,255,255,.75); padding: 2px 0 2px 9px; display: flex; flex-direction: column; gap: 3px; }
+.gm-rwx-ico svg { width: 19px; height: 19px; display: block; }
+.gm-rclock-wx b { font-size: 16px; font-weight: 300; line-height: 1.1; }
+.gm-rclock-wx span:last-child { font-size: 9.5px; white-space: nowrap; }
+.gm-rsearch { position: absolute; left: 15px; right: 15px; top: 211px; height: 35px; border-radius: 18px; background: rgba(25,30,60,.3); color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 14px; box-sizing: border-box; }
+.gm-rsearch span { flex: 1; }
+.gm-rsearch svg { width: 16px; height: 16px; }
+.gm-xgrid.gm-rgrid { bottom: auto; top: 426px; }
+.gm-xdock.gm-rdock { bottom: auto; top: 541px; }
+.gm-rhome .gm-app { width: 40px; height: 40px; border-radius: 10px; }
+.gm-rhome .gm-tile-label { font-size: 9.5px; }
+.gm-rset-ico { background: linear-gradient(#8a93a6, #646d80); }
+.gm-rdots { position: absolute; left: 0; right: 0; top: 511px; display: flex; justify-content: center; align-items: center; gap: 6px; }
+.gm-rdots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.5); }
+.gm-rdots i.on { background: #fff; }
+.gm-rdots i.sq { border-radius: 1px; }
+
+/* Wireless emergency alerts: the Material page (gm-apage), with a plain back arrow and a grey bar once scrolled */
+.gm--redmagic .gm-aback { background: none; left: 12px; }
+.gm--redmagic .gm-abar::before { background: var(--a-bar); }
+.gm--redmagic .gm-abar .gm-bar-title { font-size: 14px; }
+.gm-rwea .gm-alarge { padding-top: 112px; }
+.gm-rwea .gm-mallow { margin: 0 8px 18px; height: 54px; color: var(--a-onpc); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-rboot-word { transition: none; }
+}
+
+/* ---------- REDMAGIC Easter egg: the made-up game "Sampai!" (gameScreen and gamePlay in js/guide-mockup.js) ----------
+   Original art, not from any real game: a signal flying from a cell mast across a night city, between tower blocks
+   and storm clouds. The scene is drawn on a canvas; the words and buttons sit over it. */
+.gm-xgrid.gm-rgrid--game { top: 358px; justify-items: center; }
+.gm-rgame-ico { background: linear-gradient(160deg, #0f1f4a, #2456a8 55%, #31c4e6); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.gm-rgame-ico svg { width: 30px; height: 30px; }
+.gm-rgrid--game .gm-tile { cursor: pointer; }
+.gm-screen--game .gm-status, .gm-screen--game .gm-homebar, .gm-screen--game .gm-island { opacity: 0; }
+.gm-game { background: #081230; overflow: hidden; z-index: 3; cursor: pointer; touch-action: manipulation; color: #fff; }
+.gm-gcanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gm-gtitle, .gm-gover { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; text-align: center; text-shadow: 0 1px 4px rgba(4,10,30,.7); }
+.gm-gtitle { top: 17%; gap: 9px; }
+.gm-gemblem { width: 50px; height: 50px; }
+.gm-gword { font-size: 27px; font-weight: 800; letter-spacing: .16em; margin-right: -.16em; }
+.gm-gword--ink { color: #0f1f4a; text-shadow: none; }
+.gm-gtag { font-size: 11.5px; opacity: .9; padding: 0 24px; }
+.gm-gtap { margin-top: 210px; padding: 7px 20px; border: 1px solid rgba(255,255,255,.85); border-radius: 15px; font-size: 11.5px; letter-spacing: .04em; background: rgba(8,18,48,.45); animation: gm-gpulse 1.4s ease-in-out infinite alternate; }
+@keyframes gm-gpulse { from { opacity: 1; } to { opacity: .45; } }
+.gm-gscore { position: absolute; top: 46px; left: 0; right: 0; text-align: center; font-size: 40px; font-weight: 800; text-shadow: 0 2px 6px rgba(4,10,30,.75); pointer-events: none; }
+.gm-ghint { position: absolute; top: 54%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px rgba(4,10,30,.7); pointer-events: none; animation: gm-gpulse 1s ease-in-out infinite alternate; }
+.gm-ghint-hand { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: rgba(127,227,255,.35); }
+.gm-gover { top: 24%; margin: 0 34px; padding: 18px 14px 16px; gap: 7px; border-radius: 16px; background: rgba(8,18,48,.82); border: 1px solid rgba(127,227,255,.4); }
+.gm-gover-title { font-size: 20px; font-weight: 800; color: #ff8a8a; margin-bottom: 4px; }
+.gm-gover-row { display: flex; justify-content: space-between; width: 150px; font-size: 12.5px; }
+.gm-gover-row b { font-size: 15px; }
+.gm-gnew { font-size: 11.5px; font-weight: 700; color: #ffd98a; }
+.gm-gover-btns { display: flex; gap: 10px; margin-top: 10px; }
+.gm-gbtn { min-width: 64px; padding: 7px 14px; border-radius: 15px; background: #7fe3ff; color: #081230; font-size: 12px; font-weight: 700; text-shadow: none; cursor: pointer; }
+.gm-gbtn--ghost { background: none; color: #fff; border: 1px solid rgba(255,255,255,.75); }
+.gm-gmute { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; background: rgba(8,18,48,.5); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.gm-gmute svg { width: 18px; height: 18px; }
+.gm-gmute .gm-gslash, .gm-gmute--off .gm-gwave { display: none; }
+.gm-gmute--off .gm-gslash { display: inline; }
+.gm-gver { position: absolute; left: 10px; bottom: 8px; font-size: 7px; color: rgba(255,255,255,.6); letter-spacing: .02em; pointer-events: none; }
+.gm-gsplash { position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; transition: opacity .5s; z-index: 2; }
+.gm-gsplash.gm-gout { opacity: 0; pointer-events: none; }
+.gm-game [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .gm-game *, .gm-game { animation: none !important; transition: none !important; }
+}
+
+/* ---------- iPhone Easter egg: MePipe, a made-up video app (mePipe() in js/guide-mockup.js) ----------
+   Dark, with a blue accent. The layout follows the video app screens Nicholas supplied, and the icon is its blue
+   play button (his requests); the name, other icons and art are original. Only the Shorts player moves. The phone keeps its status bar, island and home bar; tapping the
+   home bar (.gm-homehit) goes back to the home screen. */
+.gm-tile[data-app] { cursor: pointer; }
+.gm-app-mp { background: linear-gradient(160deg, #5aa2ff, #1d5ad8); }
+.gm-homehit { display: none; position: absolute; left: 50%; bottom: 0; width: 150px; height: 20px; margin-left: -75px; z-index: 41; cursor: pointer; }
+.gm-screen--app .gm-homehit { display: block; }
+.gm-mp { background: #0f0f0f; color: #f1f1f1; z-index: 3; --mp-blue: #3d8bff; }
+.gm-mp [hidden] { display: none !important; }
+.gm-mp svg { display: block; }
+.gm-mp-view { position: absolute; inset: 0; }
+.gm-mp-home { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.gm-mp-home::-webkit-scrollbar, .gm-mp-srow::-webkit-scrollbar, .gm-mp-chips::-webkit-scrollbar { display: none; }
+.gm-mp-head { position: sticky; top: 0; z-index: 2; background: #0f0f0f; padding: 42px 0 8px; }
+.gm-mp-bar { display: flex; align-items: center; gap: 14px; padding: 0 12px 8px; }
+.gm-mp-bar > svg { width: 19px; height: 19px; }
+.gm-mp-logo { display: flex; align-items: center; gap: 3px; margin-right: auto; }
+.gm-mp-logo b { font-size: 16px; font-weight: 800; letter-spacing: -.04em; }
+.gm-mp-mark { width: 24px; height: 24px; }
+.gm-mp-bell { position: relative; }
+.gm-mp-bell svg { width: 19px; height: 19px; }
+.gm-mp-bell i { position: absolute; top: -4px; left: 9px; padding: 0 3px; border-radius: 7px; background: var(--mp-blue); color: #fff; font-size: 7.5px; font-style: normal; font-weight: 700; line-height: 11px; }
+.gm-mp-chips { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.gm-mp-chips span { flex: none; padding: 5px 10px; border-radius: 8px; background: #272727; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.gm-mp-chips span.on { background: #f1f1f1; color: #0f0f0f; }
+.gm-mp-vid { margin-bottom: 14px; }
+.gm-mp-thumb { position: relative; }
+.gm-mp-thumb .gm-mp-art { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.gm-mp-len { position: absolute; right: 7px; bottom: 6px; padding: 1px 4px; border-radius: 4px; background: rgba(0,0,0,.8); font-size: 9px; font-weight: 600; }
+.gm-mp-info { display: flex; gap: 9px; padding: 8px 6px 0 10px; }
+.gm-mp-av { flex: none; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; }
+.gm-mp-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gm-mp-title { font-size: 11.5px; font-weight: 600; line-height: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gm-mp-meta { display: flex; align-items: center; gap: 3px; font-size: 9.5px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm-mp-pl { width: 8px; height: 8px; flex: none; }
+.gm-mp-pl path { fill: #aaa; }
+.gm-mp-more { width: 15px; height: 15px; flex: none; }
+.gm-mp-row-acts { display: flex; gap: 10px; margin-left: auto; padding-left: 6px; }
+.gm-mp-row-acts svg { width: 13px; height: 13px; }
+.gm-mp-row-acts path { stroke: #ccc; }
+.gm-mp-shelf { padding: 4px 0 18px; }
+.gm-mp-shelf-h { display: flex; align-items: center; gap: 6px; padding: 0 12px 9px; font-size: 14px; }
+.gm-mp-sico { width: 20px; height: 20px; }
+.gm-mp-sico path:first-child { stroke: var(--mp-blue); }
+.gm-mp-sico path:last-child { fill: var(--mp-blue); }
+.gm-mp-srow { display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.gm-mp-short { position: relative; flex: none; width: 112px; height: 199px; border-radius: 10px; overflow: hidden; }
+.gm-mp-short .gm-mp-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gm-mp-short::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
+.gm-mp-sdots { position: absolute; top: 6px; right: 4px; width: 15px; height: 15px; z-index: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.gm-mp-stitle { position: absolute; left: 7px; right: 7px; bottom: 21px; z-index: 1; font-size: 10.5px; font-weight: 700; line-height: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gm-mp-sviews { position: absolute; left: 7px; bottom: 7px; z-index: 1; font-size: 9px; color: #ddd; }
+.gm-mp-end { height: 70px; }
+
+/* The floating tab bar */
+.gm-mp-nav { position: absolute; left: 22px; right: 22px; bottom: 20px; height: 44px; z-index: 5; display: flex; align-items: center; justify-content: space-around; padding: 0 5px; border-radius: 22px;
+  background: rgba(40,40,40,.86); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.4); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.gm-mp-nav span { width: 54px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.gm-mp-nav span.on { background: rgba(255,255,255,.14); }
+.gm-mp-nav span.on path, .gm-mp-nav span.on circle { stroke: var(--mp-blue); }
+.gm-mp-nav span.on path[fill="#fff"], .gm-mp-nav span.on circle[fill="#fff"] { fill: var(--mp-blue); }
+.gm-mp-nav svg { width: 20px; height: 20px; }
+
+/* Shorts: the rickroll */
+.gm-mp-shorts { background: #000; overflow: hidden; }
+.gm-mp-shorts > .gm-mp-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gm-mpr-dancer { transform-box: view-box; transform-origin: 140px 480px; animation: gm-mpr-sway 1.035s ease-in-out infinite alternate; }
+.gm-mpr-arml { transform-box: view-box; transform-origin: 106px 298px; animation: gm-mpr-arml .5175s ease-in-out infinite alternate; }
+.gm-mpr-armr { transform-box: view-box; transform-origin: 174px 298px; animation: gm-mpr-armr .5175s ease-in-out infinite alternate; }
+.gm-mpr-legl { animation: gm-mpr-step 1.035s ease-in-out infinite; }
+.gm-mpr-legr { animation: gm-mpr-step 1.035s ease-in-out -.5175s infinite; }
+.gm-mpr-head { transform-box: view-box; transform-origin: 140px 270px; animation: gm-mpr-bob .5175s ease-in-out infinite alternate; }
+@keyframes gm-mpr-sway { from { transform: translateX(-9px) rotate(-3deg); } to { transform: translateX(9px) rotate(3deg); } }
+@keyframes gm-mpr-arml { from { transform: rotate(18deg); } to { transform: rotate(-28deg); } }
+@keyframes gm-mpr-armr { from { transform: rotate(28deg); } to { transform: rotate(-18deg); } }
+@keyframes gm-mpr-step { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-9px); } }
+@keyframes gm-mpr-bob { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(2px); } }
+.gm-mp-stick { position: absolute; top: 96px; left: 0; right: 0; text-align: center; }
+.gm-mp-stick span { position: absolute; left: 30px; right: 30px; padding: 6px 8px; border-radius: 6px; background: #fff; color: #111; font-size: 13px; font-weight: 900; letter-spacing: -.01em; }
+.gm-mp-st1 { animation: gm-mp-st1 9s steps(1) infinite; }
+.gm-mp-st2 { background: #ffe14d !important; animation: gm-mp-st2 9s steps(1) infinite; }
+@keyframes gm-mp-st1 { 0% { opacity: 1; } 30% { opacity: 0; } }
+@keyframes gm-mp-st2 { 0% { opacity: 0; } 30% { opacity: 1; } }
+.gm-mp-top { position: absolute; top: 42px; right: 8px; display: flex; gap: 4px; }
+.gm-mp-ibtn { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.gm-mp-ibtn svg { width: 19px; height: 19px; }
+.gm-mp-ibtn .gm-mp-slash, .gm-mp-ibtn--off .gm-mp-wave { display: none; }
+.gm-mp-ibtn--off .gm-mp-slash { display: inline; }
+.gm-mp-acts { position: absolute; right: 6px; bottom: 82px; width: 44px; display: flex; flex-direction: column; align-items: center; gap: 11px; }
+.gm-mp-act { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; font-weight: 600; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.gm-mp-act i { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; }
+.gm-mp-act svg { width: 19px; height: 19px; }
+.gm-mp-disc .gm-mp-av { width: 28px; height: 28px; border-radius: 7px; box-shadow: 0 0 0 2px #fff; }
+.gm-mp-sinfo { position: absolute; left: 10px; right: 58px; bottom: 84px; display: flex; flex-direction: column; gap: 7px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.gm-mp-chan { display: flex; align-items: center; gap: 6px; font-size: 11px; min-width: 0; }
+.gm-mp-chan b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-mp-chan .gm-mp-av { width: 24px; height: 24px; }
+.gm-mp-sub { flex: none; padding: 4px 9px; border-radius: 13px; background: var(--mp-blue); color: #fff; font-size: 10px; font-weight: 700; text-shadow: none; }
+.gm-mp-cap { font-size: 11px; line-height: 14px; }
+.gm-mp-song { align-self: flex-start; display: flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 8px; border-radius: 10px; background: rgba(255,255,255,.18); font-size: 9.5px; }
+.gm-mp-song svg { width: 11px; height: 11px; flex: none; }
+.gm-mp-song span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-mp-prog { position: absolute; left: 0; right: 0; bottom: 72px; height: 2px; background: rgba(255,255,255,.3); }
+.gm-mp-prog i { display: block; height: 100%; width: 0; background: var(--mp-blue); animation: gm-mp-prog 9s linear infinite; }
+@keyframes gm-mp-prog { to { width: 100%; } }
+
+/* Create: the camera permission screen (its buttons do nothing; ✕ goes back) */
+.gm-mp-create { overflow: hidden; background: #111; }
+.gm-mp-blur { position: absolute; inset: -40px; filter: blur(28px); opacity: .7; }
+.gm-mp-blur i { position: absolute; border-radius: 50%; }
+.gm-mp-blur i:nth-child(1) { left: 20px; top: 120px; width: 180px; height: 220px; background: #3b4a7a; }
+.gm-mp-blur i:nth-child(2) { right: 0; top: 260px; width: 170px; height: 200px; background: #7a4a3b; }
+.gm-mp-blur i:nth-child(3) { left: 80px; bottom: 60px; width: 200px; height: 160px; background: #2f5a4a; }
+.gm-mp-x { position: absolute; top: 46px; left: 12px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1; }
+.gm-mp-x svg { width: 20px; height: 20px; }
+.gm-mp-perm { position: absolute; left: 24px; right: 24px; top: 170px; display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center; }
+.gm-mp-bigmark { width: 46px; height: 46px; margin-bottom: 4px; }
+.gm-mp-perm b { font-size: 15px; line-height: 19px; }
+.gm-mp-perm > span:not(.gm-mp-btn) { font-size: 10.5px; color: #ccc; margin-bottom: 8px; }
+.gm-mp-btn { padding: 8px 18px; border-radius: 17px; background: rgba(255,255,255,.18); font-size: 11px; font-weight: 600; }
+.gm-mp-btn--w { background: #f1f1f1; color: #0f0f0f; }
+.gm-mp-btn--b { background: var(--mp-blue); color: #fff; }
+.gm-mp-seg { position: absolute; left: 34px; right: 34px; bottom: 30px; display: flex; justify-content: space-between; padding: 3px; border-radius: 16px; background: rgba(0,0,0,.45); }
+.gm-mp-seg span { flex: 1; text-align: center; padding: 5px 0; border-radius: 13px; font-size: 10px; font-weight: 600; color: #ddd; }
+.gm-mp-seg span.on { background: #f1f1f1; color: #0f0f0f; }
+
+/* You: signed out */
+.gm-mp-ybar { display: flex; align-items: center; justify-content: space-between; padding: 46px 14px 0; font-size: 17px; }
+.gm-mp-ybar svg { width: 20px; height: 20px; }
+.gm-mp-sign { position: absolute; left: 26px; right: 26px; top: 190px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.gm-mp-yico { width: 74px; height: 74px; opacity: .85; }
+.gm-mp-sign b { font-size: 15px; }
+.gm-mp-sign > span:not(.gm-mp-btn) { font-size: 10.5px; color: #aaa; line-height: 14px; margin-bottom: 6px; }
+
+.gm-mp-out { animation: gm-mp-out .28s ease-in both; }
+@keyframes gm-mp-out { to { transform: scale(.2); opacity: 0; border-radius: 40px; } }
+@media (prefers-reduced-motion: reduce) {
+  .gm-mp *, .gm-mp { animation: none !important; }
+  .gm-mp-st1 { display: none; }
+  .gm-mp-st2 { opacity: 1; }
+  .gm-mp-prog i { width: 35%; }
 }

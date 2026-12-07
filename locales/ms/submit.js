@@ -1,5 +1,5 @@
-// Bahasa Melayu, submit namespace: the Submit page (js/pages/submit.js). Draft translation, to be reviewed by a
-// native speaker. `backticks` mark code and stay exactly as they are. The MySiren commands, the example output
+// Bahasa Melayu, submit namespace: the Submit page (js/pages/submit.js). Approved by Nicholas (December 2026).
+// `backticks` mark code and stay exactly as they are. The MySiren commands, the example output
 // and the result lines the commands print ("Copied! …") stay English. Android menu names stay English, as on
 // the Guide's Android phones.
 export default {

@@ -35,6 +35,7 @@ export default {
   'guide.brand.iphone': 'iPhone',
   'guide.brand.samsung': 'Samsung',
   'guide.brand.xiaomi': 'Xiaomi / Redmi / POCO',
+  'guide.brand.redmagic': 'REDMAGIC',
   'guide.brand.other': 'Other Android',
   'guide.q.os': 'Do you know your {os} version?',
   'guide.q.os.sub': 'MySiren alerts need {min} or later.',

@@ -1,5 +1,5 @@
-// 华语 (Simplified Chinese), guide namespace: the Guide page around the phone (js/pages/guide.js). Draft
-// translation, to be reviewed by a native speaker. iPhone menu names match the Chinese iPhone screens in
+// 华语 (Simplified Chinese), guide namespace: the Guide page around the phone (js/pages/guide.js). Approved by Nicholas (December 2026).
+// iPhone menu names match the Chinese iPhone screens in
 // locales/zh/mockup.js. iPhone and POCO have no Chinese names and stay as written.
 export default {
   'guide.tab': '指南',
@@ -33,6 +33,7 @@ export default {
   'guide.brand.iphone': 'iPhone',
   'guide.brand.samsung': '三星',
   'guide.brand.xiaomi': '小米 / 红米 / POCO',
+  'guide.brand.redmagic': '红魔 REDMAGIC',
   'guide.brand.other': '其他安卓手机',
   'guide.q.os': '你知道你的 {os} 版本吗？',
   'guide.q.os.sub': 'MySiren 警报需要 {min} 或更高版本。',

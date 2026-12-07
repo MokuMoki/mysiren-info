@@ -10,7 +10,7 @@
 // Namespaces: core is loaded at start; the others with the page or feature that uses them.
 const NAMESPACES = ['core', 'submit', 'faq', 'about', 'guide', 'mockup', 'preview'];
 // The Guide's drawn phones, by skin (js/guide-mockup.js).
-export const PHONES = ['ios', 'samsung', 'xiaomi', 'aosp'];
+export const PHONES = ['ios', 'samsung', 'xiaomi', 'redmagic', 'aosp'];
 
 /**
  * Locales the site offers, in the order the footer's language switch shows them.
@@ -18,19 +18,19 @@ export const PHONES = ['ios', 'samsung', 'xiaomi', 'aosp'];
  * intl: BCP 47 tags for Intl formatting. site: dates and times on the site; ios / android: the date wording the
  * drawn phones use (a phone in that language), which for English follows each OS's own default.
  * ns: the namespace files that exist in locales/<code>/ (the rest fall back to English, without a request).
- * Add a file to ns as it is translated. Malay and Chinese have every namespace, as drafts awaiting a native
- * speaker's review (docs/I18N.md).
+ * Add a file to ns as it is translated. Malay and Chinese have every namespace, approved by Nicholas in
+ * December 2026 (docs/I18N.md).
  * phones: the Guide's drawn phones shown in this language. A phone joins the list only once its screens are
  * translated from real screenshots in that language; until then it shows in English, screens and narration
- * together (phoneLocale). The iPhone is done in both; pending: Malay and Chinese screenshots for Samsung and
- * Xiaomi (docs/I18N.md).
+ * together (phoneLocale). The iPhone, Samsung, Xiaomi and REDMAGIC are done in both; Other Android (aosp) has
+ * no screenshots of its own and stays English (docs/I18N.md).
  * message: the language of the alert message tab opened first, when the alert has that part (else English,
  * else the only part). Chinese opens English: alerts are broadcast in English and Malay only.
  */
 export const LOCALES = {
   en: { name: 'English', lang: 'en', intl: { site: 'en-GB', ios: 'en-GB', android: 'en-US' }, ns: NAMESPACES, phones: PHONES, message: 'en' },
-  ms: { name: 'Melayu', lang: 'ms', intl: { site: 'ms-MY', ios: 'ms-MY', android: 'ms-MY' }, ns: NAMESPACES, phones: ['ios'], message: 'ms' },
-  zh: { name: '华语', lang: 'zh-Hans', intl: { site: 'zh-Hans-MY', ios: 'zh-Hans-MY', android: 'zh-Hans-MY' }, ns: NAMESPACES, phones: ['ios'], message: 'en' },
+  ms: { name: 'Melayu', lang: 'ms', intl: { site: 'ms-MY', ios: 'ms-MY', android: 'ms-MY' }, ns: NAMESPACES, phones: ['ios', 'redmagic', 'samsung', 'xiaomi'], message: 'ms' },
+  zh: { name: '华语', lang: 'zh-Hans', intl: { site: 'zh-Hans-MY', ios: 'zh-Hans-MY', android: 'zh-Hans-MY' }, ns: NAMESPACES, phones: ['ios', 'redmagic', 'samsung', 'xiaomi'], message: 'en' },
 };
 export const DEFAULT_LOCALE = 'en';
 /** localStorage key for a language picked in the footer (CLAUDE.md rule 7). Nothing is saved until one is picked. */

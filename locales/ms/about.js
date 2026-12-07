@@ -1,5 +1,5 @@
 // Bahasa Melayu, about namespace: the About page (js/pages/about.js) and the profile card (js/profile.js).
-// Draft translation, to be reviewed by a native speaker. <name>…</name> wraps a link; the link's words are
+// Approved by Nicholas (December 2026). <name>…</name> wraps a link; the link's words are
 // translated, its address is not. The verification labels in about.facts.3 follow locales/ms/core.js
 // (verify.*), and the source label "Broadcast dump (adb)" stays English, as source credits do.
 export default {

@@ -6,9 +6,9 @@
   "timezone": "Asia/Kuala_Lumpur",
   "data_url": "/data/alerts.json",
   "tally": {
-    "screenshot_form_id": "gbMMEP",
-    "adb_form_id": "Kpl6Q8",
-    "phone_form_id": "jeQ5g1",
+    "screenshot_form_id": { "en": "gbMMEP", "ms": "peBgzJ", "zh": "1W7jRp" },
+    "adb_form_id": { "en": "Kpl6Q8", "ms": "J1Ayoo", "zh": "gbMBzO" },
+    "phone_form_id": { "en": "jeQ5g1", "ms": "yX9O1g", "zh": "X5WjQg" },
     "embed_params": "alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1",
     "hidden_fields": [
       "alert_id",

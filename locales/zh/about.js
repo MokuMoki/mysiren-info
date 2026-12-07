@@ -1,5 +1,5 @@
 // 华语 (Simplified Chinese), about namespace: the About page (js/pages/about.js) and the profile card
-// (js/profile.js). Draft translation, to be reviewed by a native speaker. <name>…</name> wraps a link; the
+// (js/profile.js). Approved by Nicholas (December 2026). <name>…</name> wraps a link; the
 // link's words are translated, its address is not. The verification labels in about.facts.3 follow
 // locales/zh/core.js (verify.*).
 export default {

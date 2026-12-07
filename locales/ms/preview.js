@@ -1,5 +1,5 @@
-// Bahasa Melayu, preview namespace: the "Preview alert" dialog (js/preview.js). Draft translation, to be
-// reviewed by a native speaker. The voice that reads the alert stays English (CLAUDE.md). The drawn Android
+// Bahasa Melayu, preview namespace: the "Preview alert" dialog (js/preview.js). Approved by Nicholas (December 2026).
+// The voice that reads the alert stays English (CLAUDE.md). The drawn Android
 // phone stays English, as the Guide's Android phones do, so pv.phone.ok is not translated here. The iPhone's
 // alert titles are in site.config.json (tiers → ios_title).
 export default {

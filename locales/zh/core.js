@@ -1,5 +1,5 @@
 // 华语 (Simplified Chinese), core namespace: the page shell (index.html), shared helpers, map, Me too, Live,
-// History and alert pages. Draft translation, to be reviewed by a native speaker. Format: see docs/I18N.md.
+// History and alert pages. Approved by Nicholas (December 2026). Format: see docs/I18N.md.
 // Chinese has one plural form, so plural objects hold only `other`. Tier names stay in English.
 export default {
   'site.name': 'MySiren Info',

@@ -30,6 +30,7 @@ PHONE_KEYS = {
     "ios": ("ui.ios.", "demo.ios.", "ui.city."),
     "samsung": ("ui.samsung.", "demo.samsung.", "ui.date.samsung", "ui.wea.", "ui.city."),
     "xiaomi": ("ui.xiaomi.", "demo.xiaomi.", "ui.date.xiaomi", "ui.wea."),
+    "redmagic": ("ui.redmagic.", "demo.redmagic.", "ui.date.redmagic", "ui.wea.", "ui.city."),
     "aosp": ("ui.aosp.", "demo.aosp.", "ui.date.aosp", "ui.wea."),
 }
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
@@ -210,7 +211,7 @@ def localized_values(alerts, config):
     for tier, t in (config.get("tiers") or {}).items():
         for f in ("ios_title", "android_stock_title"):
             yield f"site.config.json tiers.{tier}.{f}", t.get(f)
-    for f in ("screenshot_form_id", "adb_form_id"):
+    for f in ("screenshot_form_id", "adb_form_id", "phone_form_id"):
         yield f"site.config.json tally.{f}", (config.get("tally") or {}).get(f)
 
 

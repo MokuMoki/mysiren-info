@@ -7,7 +7,7 @@ import { t, locale, phoneLocale, localized } from '../i18n.js';
 import { createPhone, startLive } from '../guide-mockup.js';
 
 // Brands, in the order the phone lists them. Their names are translated (guide.brand.<key>), e.g. 三星 for Samsung.
-export const BRANDS = ['iphone', 'samsung', 'xiaomi', 'other'];
+export const BRANDS = ['iphone', 'samsung', 'xiaomi', 'redmagic', 'other'];
 // Brands that had their own entry before: their phones and old links now get Other Android (stock Android).
 const FOLDED = new Set(['pixel', 'oppo', 'realme', 'vivo', 'honor', 'huawei']);
 
@@ -20,6 +20,8 @@ const MODEL_RULES = [
   [/^(SM-|Samsung)/i, 'samsung'],
   [/^(Redmi|POCO|Xiaomi|Mi\s)/i, 'xiaomi'],
   [/^2[2-5]\d{2}[A-Z0-9]+$/i, 'xiaomi'],
+  // REDMAGIC model codes seen so far end in 9J (NX809J is the 11 Pro, from the supplied screenshots). Only a guess.
+  [/^(REDMAGIC|NX\d{2}9J$)/i, 'redmagic'],
 ];
 
 /** Brand key for a model string, or null. */
@@ -55,7 +57,7 @@ export async function detectBrand() {
     const fromUa = brandFromModel(uaModel);
     if (fromUa) return { brand: fromUa, source: 'your phone model', platform: 'android' };
 
-    // A real model that is neither Samsung nor Xiaomi: stock Android is the closest demo. Chrome's reduced
+    // A real model that is none of the brands above: stock Android is the closest demo. Chrome's reduced
     // UA string says "K" instead of the model, which tells us nothing.
     if ((model && model !== 'K') || (uaModel && uaModel !== 'K')) return { brand: 'other', source: 'your phone model', platform: 'android' };
     return { brand: null, source: 'android', platform: 'android' };
@@ -73,13 +75,14 @@ const CHAPTERS = {
   iphone: ['check', 'update', 'alerts'],
   samsung: ['check', 'update', 'alerts'],
   xiaomi: ['check', 'update', 'alerts'],
+  redmagic: ['check', 'update', 'alerts'],
   other: ['check', 'update', 'alerts'],
 };
 // Shown under the phone's name for demos drawn from a generic OS rather than the visitor's own make (guide.note.<brand>).
 const DEMO_NOTE = new Set(['other']);
 // The drawn phone each brand's demo uses (js/guide-mockup.js skins). A phone not yet translated into the site's
 // language shows in English, with guide.note.english_phone under its name.
-const SKIN = { iphone: 'ios', samsung: 'samsung', xiaomi: 'xiaomi', other: 'aosp' };
+const SKIN = { iphone: 'ios', samsung: 'samsung', xiaomi: 'xiaomi', redmagic: 'redmagic', other: 'aosp' };
 const MODELS = ['m11', 'se', 'old']; // labels: guide.model.<id>
 // MCMC preliminary minimums.
 const osName = (brand) => (brand === 'iphone' ? 'iOS' : 'Android');
@@ -130,7 +133,7 @@ function answerLabel(p, n) {
 }
 
 /** The phone's body for the answers so far: a plain rectangle until the visitor picks a phone. */
-const ANDROID_FRAMES = new Set(['samsung', 'xiaomi']);
+const ANDROID_FRAMES = new Set(['samsung', 'xiaomi', 'redmagic']);
 function frameFor(path) {
   if (path[0] === 'apple') return path[1] === 'se' ? 'se' : path[1] === 'old' ? 'none' : 'iphone';
   if (path[0] === 'android') return ANDROID_FRAMES.has(path[1]) ? path[1] : 'android';
@@ -325,7 +328,12 @@ export function render(root, ctx, params) { // eslint-disable-line no-unused-var
     stopView();
     const brand = brandOf(path);
     setUrl(brand);
-    const P = createPhone(brand, chapter, { frame: frameFor(path) });
+    // The REDMAGIC home screen's game pauses the demo while it runs, and resumes it after its crash if it was playing.
+    let resumeAfterGame = false;
+    const onGame = (open) => {
+      if (open) { resumeAfterGame = playing; pause(); } else if (resumeAfterGame) { resumeAfterGame = false; togglePlay(); }
+    };
+    const P = createPhone(brand, chapter, { frame: frameFor(path), onGame });
     shownPhone = P;
     if (startAt) { P.go(startAt, false); startAt = 0; }
     const steps = P.demo.steps;

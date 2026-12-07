@@ -19,14 +19,13 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 
 ## Launch blockers (must be done before the first production deploy)
 
-- **Malay and Chinese translations reviewed:** every catalogue in `locales/en/` has a full `locales/ms/` and `locales/zh/` draft, listed in `ns` in `js/i18n.js`; a native speaker still has to review them ("Review before launch" in `docs/I18N.md`).
 - **Malay and Chinese Tally forms reviewed:** all three forms have Malay and Chinese copies, each titled in its own language, wired as `{ "en", "ms", "zh" }` IDs in `site.config.json`; a native speaker still has to review them ("Tally forms" in `docs/I18N.md`).
 - GitHub repo `MokuMoki/mysiren-info` with `main`, connected to Cloudflare Pages, custom domain `mysiren.mokumoki.dev`.
 - The one-time setup in `docs/DEPLOY.md`: Direct Upload Pages project, API token and the two GitHub secrets.
 
 ## Guide Easter eggs
 
-- **iPhone 11 series and later (pending from Nicholas):** a video app on the drawn home screen that opens a video list of Nicholas's favourite and quirky videos. Needs the video list from Nicholas. Draw a generic video app, not YouTube's logo or interface artwork.
+- **iPhone 11 series and later: done.** MePipe, a made-up video app, on the drawn home screen after Weather (row 4, column 1; not on the SE), in all three languages: Home with ten parody titles of famous videos and a row of five Shorts (nothing opens), a Shorts player with a dancing rickroll and an original 80s-style loop, the Create camera-permission screen (its buttons do nothing) and a signed-out You page; the phone's home bar closes it (see the iPhone Easter egg in `docs/GUIDE-MOCKUPS.md`). Its layout follows the dark-mode video app screenshots Nicholas supplied, and its icon and header logo look like YouTube's play button (white tile, rounded play button, white triangle), both at his request, but blue; the name, other icons and art are original. Keep it so: never YouTube's name, wordmark or red, nor its interface artwork beyond that, never the owner's account (his You page is drawn signed out), never a real song's melody or lyrics (the song name only), and the loop nowhere near the alert tone; the mute choice is never stored.
 - **REDMAGIC phone: done.** "Sampai!", a made-up one-tap flying game with original art, on its home screen in all three languages: the player is an alert's signal flying between tower blocks and storm clouds, each gap a phone reached; splash, "Tap to start", play, then "Signal lost" with Retry and Exit, and Web Audio sound effects with a mute button (see the Easter egg in REDMAGIC in `docs/GUIDE-MOCKUPS.md`). Keep it original: the genre's mechanic only, never Flappy Bird's or any real game's name, characters, art or look; its sounds never imitate the alert tone; the best score is never stored.
 
 ## Pending from Nicholas (i18n)
@@ -34,6 +33,7 @@ An unofficial static site that logs every MySiren cell broadcast alert seen in M
 - **Guide phones in Malay and Chinese: done** for the iPhone, Samsung, Xiaomi and REDMAGIC (`phones` in `js/i18n.js`). Other Android has no screenshots of its own, so it, and the Android phone in the alert preview, stay in English, with a note on the Guide. A new set of screenshots (or a new brand) follows "The drawn phones" in `docs/I18N.md`.
 - **Phone form in Malay and Chinese: done** (Dec 2026). Each copy asks for the phone in its own language (Bahasa Melayu, 华语) and names Android menus as the Malay and Chinese mockups do, with the English name in brackets; it still needs the native speaker's review with the other forms.
 - **Raw evidence deletion (pending, Nicholas):** the laptop side is done (`scripts/purge_raw.py`, `evidence/raw/RETENTION.json`, daily Windows task "MySiren raw evidence purge" at 9:00 with catch-up, also run by `validate.py`). Still to do: a private Cloudflare R2 bucket (e.g. `mysiren-raw`) with a lifecycle rule deleting objects 29 days after upload, then `"in_cloud": true` on uploaded entries so laptop copies go after 1 day; and deleting Tally submissions older than 29 days (monthly, unless Tally can auto-delete). About promises deletion within 30 days.
+- Decided (Dec 2026): Nicholas approved the Malay and Chinese catalogues as they are, so they no longer wait on a native speaker ("Translation conventions" in `docs/I18N.md`); only the guessed update-screen strings stay marked `// *` in `locales/{ms,zh}/mockup.js`, and the Tally forms still wait on their review.
 - Decided: the Preview voice stays English for everyone; the first message tab is EN (English, Chinese) or BM (Malay, when the alert has it); URLs carry no language.
 
 ## Pages (hash routes in one `index.html`)

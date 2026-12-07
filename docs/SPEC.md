@@ -501,9 +501,9 @@ Two things carry over. First, the NZ map shows that full text plus a map is the 
 - [ ] Test the Submit page's MySiren command on the Xiaomi and Samsung, in PowerShell and on macOS, and log channel numbers from the next alert (see "Capturing channel numbers").
 - [ ] Help screenshots from iPhone, Xiaomi and Samsung. Other brands use the Other Android demo until someone submits screenshots.
 - [x] Malay and Chinese screenshots from Nicholas's iPhone: the Guide's iPhone shows in Malay and Chinese.
-- [ ] Malay and Chinese screenshots from Nicholas's Samsung and Xiaomi, so those Guide phones can show in Malay and Chinese. Until then they are English (`docs/I18N.md`, "The drawn phones").
-- [ ] Native-speaker review of the Malay and Chinese drafts (`docs/I18N.md`, "Review before launch").
-- [ ] Malay and Chinese Tally forms, built by Nicholas. The page already takes one form ID per language (`docs/I18N.md`, "Tally forms").
+- [x] Malay and Chinese screenshots from Nicholas's Samsung, Xiaomi and REDMAGIC: those Guide phones show in Malay and Chinese (`docs/I18N.md`, "The drawn phones").
+- [x] Malay and Chinese catalogues: approved by Nicholas in December 2026 (`docs/I18N.md`, "Translation conventions").
+- [ ] Malay and Chinese Tally forms: built and wired, one form ID per language; a native speaker still has to review them (`docs/I18N.md`, "Tally forms").
 - [ ] Not yet decided: a phone-side `sed` in the MySiren command that removes the cell location before the output is copied. The script must stay free of double quotes (PowerShell 5.1), and the command would need testing again on a phone.
 - [ ] Connect the custom domain `mysiren.mokumoki.dev` to the Pages project `mysiren-info`.
 - [ ] Reopened: the 26 Nov Sabah alert's "OK (1/2)". The 26 Nov test showed MySiren sends a Malay copy on the additional-language channel with the same serial, so the Sabah Severe alert most likely had one too, on 4386–4391. It may not be online, but anyone who was in the 7 districts may still have it in their phone's alert history. Ask for it through Submit evidence.

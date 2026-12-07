@@ -1,5 +1,5 @@
-// Bahasa Melayu, guide namespace: the Guide page around the phone (js/pages/guide.js). Draft translation, to be
-// reviewed by a native speaker. iPhone menu names match the Malay iPhone screens in locales/ms/mockup.js.
+// Bahasa Melayu, guide namespace: the Guide page around the phone (js/pages/guide.js). Approved by Nicholas (December 2026).
+// iPhone menu names match the Malay iPhone screens in locales/ms/mockup.js.
 // Apple, Android, iPhone, Samsung and Xiaomi / Redmi / POCO keep their names in Malay.
 export default {
   'guide.tab': 'Panduan',
@@ -33,6 +33,7 @@ export default {
   'guide.brand.iphone': 'iPhone',
   'guide.brand.samsung': 'Samsung',
   'guide.brand.xiaomi': 'Xiaomi / Redmi / POCO',
+  'guide.brand.redmagic': 'REDMAGIC',
   'guide.brand.other': 'Android lain',
   'guide.q.os': 'Adakah anda tahu versi {os} anda?',
   'guide.q.os.sub': 'Amaran MySiren memerlukan {min} atau lebih baharu.',

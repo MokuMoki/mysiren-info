@@ -1,5 +1,5 @@
-// 华语 (Simplified Chinese), faq namespace: the FAQ page (js/pages/faq.js). Draft translation, to be reviewed
-// by a native speaker. Research notes and sources: docs/MYSIREN-FAQ.md. Placeholders as in locales/en/faq.js:
+// 华语 (Simplified Chinese), faq namespace: the FAQ page (js/pages/faq.js). Approved by Nicholas (December 2026).
+// Research notes and sources: docs/MYSIREN-FAQ.md. Placeholders as in locales/en/faq.js:
 // {src}, {src1}, {src2} are the source credits, which stay in the source's own wording; <guide>, <history>,
 // <submit>, <json>, <issue> are links, whose words are translated. Quotes from English sources are translated
 // and marked "（译文）". iPhone menu names follow the Chinese iPhone (locales/zh/mockup.js); Android menu names

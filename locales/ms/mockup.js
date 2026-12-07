@@ -1,33 +1,34 @@
-// Bahasa Melayu, mockup namespace: the iPhone (ios) only, from Nicholas's iPhone in Malay (iOS 27.2.1,
-// December 2026). Keys marked * were not on a supplied screenshot (update-offered, restart and weather screens,
-// SE-only rows); they follow Apple's Malay wording where found (Touch ID & Kod Laluan: Apple's ms-MY iPhone guide)
-// and are otherwise best guesses to check against a real screen. Other phones stay English (docs/I18N.md).
+// Bahasa Melayu, mockup namespace: the iPhone, REDMAGIC, Samsung and Xiaomi, from Nicholas's phones in Malay
+// (December 2026). Keys marked * are the update screens no screenshot showed (offered, progress, restart, the
+// notes after updating): best guesses, to check against a real screen. The other strings no screenshot showed
+// (weather, carrier, SE-only rows, home dates, the Tools folder, contacts) were approved by Nicholas in December
+// 2026, so they carry no mark. Other Android stays English (docs/I18N.md).
 export default {
   'ui.city.KUL': 'Kuala Lumpur',
   'ui.city.JHB': 'Johor Bahru',
   'ui.city.PEN': 'George Town',
   'ui.city.KCH': 'Kuching',
   'ui.city.BKI': 'Kota Kinabalu',
-  'ui.ios.wx.sunny': 'Cerah',  // *
-  'ui.ios.wx.clear': 'Cerah',  // *
-  'ui.ios.wx.mostly_sunny': 'Kebanyakannya Cerah',  // *
-  'ui.ios.wx.mostly_clear': 'Kebanyakannya Cerah',  // *
-  'ui.ios.wx.partly_cloudy': 'Separa Berawan',  // *
-  'ui.ios.wx.mostly_cloudy': 'Kebanyakannya Berawan',  // *
-  'ui.ios.wx.cloudy': 'Berawan',  // *
-  'ui.ios.wx.foggy': 'Berkabus',  // *
+  'ui.ios.wx.sunny': 'Cerah',
+  'ui.ios.wx.clear': 'Cerah',
+  'ui.ios.wx.mostly_sunny': 'Kebanyakannya Cerah',
+  'ui.ios.wx.mostly_clear': 'Kebanyakannya Cerah',
+  'ui.ios.wx.partly_cloudy': 'Separa Berawan',
+  'ui.ios.wx.mostly_cloudy': 'Kebanyakannya Berawan',
+  'ui.ios.wx.cloudy': 'Berawan',
+  'ui.ios.wx.foggy': 'Berkabus',
   'ui.ios.wx.drizzle': 'Gerimis',
-  'ui.ios.wx.rain': 'Hujan',  // *
-  'ui.ios.wx.heavy_rain': 'Hujan Lebat',  // *
-  'ui.ios.wx.showers': 'Hujan Renyai',  // *
-  'ui.ios.wx.thunderstorms': 'Ribut Petir',  // *
+  'ui.ios.wx.rain': 'Hujan',
+  'ui.ios.wx.heavy_rain': 'Hujan Lebat',
+  'ui.ios.wx.showers': 'Hujan Renyai',
+  'ui.ios.wx.thunderstorms': 'Ribut Petir',
   'ui.ios.wx.hi_lo': 'T:{hi}° R:{lo}°',
   'ui.ios.minutes_left': { other: 'Kira-kira {count} minit lagi' },  // *
   'ui.ios.preparing_update': 'Menyediakan Kemas Kini…',  // *
   'ui.ios.verifying_update': 'Mengesahkan Kemas Kini…',  // *
-  'ui.ios.carrier': 'Pembawa',  // *
+  'ui.ios.carrier': 'Pembawa',
   'ui.ios.search': 'Cari',
-  'ui.ios.no_events_today': 'Tiada acara hari ini',  // *
+  'ui.ios.no_events_today': 'Tiada acara hari ini',
   'ui.ios.calendar': 'Kalendar',
   'ui.ios.clock': 'Jam',
   'ui.ios.photos': 'Foto',
@@ -40,7 +41,7 @@ export default {
   'ui.ios.app_store': 'App Store',
   'ui.ios.settings': 'Seting',
   'ui.ios.weather': 'Cuaca',
-  'ui.ios.your_name': 'Nama Anda',  // *
+  'ui.ios.your_name': 'Nama Anda',
   'ui.ios.apple_account_icloud_and_more': 'Akaun Apple, iCloud+ dan banyak lagi',
   'ui.ios.airplane_mode': 'Mod Pesawat',
   'ui.ios.wi_fi': 'Wi-Fi',
@@ -71,7 +72,7 @@ export default {
   'ui.ios.icloud': 'iCloud',
   'ui.ios.wallet_and_apple_pay': 'Wallet & Apple Pay',
   'ui.ios.apps': 'App',
-  'ui.ios.apple_account_icloud_and_more_2': 'Akaun Apple, iCloud dan banyak lagi',  // *
+  'ui.ios.apple_account_icloud_and_more_2': 'Akaun Apple, iCloud dan banyak lagi',
   'ui.ios.off': 'Tak Aktif',
   'ui.ios.notif_on': 'Aktif',
   'ui.ios.notif_off': 'Tak Aktif',
@@ -100,7 +101,7 @@ export default {
   'ui.ios.continue': 'Teruskan',  // *
   'ui.ios.immediate': 'Segera',
   'ui.ios.messages': 'Mesej',
-  'ui.ios.music': 'Muzik',  // *
+  'ui.ios.music': 'Muzik',
   'ui.ios.phone': 'Telefon',
   'ui.ios.display_as': 'Paparkan sebagai',
   'ui.ios.count': 'Kiraan',
@@ -114,14 +115,39 @@ export default {
   'ui.ios.notifications_off': 'Tak Aktif',
   'ui.ios.suggestion_notifications': 'Pemberitahuan Cadangan',
   'ui.ios.announce_notifications': 'Umumkan Pemberitahuan',
-  'ui.ios.prioritise_notifications': 'Utamakan Pemberitahuan',  // *
-  'ui.ios.summarise_notifications': 'Ringkaskan Pemberitahuan',  // *
+  'ui.ios.prioritise_notifications': 'Utamakan Pemberitahuan',
+  'ui.ios.summarise_notifications': 'Ringkaskan Pemberitahuan',
   'ui.ios.notification_style': 'Gaya Pemberitahuan',
   'ui.ios.government_alerts': 'Isyarat Kerajaan',
   'ui.ios.amber_alert': 'Isyarat AMBER',
   'ui.ios.emergency_alert': 'Isyarat Kecemasan',
   'ui.ios.exercise_alert': 'Amaran Latihan',
   'ui.ios.test_alert': 'Amaran Ujian',
+  // MePipe, the made-up video app on the iPhone 11+ home screen (Easter egg, not from a screenshot). Its video titles,
+  // channels and the song name are never translated. Settings is "Seting", as on the Malay iPhone.
+  'ui.ios.mepipe.home': 'Utama',
+  'ui.ios.mepipe.subscriptions': 'Langganan',
+  'ui.ios.mepipe.music': 'Muzik',
+  'ui.ios.mepipe.live': 'Langsung',
+  'ui.ios.mepipe.podcasts': 'Podcast',
+  'ui.ios.mepipe.shorts': 'Shorts',
+  'ui.ios.mepipe.views': '{views} tontonan',
+  'ui.ios.mepipe.save': 'Simpan',
+  'ui.ios.mepipe.share': 'Kongsi',
+  'ui.ios.mepipe.remix': 'Remiks',
+  'ui.ios.mepipe.subscribe': 'Langgan',
+  'ui.ios.mepipe.record_title': 'Benarkan MePipe merakam dengan kamera dan mikrofon anda',
+  'ui.ios.mepipe.record_sub': 'Anda boleh menukarnya pada bila-bila masa dalam Seting',
+  'ui.ios.mepipe.add_from_gallery': 'Tambah daripada galeri',
+  'ui.ios.mepipe.open_settings': 'Buka Seting',
+  'ui.ios.mepipe.tab_video': 'Video',
+  'ui.ios.mepipe.tab_short': 'Pendek',
+  'ui.ios.mepipe.tab_live': 'Langsung',
+  'ui.ios.mepipe.tab_post': 'Siaran',
+  'ui.ios.mepipe.you': 'Anda',
+  'ui.ios.mepipe.sign_in_title': 'Log masuk ke MePipe',
+  'ui.ios.mepipe.sign_in_sub': 'Sukai video, simpan untuk ditonton kemudian dan langgan saluran.',
+  'ui.ios.mepipe.sign_in': 'Log masuk',
   'demo.ios.check_your_ios_version': 'Semak versi iOS anda',
   'demo.ios.open_settings': 'Buka Seting.',
   'demo.ios.tap_general': 'Ketik Umum.',
@@ -149,4 +175,370 @@ export default {
   'demo.ios.check_that_your_iphone_is_on': 'Pastikan iPhone anda menggunakan iOS 27.2 atau lebih baharu.',
   'demo.ios.check_ios_version': 'Semak versi iOS',
   'demo.ios.make_sure_your_iphone_has_a': 'Pastikan iPhone anda mempunyai kad SIM (atau eSIM) dan disambungkan ke rangkaian mudah alih. Isyarat Kerajaan hanya muncul selepas ia disambungkan ke satu rangkaian.',
+  // REDMAGIC (redmagic), from Nicholas's REDMAGIC 11 Pro in Malay (REDMAGICOS11.5.9_GB, Android 16, December 2026).
+  // Verbatim, including the English the phone leaves untranslated ("Countries and Regions", "Liquid cooling circulation").
+  // * = no Malay screenshot of it (the update offered and its progress): best guesses, to confirm.
+  // The home date, the Tools folder and the contacts subtitle were guesses too (the supplied Malay home screen still
+  // showed the Chinese widget, 12月6日Ahd), approved by Nicholas.
+  'ui.date.redmagic': '{weekday}, {day} {month}',
+  'ui.redmagic.tools': 'Alatan',
+  'ui.redmagic.system_apps': 'System Apps',
+  'ui.redmagic.gallery': 'Galeri',
+  'ui.redmagic.settings': 'Tetapan',
+  'ui.redmagic.search_settings': 'Cari dalam tetapan',
+  'ui.redmagic.wlan': 'Wi-Fi',
+  'ui.redmagic.bluetooth': 'Bluetooth',
+  'ui.redmagic.off': 'Mati',
+  'ui.redmagic.mobile_network': 'Rangkaian mudah alih',
+  'ui.redmagic.more_connections': 'Peranti yang disambungkan',  // the same row; the Malay phone names it "connected devices"
+  'ui.redmagic.themes_and_personalization': 'Tetapan pemperibadian',
+  'ui.redmagic.home_screen': 'Skrin utama',
+  'ui.redmagic.display': 'Paparan',
+  'ui.redmagic.notifications_and_status_bar': 'Bar notifikasi & status',
+  'ui.redmagic.sound_and_vibration': 'Bunyi dan getaran',
+  'ui.redmagic.ai': 'REDMAGIC AI+',
+  'ui.redmagic.cooling_fan': 'Kipas penyejuk',
+  'ui.redmagic.lighting_effects': 'Jalur ringan',
+  'ui.redmagic.liquid_cooling': 'Liquid cooling circulation',
+  'ui.redmagic.utilities': 'Ciri',
+  'ui.redmagic.apps': 'Apl',
+  'ui.redmagic.battery': 'Bateri',
+  'ui.redmagic.storage': 'Storan',
+  'ui.redmagic.location': 'Lokasi',
+  'ui.redmagic.security_and_privacy': 'Keselamatan & privasi',
+  'ui.redmagic.safety_and_emergency': 'Keselamatan & kecemasan',
+  'ui.redmagic.users_and_accounts': 'Pengguna dan akaun',
+  'ui.redmagic.digital_wellbeing_and_parental_controls': 'Digital Wellbeing & kawalan ibu bapa',
+  'ui.redmagic.system_and_updates': 'Sistem',
+  'ui.redmagic.about_phone': 'Perihal telefon',
+  'ui.redmagic.system_update': 'Kemas kini sistem',
+  'ui.redmagic.current_version': 'Versi semasa:{version}',
+  'ui.redmagic.language_and_region': 'Bahasa & wilayah',
+  'ui.redmagic.country_and_region': 'Countries and Regions',
+  'ui.redmagic.keyboard': 'Papan kekunci',
+  'ui.redmagic.date_and_time': 'Tarikh & masa',
+  'ui.redmagic.gmt_malaysia_time': 'GMT+08:00 Waktu Malaysia',
+  'ui.redmagic.downloads': 'Pengurus Muat Turun',
+  'ui.redmagic.backup': 'Sandaran',
+  'ui.redmagic.developer_options': 'Pilihan pembangun',
+  'ui.redmagic.reset_options': 'Pilihan tetapan semula',
+  'ui.redmagic.looking_for': 'Anda sedang mencari:',
+  'ui.redmagic.system_navigation': 'NAVIGASI SISTEM',
+  'ui.redmagic.up_to_date': 'Perisian anda adalah terkini.',
+  'ui.redmagic.checking': 'Menyemak kemas kini ...',
+  // The home screen's made-up game "Sampai!" (Easter egg, not from a screenshot).
+  'ui.redmagic.game_tagline': 'Sampaikan amaran ke setiap telefon',
+  'ui.redmagic.game_tap': 'Ketik untuk mula',
+  'ui.redmagic.game_hint': 'Ketik untuk terbang',
+  'ui.redmagic.game_over': 'Isyarat hilang',
+  'ui.redmagic.game_reached': 'Telefon dicapai',
+  'ui.redmagic.game_best': 'Terbaik',
+  'ui.redmagic.game_new_best': 'Rekod baharu!',
+  'ui.redmagic.game_retry': 'Cuba lagi',
+  'ui.redmagic.game_exit': 'Keluar',
+  'ui.redmagic.new_version_size': 'Versi baharu tersedia · {size}',  // *
+  'ui.redmagic.download_now': 'Muat turun sekarang',  // *
+  'ui.redmagic.downloading_pct': 'Memuat turun {pct}%',  // *
+  'ui.redmagic.installing_pct': 'Memasang {pct}%',  // *
+  'ui.redmagic.update_ready': 'Mulakan semula untuk melengkapkan kemas kini',  // *
+  'ui.redmagic.restart_now': 'Mulakan semula sekarang',  // *
+  'ui.redmagic.android_version': 'Versi Android',
+  'ui.redmagic.device_name': 'Nama peranti',
+  'ui.redmagic.redmagic_phone': 'Telefon REDMAGIC',
+  'ui.redmagic.ram': 'Kapasiti RAM',
+  'ui.redmagic.storage_short': 'Kapasiti ROM',
+  'ui.redmagic.build_number': 'Nombor binaan',
+  'ui.redmagic.open_personal_safety': 'BUKA KESELAMATAN PERIBADI',
+  'ui.redmagic.medical_information': 'Maklumat perubatan',
+  'ui.redmagic.name_blood_type_and_more': 'Nama, jenis darah dan pelbagai lagi',
+  'ui.redmagic.emergency_contacts': 'Maklumat hubungan kecemasan',
+  'ui.redmagic.add_contacts': 'Tambah kenalan',
+  'ui.redmagic.emergency_sos': 'SOS Kecemasan',
+  'ui.redmagic.on': 'Hidup',
+  'ui.redmagic.emergency_location_service': 'Perkhidmatan Lokasi Kecemasan',
+  'ui.redmagic.earthquake_alerts': 'Amaran gempa bumi',
+  'ui.redmagic.crisis_alerts': 'Makluman Krisis',
+  'ui.redmagic.unknown_tracker_alerts': 'Makluman penjejak tak dikenali',
+  'ui.redmagic.silence_notifications_while_driving': 'Senyapkan pemberitahuan semasa memandu',
+  'ui.redmagic.wireless_emergency_alerts': 'Makluman kecemasan wayarles',
+  'demo.redmagic.check_your_android_version': 'Semak versi Android anda',
+  'demo.redmagic.open_settings': 'Buka Tetapan.',
+  'demo.redmagic.scroll_to_the_bottom_and_tap_about': 'Tatal ke bahagian bawah dan ketik Perihal telefon.',
+  'demo.redmagic.android_version_shows_your_version': 'Kad di bahagian atas menunjukkan versi Android anda. Hanya nombornya yang penting, cth. 16. Versi REDMAGIC OS bukan versi Android.',
+  'demo.redmagic.what_does_android_version_show': 'Apakah yang ditunjukkan oleh Versi Android?',
+  'demo.redmagic.12_or_higher': '12 atau lebih tinggi',
+  'demo.redmagic.11_or_lower': '11 atau lebih rendah',
+  'demo.redmagic.update_your_phone': 'Kemas kini telefon anda',
+  'demo.redmagic.scroll_down_and_tap_system': 'Tatal ke bawah dan ketik Sistem.',
+  'demo.redmagic.tap_system_update': 'Ketik Kemas kini sistem, di bahagian atas. Telefon anda akan menyemak kemas kini.',
+  'demo.redmagic.if_an_update_is_offered': 'Jika kemas kini ditawarkan, ketik Muat turun sekarang. Sambung ke Wi-Fi dan pengecas dahulu.',
+  'demo.redmagic.wait_while_the_update_downloads': 'Tunggu semasa kemas kini dimuat turun dan dipasang. Anda boleh terus menggunakan telefon anda.',
+  'demo.redmagic.tap_restart_now': 'Ketik Mulakan semula sekarang untuk selesai.',
+  'demo.redmagic.your_phone_restarts': 'Telefon anda dimulakan semula. Ini boleh mengambil beberapa minit.',
+  'demo.redmagic.open_system_update_again': 'Buka Kemas kini sistem sekali lagi. Ia menunjukkan versi baharu dan “Perisian anda adalah terkini.”',
+  'demo.redmagic.your_phone_is_up_to_date': 'Telefon anda telah dikemas kini. Sekarang semak Makluman kecemasan wayarles.',
+  'demo.redmagic.no_update_offered_and_still_below': 'Tiada kemas kini ditawarkan dan masih di bawah Android 12? Telefon anda mungkin terlalu lama untuk menerima amaran MySiren.',
+  'demo.redmagic.next_check_wireless_emergency_alerts': 'Seterusnya: semak Makluman kecemasan wayarles',
+  'demo.redmagic.check_wireless_emergency_alerts': 'Semak Makluman kecemasan wayarles',
+  'demo.redmagic.scroll_down_and_tap_safety': 'Tatal ke bawah dan ketik Keselamatan & kecemasan.',
+  'demo.redmagic.tap_wireless_emergency_alerts': 'Ketik Makluman kecemasan wayarles, di bahagian bawah.',
+  'demo.redmagic.make_sure_allow_alerts_is_on': 'Pastikan Benarkan makluman dihidupkan.',
+  'demo.redmagic.check_that_every_alert_type_is': 'Pastikan setiap jenis amaran dihidupkan. Ia hidup secara lalai; hidupkan mana-mana yang mati. Ujian Amaran adalah pilihan.',
+  'demo.redmagic.youre_set': 'Anda sudah bersedia.',
+  'demo.redmagic.keep_these_alerts_on': 'Biarkan amaran ini hidup. Telefon anda kemudian sepatutnya menerima sebarang amaran MySiren yang dihantar oleh agensi berkaitan ke kawasan anda.',
+  'demo.redmagic.view_past_alerts': 'Lihat amaran lalu',
+  'demo.redmagic.dont_see_wireless_emergency_alerts': 'Tidak nampak Makluman kecemasan wayarles?',
+  'demo.redmagic.search_settings_for_emergency_alerts': 'Cari “makluman kecemasan” dalam Tetapan.',
+  'demo.redmagic.check_that_your_phone_is_on': 'Pastikan telefon anda menggunakan Android 12 atau lebih baharu.',
+  'demo.redmagic.check_android_version': 'Semak versi Android',
+  // Samsung Galaxy (samsung), from Nicholas's Galaxy Z Flip in Malay (One UI 9, Android 17, December 2026), verbatim.
+  // The phone calls Settings "Aturan" and names the alerts page "Makluman kecemasan wayarles" but its Safety row
+  // "Amaran kecemasan wayarles"; it leaves "Samsung account" in English. * = no Malay screenshot of it (the update
+  // download, install and Caution screens): best guesses, to confirm. The home date and Contacts, also guessed, were
+  // approved by Nicholas. "Nama anda" stands in
+  // for the owner's name, as in English.
+  'ui.date.samsung': '{weekday}, {day} {month}',
+  'ui.samsung.time_left': 'Masa yang tinggal: {time}',  // *
+  'ui.samsung.pct': '{pct}%',
+  'ui.samsung.receive_wireless_emergency_alert_notifications': 'Terima pemberitahuan makluman kecemasan wayarles',
+  'ui.samsung.speak_alert_message': 'Tuturkan mesej makluman',
+  'ui.samsung.use_text_to_speech_to_speak': 'Gunakan teks ke pertuturan untuk menuturkan mesej makluman kecemasan wayarles',
+  'ui.samsung.clock': 'Jam',
+  'ui.samsung.calendar': 'Kalendar',
+  'ui.samsung.weather': 'Cuaca',
+  'ui.samsung.gallery': 'Galeri',
+  'ui.samsung.settings': 'Aturan',
+  'ui.samsung.contacts': 'Kenalan',
+  'ui.samsung.my_files': 'Fail Saya',
+  'ui.samsung.calculator': 'Kalkulator',
+  'ui.samsung.your_name': 'Nama anda',
+  'ui.samsung.samsung_account': 'Samsung account',
+  'ui.samsung.warranty_and_care': 'Waranti dan penjagaan',
+  'ui.samsung.connections': 'Sambungan',
+  'ui.samsung.connected_devices': 'Peranti bersambung',
+  'ui.samsung.galaxy_ai': 'Galaxy AI',
+  'ui.samsung.modes_and_routines': 'Mod dan Rutin',
+  'ui.samsung.sounds_and_vibration': 'Bunyi dan getaran',
+  'ui.samsung.notifications': 'Pemberitahuan',
+  'ui.samsung.display': 'Paparan',
+  'ui.samsung.battery': 'Bateri',
+  'ui.samsung.wallpaper_and_style': 'Hiasan latar dan gaya',
+  'ui.samsung.themes': 'Tema',
+  'ui.samsung.home_screen': 'Skrin utama',
+  'ui.samsung.lock_screen_and_aod': 'Skrin kunci dan AOD',
+  'ui.samsung.security_and_privacy': 'Keselamatan dan privasi',
+  'ui.samsung.location': 'Lokasi',
+  'ui.samsung.safety_and_emergency': 'Keselamatan dan kecemasan',
+  'ui.samsung.accounts_and_backup': 'Akaun dan sandaran',
+  'ui.samsung.advanced_features': 'Ciri lanjutan',
+  'ui.samsung.digital_wellbeing': 'Kesejahteraan Digital',
+  'ui.samsung.parental_controls': 'Kawalan ibu bapa',
+  'ui.samsung.device_care': 'Penjagaan peranti',
+  'ui.samsung.apps': 'Aplikasi',
+  'ui.samsung.general_management': 'Pengurusan am',
+  'ui.samsung.accessibility': 'Pencapaian',
+  'ui.samsung.software_update': 'Kemas kini perisian',
+  'ui.samsung.user_guide': 'Panduan pengguna',
+  'ui.samsung.about_phone': 'Tentang telefon',
+  'ui.samsung.search': 'Cari',
+  'ui.samsung.your_software_is_up_to_date': 'Perisian anda adalah terkini.',
+  'ui.samsung.check_for_updates': 'Semak utk kemas kini',
+  'ui.samsung.software_information': 'Maklumat perisian',
+  'ui.samsung.auto_download': 'Auto muat turun',
+  'ui.samsung.last_update': 'Kemas kini terakhir',
+  'ui.samsung.android_version_17': '• Versi Android: 17',
+  'ui.samsung.security_patch_level_november_5_2026': '• Tahap tampalan keselamatan: 5 November 2026',
+  'ui.samsung.ok': 'OK',
+  'ui.samsung.downloading_update': 'Memuat turun kemas kini...',  // *
+  'ui.samsung.your_phone_will_restart_after_the': 'Telefon anda akan dimulakan semula selepas kemas kini dipasang.',  // *
+  'ui.samsung.caution': 'Awas',  // *
+  'ui.samsung.you_wont_be_able_to_use': 'Anda tidak akan dapat menggunakan telefon anda semasa kemas kini, walaupun untuk panggilan kecemasan.',  // *
+  'ui.samsung.some_settings_may_change_after_the': 'Sesetengah aturan mungkin berubah selepas kemas kini.',  // *
+  'ui.samsung.this_update_shouldnt_affect_your_personal': 'Kemas kini ini tidak sepatutnya menjejaskan data peribadi anda, tetapi sentiasa baik untuk menyandarkan data anda sebagai langkah berjaga-jaga.',  // *
+  'ui.samsung.security': '• Keselamatan',  // *
+  'ui.samsung.the_device_is_protected_with_improved': 'Peranti dilindungi dengan keselamatan yang dipertingkatkan.',  // *
+  'ui.samsung.these_changes_may_vary_depending_on': 'Perubahan ini mungkin berbeza bergantung pada model, negara atau operator rangkaian pelanggan.',  // *
+  'ui.samsung.to_get_the_best_from_your': 'Untuk mendapat manfaat terbaik daripada peranti anda, sentiasa kemas kini peranti anda dan semak kemas kini perisian secara berkala.',  // *
+  'ui.samsung.learn_more_at': 'Ketahui lebih lanjut di:',  // *
+  'ui.samsung.update_information': 'Maklumat kemas kini',  // *
+  'ui.samsung.one_ui_version_9_0': 'Versi One UI: 9.0',  // *
+  'ui.samsung.android_version_17_2': 'Versi Android: 17',  // *
+  'ui.samsung.size_735_95_mb': 'Saiz: 735.95 MB',  // *
+  'ui.samsung.security_patch_level_november_5_2026_2': 'Tahap tampalan keselamatan: 5 November 2026',  // *
+  'ui.samsung.pause': 'Jeda',  // *
+  'ui.samsung.schedule_install': 'Jadualkan pemasangan',  // *
+  'ui.samsung.install_now': 'Pasang sekarang',  // *
+  'ui.samsung.update_ready_to_install': 'Kemas kini sedia untuk dipasang',  // *
+  'ui.samsung.medical_info': 'Maklumat perubatan',
+  'ui.samsung.emergency_contacts': 'Kenalan kecemasan',
+  'ui.samsung.emergency_sos': 'SOS kecemasan',
+  'ui.samsung.emergency_sharing': 'Perkongsian kecemasan',
+  'ui.samsung.silence_notifications_while_driving': 'Senyapkan pemberitahuan semasa memandu',
+  'ui.samsung.emergency_location_service': 'Perkhidmatan Lokasi Kecemasan',
+  'ui.samsung.wireless_emergency_alerts': 'Amaran kecemasan wayarles',
+  'ui.samsung.wea_page_title': 'Makluman kecemasan wayarles',
+  'ui.samsung.crisis_alerts': 'Makluman Krisis',
+  'ui.samsung.earthquake_alerts': 'Amaran gempa bumi',
+  'ui.samsung.unknown_tracker_alerts': 'Makluman penjejak tak dikenali',
+  'demo.samsung.check_your_android_version': 'Semak versi Android anda',
+  'demo.samsung.open_settings': 'Buka Aturan.',
+  'demo.samsung.scroll_down_and_tap_software_update': 'Tatal ke bawah dan ketik Kemas kini perisian.',
+  'demo.samsung.the_big_number_is_your_one': 'Nombor besar itu ialah versi One UI anda, bukan Android. Ketik ⋮ di bahagian atas sebelah kanan.',
+  'demo.samsung.tap_software_information': 'Ketik Maklumat perisian.',
+  'demo.samsung.android_version_shows_your_version_e': 'Versi Android menunjukkan versi anda, cth. 17. Hanya nombor pertama yang penting.',
+  'demo.samsung.what_does_android_version_show': 'Apakah yang ditunjukkan oleh Versi Android?',
+  'demo.samsung.12_or_higher': '12 atau lebih tinggi',
+  'demo.samsung.11_or_lower': '11 atau lebih rendah',
+  'demo.samsung.update_your_phone': 'Kemas kini telefon anda',
+  'demo.samsung.tap_check_for_updates_connect_to': 'Ketik Semak utk kemas kini. Sambung ke Wi-Fi dan pengecas dahulu.',
+  'demo.samsung.if_an_update_is_found_it': 'Jika kemas kini ditemui, ia mula dimuat turun. Pada sesetengah telefon, ketik Muat turun sekarang dahulu. Anda boleh terus menggunakan telefon anda semasa ia dimuat turun.',
+  'demo.samsung.when_it_says_update_ready_to': 'Apabila ia menunjukkan Kemas kini sedia untuk dipasang, baca nota Awas, kemudian ketik Pasang sekarang.',
+  'demo.samsung.your_phone_restarts_and_installs_the': 'Telefon anda dimulakan semula dan memasang kemas kini. Anda tidak boleh menggunakannya sehingga selesai, walaupun untuk panggilan kecemasan. Ini boleh mengambil sedikit masa.',
+  'demo.samsung.open_software_update_and_tap_check': 'Buka Kemas kini perisian dan ketik Semak utk kemas kini sekali lagi. Ia sepatutnya menunjukkan “Perisian anda adalah terkini.”',
+  'demo.samsung.your_phone_is_up_to_date': 'Telefon anda telah dikemas kini. Sekarang semak Amaran kecemasan wayarles.',
+  'demo.samsung.no_update_offered_and_still_below': 'Tiada kemas kini ditawarkan dan masih di bawah Android 12? Telefon anda mungkin terlalu lama untuk menerima amaran MySiren.',
+  'demo.samsung.next_check_wireless_emergency_alerts': 'Seterusnya: semak Amaran kecemasan wayarles',
+  'demo.samsung.check_wireless_emergency_alerts': 'Semak Amaran kecemasan wayarles',
+  'demo.samsung.scroll_down_and_tap_safety_and': 'Tatal ke bawah dan ketik Keselamatan dan kecemasan.',
+  'demo.samsung.tap_wireless_emergency_alerts': 'Ketik Amaran kecemasan wayarles.',
+  'demo.samsung.make_sure_allow_alerts_is_on': 'Pastikan Benarkan makluman dihidupkan.',
+  'demo.samsung.check_that_every_alert_type_is': 'Pastikan setiap jenis amaran dihidupkan. Ia hidup secara lalai; hidupkan mana-mana yang mati. Ujian Amaran adalah pilihan.',
+  'demo.samsung.youre_set': 'Anda sudah bersedia.',
+  'demo.samsung.keep_these_alerts_on_your_phone': 'Biarkan amaran ini hidup. Telefon anda kemudian sepatutnya menerima sebarang amaran MySiren yang dihantar oleh agensi berkaitan ke kawasan anda.',
+  'demo.samsung.view_past_alerts': 'Lihat amaran lalu',
+  'demo.samsung.dont_see_wireless_emergency_alerts': 'Tidak nampak Amaran kecemasan wayarles?',
+  'demo.samsung.search_settings_for_emergency_alerts': 'Cari “amaran kecemasan” dalam Aturan.',
+  'demo.samsung.check_that_your_phone_is_on': 'Pastikan telefon anda menggunakan Android 12 atau lebih baharu.',
+  'demo.samsung.check_android_version': 'Semak versi Android',
+  // Xiaomi (xiaomi), from Nicholas's Xiaomi 15 Ultra in Malay (HyperOS 3.0.305.0, Android 16, December 2026),
+  // verbatim, including the English the phone leaves untranslated ("On" and "Off" on most rows, but "Hidup" for
+  // Emergency SOS and "Mati" for Bluetooth; "Xiaomi Community"). * = no Malay screenshot of it (the update-available,
+  // download, install and restart screens, and the notes shown after updating): best guesses, to confirm. The Tools
+  // folder that stands in for the Google folder, and the contacts subtitle (the phone counts the owner's contacts),
+  // also guessed, were approved by Nicholas.
+  'ui.date.xiaomi': '{weekday}, {day} {month}',
+  'ui.xiaomi.downloading_pct': 'Memuat turun {pct}%',  // *
+  'ui.xiaomi.installing_pct': 'Memasang {pct}%',  // *
+  'ui.xiaomi.tools': 'Alatan',
+  'ui.xiaomi.system_apps': 'Apl sistem',
+  'ui.xiaomi.gallery': 'Galeri',
+  'ui.xiaomi.settings': 'Tetapan',
+  'ui.xiaomi.search_settings': 'Cari di tetapan',
+  'ui.xiaomi.about_phone': 'Mengenai telefon',
+  'ui.xiaomi.system_apps_updater': 'Pengemas kini apl sistem',
+  'ui.xiaomi.wi_fi': 'Wi‑Fi',
+  'ui.xiaomi.bluetooth': 'Bluetooth',
+  'ui.xiaomi.bluetooth_off': 'Mati',
+  'ui.xiaomi.off': 'Off',  // left in English by the phone
+  'ui.xiaomi.mobile_networks': 'Rangkaian mudah alih',
+  'ui.xiaomi.interconnectivity': 'Kesalinghubungan',
+  'ui.xiaomi.vpn': 'VPN',
+  'ui.xiaomi.more_connectivity_options': 'Lebih banyak pilihan sambungan',
+  'ui.xiaomi.xiaomi_hyperai': 'Xiaomi HyperAI',
+  'ui.xiaomi.lock_screen': 'Skrin kunci',
+  'ui.xiaomi.notifications_and_status_bar': 'Notifikasi & bar status',
+  'ui.xiaomi.home_screen': 'Skrin utama',
+  'ui.xiaomi.display_and_brightness': 'Paparan & kecerahan',
+  'ui.xiaomi.sound_and_vibration': 'Bunyi & getaran',
+  'ui.xiaomi.personalization': 'Personalisasi',
+  'ui.xiaomi.fingerprints_face_data_and_screen_lock': 'Cap jari, data wajah, dan kunci skrin',
+  'ui.xiaomi.safety_and_emergency': 'Keselamatan & kecemasan',
+  'ui.xiaomi.security_and_privacy': 'Keselamatan & privasi',
+  'ui.xiaomi.apps': 'Apl',
+  'ui.xiaomi.battery': 'Bateri',
+  'ui.xiaomi.digital_wellbeing_and_parental_controls': 'Kesejahteraan Digital & kawalan ibu bapa',
+  'ui.xiaomi.xiaomi_account': 'Akaun Xiaomi',
+  'ui.xiaomi.accessibility': 'Kebolehaksesan',
+  'ui.xiaomi.additional_settings': 'Tetapan tambahan',
+  'ui.xiaomi.location': 'Lokasi',
+  'ui.xiaomi.feedback': 'Maklum balas',
+  'ui.xiaomi.device_name': 'Nama peranti',
+  'ui.xiaomi.xiaomi_phone': 'Telefon Xiaomi',  // made up, as in English
+  'ui.xiaomi.storage': 'Storan',
+  'ui.xiaomi.os_version': 'Versi OS',
+  'ui.xiaomi.android_version': 'Versi Android',
+  'ui.xiaomi.android_security_update': 'Kemaskinian keselamatan Android',
+  'ui.xiaomi.detailed_info_and_specs': 'Maklumat terperinci dan spesifikasi',
+  'ui.xiaomi.back_up_and_restore': 'Sandar dan pulihkan',
+  'ui.xiaomi.support': 'Sokongan',
+  'ui.xiaomi.repair_mode': 'Mod Baiki',
+  'ui.xiaomi.factory_reset': 'Tetapan semula kilang',
+  'ui.xiaomi.certification': 'Pensijilan',
+  'ui.xiaomi.updated_apps': 'Apl yang dikemas kini',  // *
+  'ui.xiaomi.learn_whats_new': 'Ketahui apa yang baharu',  // *
+  'ui.xiaomi.download_update': 'Muat turun kemas kini',  // *
+  'ui.xiaomi.restart_now': 'Mulakan semula sekarang',  // *
+  'ui.xiaomi.an_update_is_available': 'Kemas kini tersedia',  // *
+  'ui.xiaomi.system': 'Sistem',  // *
+  'ui.xiaomi.updated_the_security_patch_increased_system': 'Mengemas kini tampung keselamatan. Meningkatkan keselamatan sistem.',  // *
+  'ui.xiaomi.attention': 'Perhatian',  // *
+  'ui.xiaomi.system_updates_wont_delete_any_of': '• Kemas kini sistem tidak akan memadam sebarang data anda, tetapi sebaiknya sandarkan data anda sebelum mengemas kini.',  // *
+  'ui.xiaomi.the_software_update_package_will_be': '• Pakej kemas kini perisian akan dipadam selepas kemas kini selesai dan tidak akan menggunakan ruang storan peranti anda.',  // *
+  'ui.xiaomi.xiaomi_community': 'Xiaomi Community',  // left in English by the phone
+  'ui.xiaomi.open_personal_safety': 'Buka Keselamatan Peribadi',
+  'ui.xiaomi.medical_information': 'Maklumat perubatan',
+  'ui.xiaomi.name_blood_type_and_more': 'Nama, jenis darah dan pelbagai lagi',
+  'ui.xiaomi.emergency_contacts': 'Maklumat hubungan kecemasan',
+  'ui.xiaomi.add_contacts': 'Tambah kenalan',
+  'ui.xiaomi.emergency_sos': 'SOS Kecemasan',
+  'ui.xiaomi.sos_on': 'Hidup',
+  'ui.xiaomi.on': 'On',  // left in English by the phone
+  'ui.xiaomi.emergency_location_service': 'Perkhidmatan Lokasi Kecemasan',
+  'ui.xiaomi.crisis_alerts': 'Makluman Krisis',
+  'ui.xiaomi.earthquake_alerts': 'Amaran gempa bumi',
+  'ui.xiaomi.unknown_tracker_alerts': 'Makluman penjejak tak dikenali',
+  'ui.xiaomi.silence_notifications_while_driving': 'Senyapkan pemberitahuan semasa memandu',
+  'ui.xiaomi.wireless_emergency_alerts': 'Makluman kecemasan wayarles',
+  // Xiaomi demos. Names of buttons and menus must match the Xiaomi screens above.
+  'demo.xiaomi.check_your_android_version': 'Semak versi Android anda',
+  'demo.xiaomi.open_settings': 'Buka Tetapan.',
+  'demo.xiaomi.tap_about_phone_at_the_top': 'Ketik Mengenai telefon, di bahagian atas.',
+  'demo.xiaomi.android_version_shows_your_version_only': 'Versi Android menunjukkan versi anda. Hanya nombor pertama yang penting, cth. 16. Versi OS ialah versi Xiaomi HyperOS, bukan versi Android.',
+  'demo.xiaomi.what_does_android_version_show': 'Apakah yang ditunjukkan oleh Versi Android?',
+  'demo.xiaomi.12_or_higher': '12 atau lebih tinggi',
+  'demo.xiaomi.11_or_lower': '11 atau lebih rendah',
+  'demo.xiaomi.update_your_phone': 'Kemas kini telefon anda',
+  'demo.xiaomi.tap_the_xiaomi_hyperos_banner_your': 'Ketik sepanduk Xiaomi HyperOS. Telefon anda menyemak kemas kini.',
+  'demo.xiaomi.if_an_update_is_available_tap': 'Jika ada kemas kini, ketik Muat turun kemas kini. Sambung ke Wi-Fi dan pengecas dahulu.',
+  'demo.xiaomi.wait_while_the_update_downloads_and': 'Tunggu sementara kemas kini dimuat turun dan dipasang. Anda boleh terus menggunakan telefon anda.',
+  'demo.xiaomi.tap_restart_now_to_finish': 'Ketik Mulakan semula sekarang untuk selesai.',
+  'demo.xiaomi.your_phone_restarts_this_can_take': 'Telefon anda dimulakan semula. Ini boleh mengambil masa beberapa minit.',
+  'demo.xiaomi.tap_the_xiaomi_hyperos_banner_again': 'Ketik sepanduk Xiaomi HyperOS sekali lagi. Ia menunjukkan versi baharu, dan tiada kemas kini ditawarkan.',
+  'demo.xiaomi.your_phone_is_up_to_date': 'Telefon anda telah dikemas kini. Sekarang semak Makluman kecemasan wayarles.',
+  'demo.xiaomi.no_update_offered_and_still_below': 'Tiada kemas kini ditawarkan dan masih di bawah Android 12? Telefon anda mungkin terlalu lama untuk menerima amaran MySiren.',
+  'demo.xiaomi.next_check_wireless_emergency_alerts': 'Seterusnya: semak Makluman kecemasan wayarles',
+  'demo.xiaomi.check_wireless_emergency_alerts': 'Semak Makluman kecemasan wayarles',
+  'demo.xiaomi.scroll_down_and_tap_safety_and': 'Tatal ke bawah dan ketik Keselamatan & kecemasan.',
+  'demo.xiaomi.scroll_to_the_bottom_and_tap': 'Tatal ke bawah sekali dan ketik Makluman kecemasan wayarles.',
+  'demo.xiaomi.make_sure_allow_alerts_is_on': 'Pastikan Benarkan makluman dihidupkan.',
+  'demo.xiaomi.check_that_every_alert_type_is': 'Pastikan setiap jenis amaran dihidupkan. Ia hidup secara lalai; hidupkan mana-mana yang mati. Ujian Amaran adalah pilihan.',
+  'demo.xiaomi.youre_set': 'Anda sudah bersedia.',
+  'demo.xiaomi.keep_these_alerts_on_your_phone': 'Biarkan amaran ini hidup. Telefon anda kemudian sepatutnya menerima sebarang amaran MySiren yang dihantar oleh agensi berkaitan ke kawasan anda.',
+  'demo.xiaomi.view_past_alerts': 'Lihat amaran lalu',
+  'demo.xiaomi.dont_see_wireless_emergency_alerts': 'Tidak nampak Makluman kecemasan wayarles?',
+  'demo.xiaomi.search_settings_for_emergency_alerts': 'Cari “makluman kecemasan” dalam Tetapan.',
+  'demo.xiaomi.check_that_your_phone_is_on': 'Pastikan telefon anda menggunakan Android 12 atau lebih baharu.',
+  'demo.xiaomi.check_android_version': 'Semak versi Android',
+  // The Wireless emergency alerts page (weaContent), from the REDMAGIC, Samsung and Xiaomi screens in Malay (the same words on all three).
+  'ui.wea.allow_alerts': 'Benarkan makluman',
+  'ui.wea.alerts': 'Makluman',
+  'ui.wea.severe_alert': 'Amaran Bahaya',
+  'ui.wea.severe_threats_to_life_and_property': 'Ancaman bahaya kepada nyawa dan harta benda',
+  'ui.wea.amber_alert': 'Amaran Penculikan',
+  'ui.wea.missing_person_alerts': 'Amaran orang hilang atau penculikan',
+  'ui.wea.active_shooter_alert': 'Amaran Penembak Aktif',
+  'ui.wea.active_shooter_threats': 'Ancaman penembak aktif',
+  'ui.wea.test_alert': 'Ujian Amaran',
+  'ui.wea.receive_carrier_tests_and_monthly_tests': 'Terima ujian amaran dan ujian bulanan dari sistem amaran keselamatan',
+  'ui.wea.exercise_alert': 'Amaran Latihan',
+  'ui.wea.receive_notifications_on_exercises_conducted': 'Terima makluman tentang latihan yang dijalankan',
+  'ui.wea.informational_all_clear_alert': 'Informasi - Amaran Tamat',
+  'ui.wea.receive_all_clear_alert_notifications': 'Terima notifikasi amaran tamat',
+  'ui.wea.emergency_alert_history': 'Sejarah makluman kecemasan',
+  'ui.wea.alert_preferences': 'Pilihan makluman',
+  'ui.wea.vibration': 'Getaran',
+  'ui.wea.alert_reminder': 'Peringatan makluman',
+  'ui.wea.never': 'Tidak pernah',
+  'ui.wea.always_alert_at_full_volume': 'Sentiasa berikan makluman pada kelantangan penuh',
+  'ui.wea.ignore_do_not_disturb_and_other': 'Abaikan Jangan Ganggu & tetapan kelantangan lain. Apabila dimatikan, makluman paling penting masih berbunyi pada kelantangan penuh.',
 };

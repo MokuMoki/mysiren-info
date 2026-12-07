@@ -1,5 +1,5 @@
 // Bahasa Melayu, core namespace: the page shell (index.html), shared helpers, map, Me too, Live, History and
-// alert pages. Draft translation, to be reviewed by a native speaker. Format: see docs/I18N.md.
+// alert pages. Approved by Nicholas (December 2026). Format: see docs/I18N.md.
 // Malay has one plural form, so plural objects hold only `other`. State names: site.config.json is already in Malay.
 export default {
   'site.name': 'MySiren Info',
